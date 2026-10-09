@@ -108,6 +108,7 @@ def main() -> None:
                     "rejected": [c for c in cands if c["reasons"]],
                     "teacher": args.teacher,
                 }) + "\n")
+            fh.flush()  # every batch lands on disk, so --resume loses at most one batch
             done = min(i + args.batch, len(rows))
             print(f"{done}/{len(rows)} pass={passed} {time.time() - t0:.0f}s", flush=True)
 
