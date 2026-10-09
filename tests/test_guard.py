@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: 0BSD
+# SPDX-License-Identifier: CC0-1.0
 from ojas.guard import compliant, split_sentences, trim
 
 

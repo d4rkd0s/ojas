@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: 0BSD
+# SPDX-License-Identifier: CC0-1.0
 """Sentence-count guard: a rarely-firing backstop behind the trained behaviour.
 
 The model is trained to stop on its own after 2-3 sentences. This guard trims

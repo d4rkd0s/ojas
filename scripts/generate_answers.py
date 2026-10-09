@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: 0BSD
+# SPDX-License-Identifier: CC0-1.0
 """Generate terse teacher answers with an open-weight model on MLX, then filter.
 
 Each prompt gets k sampled candidates. The longest candidate that passes every
@@ -52,10 +52,21 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=3, help="sampled candidates per prompt")
     ap.add_argument("--temp", type=float, default=0.7)
     ap.add_argument("--max-tokens", type=int, default=90)
+    ap.add_argument("--resume", action="store_true", help="append, skipping ids already in --out")
     args = ap.parse_args()
 
     with open(args.prompts, encoding="utf-8") as fh:
         rows = [json.loads(line) for line in fh][args.offset : args.offset + args.limit]
+    mode = "w"
+    if args.resume and Path(args.out).exists():
+        with open(args.out, encoding="utf-8") as fh:
+            done_ids = {json.loads(line)["id"] for line in fh if line.strip()}
+        rows = [r for r in rows if r["id"] not in done_ids]
+        mode = "a"
+        print(f"resume: {len(done_ids)} already done, {len(rows)} to go", flush=True)
+    if not rows:
+        print("nothing to do", flush=True)
+        return
     model, tok = load(args.teacher)
     student = AutoTokenizer.from_pretrained(STUDENT_TOKENIZER)
     sampler = make_sampler(temp=args.temp, top_p=0.9)
@@ -66,7 +77,7 @@ def main() -> None:
     reasons: Counter[str] = Counter()
     passed = n_cand = 0
     t0 = time.time()
-    with open(args.out, "w", encoding="utf-8") as fh:
+    with open(args.out, mode, encoding="utf-8") as fh:
         for i in range(0, len(rows), args.batch):
             chunk = rows[i : i + args.batch]
             enc = []

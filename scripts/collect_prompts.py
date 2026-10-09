@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: 0BSD
+# SPDX-License-Identifier: CC0-1.0
 """Collect clean single-turn English prompts from OASST2 (Apache-2.0, human-written).
 
 Usage: python scripts/collect_prompts.py --out data/prompts.oasst2.jsonl [--limit N]

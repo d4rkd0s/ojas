@@ -11,10 +11,10 @@ Status: research done 2026-10-08 (four reports in `docs/research/`). Nothing tra
 | Topic | Decision | Why |
 |---|---|---|
 | Name | **Ojas** | Correct IAST transliteration; "Ojus" is a Hindi pronunciation. `pip install ojas` and crates.io are free; GitHub/HF handles `ojas` are taken, so the org/repo is `d4rkd0s/ojas` and HF weights go under Logan's account. |
-| Code license | **0BSD** | OSI-approved, zero attribution, no patent trap, works in every jurisdiction. CC0 is rejected for *code* by Fedora, Google, and never approved by OSI (patent non-grant, §4a). |
-| Data + weights license | **CC0-1.0** | Logan's own datasets and from-scratch weights. Third-party data keeps upstream licenses and is never relabelled. |
+| License | **CC0-1.0 on everything**: code, data, weights | Logan's call 2026-10-09: wide open, public domain, no strings. Known trade-off accepted: CC0 grants no patent rights, so some corporate contributors (Google, Fedora policy) may not contribute code. |
+| Third-party material | Keeps its upstream license | Prompt datasets and base models are never relabelled; dataset cards list each source. |
 | Base models (phase 1) | SmolLM2-135M (nano), SmolLM2-360M (mini), Qwen3-0.6B (full); Qwen3.5-0.8B as the later upgrade | All Apache-2.0, all load in mlx_lm 0.31.1, all have GGUF paths. |
-| Fully CC0 weights | **Phase 2 side track: Ojas-pico from scratch** | A fine-tune of an Apache base must ship the Apache license + NOTICE. Only a from-scratch model on permissive data is clean CC0. From scratch on this Mac is ~5 days per 1.2B tokens at 60M params, so it needs a rented GPU. |
+| Fully CC0 weights | **Planned phase: Ojas-pico from scratch** (promoted 2026-10-09) | Fine-tunes of Apache bases (SmolLM2, Qwen) must ship the Apache license + NOTICE beside the weights, so only a from-scratch model is pure CC0. Needs a rented GPU (~5 days per 1.2B tokens at 60M params on this Mac). |
 | Inference engine | **llama.cpp (GGUF)** everywhere; MLX optional on Mac | Only engine with runtime CPU dispatch down to SSE4.2 and ARM without dot-product. ONNX Runtime crashes on pre-AVX2; torch is too fat for 2 GB. |
 | Quant per tier | Q8_0 where AVX2/ARM exists; **Q4_0 only on SSE-only Celerons** | Q4_0 is the only common quant with an SSSE3 kernel; K/IQ quants fall back to scalar. 4-bit measurably hurts 135M/360M. |
 | Teacher models for synthetic data | Qwen3 / Qwen3.5, OLMo, gpt-oss, Granite (Apache-2.0); DeepSeek, GLM, Phi-4-mini (MIT) | **No Claude or GPT outputs, ever**, including as judges. Both vendors' terms forbid training competing models on outputs (quoted in `docs/research/research-training.md`). Llama and Gemma outputs carry naming/derivative strings. |
@@ -77,8 +77,11 @@ All speed numbers are estimates; run `llama-bench` on real hardware before publi
 ### 5. Open it up
 - Flip the repo public once nano + mini have eval numbers and cards. Model card: license + base-model metadata, intended use, limits, data summary, compute/FLOPs, evals. EU AI Act GPAI duties start at 10²³ FLOPs; not in scope.
 
+## Decided 2026-10-09
+- License: CC0 on everything.
+- PyPI: hold the `ojas` name with a placeholder release.
+- Data: overnight local run now (first ojas-nano), rented GPU with a larger teacher later for the 50k+ dataset.
+
 ## Open questions for Logan
-1. Accept 0BSD code / CC0 data+weights split, or go CC0-everything despite the code caveats?
-2. Is phase-2 from-scratch Ojas-pico (true CC0 weights, rented GPU budget) wanted, or is the Apache-attributed fine-tune enough?
-3. What did "JEV" mean?
-4. OK to publish the PyPI placeholder now?
+1. Which GPU provider and budget for the rented run and for from-scratch Ojas-pico?
+2. What did "JEV" mean in "between JEV and Sonnet"?

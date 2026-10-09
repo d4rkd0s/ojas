@@ -1,0 +1,32 @@
+#!/bin/bash
+# SPDX-License-Identifier: CC0-1.0
+# ojas-datagen: overnight teacher-answer generation (PLAN.md phase 1).
+# Resumable: rerunning skips prompts already answered. Hard time limit, bounded log.
+# Runs as a process named "ojas-datagen" (System Law: named copy of the interpreter).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+VENV="$ROOT/.venv"
+NAMED="$VENV/bin/ojas-datagen"
+HOURS="${OJAS_DATAGEN_HOURS:-16}"
+PROMPTS="${OJAS_PROMPTS:-data/prompts.oasst2.jsonl}"
+OUT="${OJAS_OUT:-data/sft.oasst2.jsonl}"
+
+# Named interpreter copy; refreshed whenever Homebrew's Python binary changes.
+BASE="$("$VENV/bin/python" -c 'import sys; print(sys.base_prefix)')/Resources/Python.app/Contents/MacOS/Python"
+if [ ! -x "$NAMED" ] || [ "$BASE" -nt "$NAMED" ]; then
+  cp "$BASE" "$NAMED"
+  codesign -f -s - "$NAMED" >/dev/null 2>&1
+fi
+
+cd "$ROOT"
+mkdir -p data/logs
+LOG="data/logs/datagen.log"
+# Keep the log bounded: start fresh if it ever passes 20 MB.
+if [ -f "$LOG" ] && [ "$(stat -f%z "$LOG")" -gt 20971520 ]; then : > "$LOG"; fi
+exec >>"$LOG" 2>&1
+echo "=== ojas-datagen start $(date -u +%FT%TZ) limit ${HOURS}h ==="
+
+exec perl -e 'alarm shift; exec @ARGV' "$((HOURS * 3600))" \
+  "$NAMED" scripts/generate_answers.py \
+  --prompts "$PROMPTS" --out "$OUT" --limit 1000000 --batch 4 --k 3 --resume

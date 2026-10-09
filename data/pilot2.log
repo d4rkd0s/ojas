@@ -1,0 +1,33 @@
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 4079.70it/s]
+4/48 pass=3 34s
+8/48 pass=6 90s
+12/48 pass=9 127s
+16/48 pass=12 160s
+20/48 pass=15 199s
+24/48 pass=18 235s
+28/48 pass=20 287s
+32/48 pass=24 343s
+36/48 pass=26 370s
+40/48 pass=29 399s
+44/48 pass=31 424s
+48/48 pass=33 454s
+{
+  "prompts": 48,
+  "candidates": 144,
+  "prompts_passed": 33,
+  "prompt_pass_rate": 0.688,
+  "candidate_pass_rate": 0.528,
+  "reasons": {
+    "pass": 76,
+    "too_few_sentences": 27,
+    "markdown": 12,
+    "too_long": 20,
+    "too_many_sentences": 18,
+    "newline": 19,
+    "unterminated": 7,
+    "preamble": 1
+  },
+  "seconds": 453.6,
+  "prompts_per_min": 6.3,
+  "peak_mem_gb": 3.07
+}

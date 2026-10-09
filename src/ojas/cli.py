@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: 0BSD
+# SPDX-License-Identifier: CC0-1.0
 """`ojas "question"` — placeholder CLI until weights exist.
 
 Phase 4 of PLAN.md: detect CPU flags and RAM, pick a tier and quant, fetch the

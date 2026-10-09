@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<!-- One-shot overnight data run. Install and remove with the commands in NEXT.md. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.logan.ojas.datagen</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/loganschmidt/Projects/ojas/bin/ojas-datagen</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <false/>
+  <key>ProcessType</key>
+  <string>Standard</string>
+</dict>
+</plist>

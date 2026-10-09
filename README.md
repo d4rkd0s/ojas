@@ -24,8 +24,10 @@ ojas --help
 ```
 
 ## License
-- Code: [0BSD](LICENSES/0BSD.txt) (SPDX `0BSD`).
-- Datasets and model weights created by this project: [CC0-1.0](LICENSES/CC0-1.0.txt) (SPDX `CC0-1.0`).
+Everything in this project is dedicated to the public domain under [CC0-1.0](LICENSE)
+(SPDX `CC0-1.0`): code, datasets, and model weights. No permission needed, no attribution
+required, no strings. Use it for anything.
+
 - Fine-tuned weights that start from a third-party base model also carry that base model's license
   (SmolLM2 and Qwen3 are Apache-2.0); the upstream LICENSE and NOTICE ship alongside those weights.
 - Third-party datasets keep their own licenses; see each dataset card.

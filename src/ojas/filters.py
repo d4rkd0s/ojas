@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: 0BSD
+# SPDX-License-Identifier: CC0-1.0
 """Format filters for terse training answers (PLAN.md phase 1).
 
 Each check returns a reason string on failure so the pipeline can report
