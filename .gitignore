@@ -9,3 +9,5 @@ models/
 *.gguf
 *.safetensors
 .DS_Store
+data/*.log
+data/logs/
