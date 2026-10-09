@@ -45,6 +45,18 @@ All speed numbers are estimates; run `llama-bench` on real hardware before publi
 - Filters: 2–3 sentences, ≤60 tokens, no markdown, open-model fact check, self-consistency, grounding check.
 - Target: 50k–200k SFT pairs + 5–10k preference pairs, released as CC0 JSONL with a dataset card (per-source licenses, PII handling, opt-out contact).
 
+**Pilot results (2026-10-08, 48 OASST2 prompts, Qwen3-4B-Instruct-2507 4-bit on the 8 GB Mac):**
+
+| Run | Prompts passing | Speed | Peak memory |
+|---|---|---|---|
+| Greedy, 1 answer per prompt | 27 % | 23 prompts/min | 2.9 GB |
+| 40-word budget, best of 3 sampled | 69 % | 6.3 prompts/min | 3.1 GB |
+
+- Prompt pool: 4,756 clean English single-turn OASST2 prompts. Full run ≈ 12.5 h, yielding ≈ 3,300 SFT pairs plus rejected candidates for preference pairs.
+- Main remaining failures: one-sentence answers, newlines, over 60 tokens.
+- Format is good; facts are not reliable. Example: it said broken mayonnaise cannot be saved (it can, with a fresh yolk). The fact-check stage or a larger rented teacher is required before training.
+- 50k+ pairs needs more prompt sources (Cosmopedia, FineWeb-Edu grounded questions) and likely a rented GPU.
+
 ### 2. Train (8 GB Mac, MLX)
 - 135M: full fine-tune (~2.5 GB). 360M: LoRA (~2–2.5 GB). Qwen3-0.6B: LoRA/DoRA all layers (~3–4.5 GB, or 4-bit base). Seq len 256, `--mask-prompt`, `--grad-checkpoint`.
 - Thinking mode off for Qwen. Time 50 iterations first; est. ~1 h per 50k-example epoch at 135M.
