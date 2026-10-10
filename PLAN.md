@@ -57,6 +57,20 @@ All speed numbers are estimates; run `llama-bench` on real hardware before publi
 - Format is good; facts are not reliable. Example: it said broken mayonnaise cannot be saved (it can, with a fresh yolk). The fact-check stage or a larger rented teacher is required before training.
 - 50k+ pairs needs more prompt sources (Cosmopedia, FineWeb-Edu grounded questions) and likely a rented GPU.
 
+**Overnight run (2026-10-09 → 10, launchd `ojas-datagen`, same settings): complete.**
+
+| Result | Value |
+|---|---|
+| Prompts answered | 4,756 / 4,756 |
+| Prompts with a passing answer (SFT pairs) | 3,384 (71 %) |
+| Rejected candidates kept | 5,812 |
+| Prompts with both chosen and rejected (preference pairs) | 1,172 |
+| Throughput / peak memory | ~10 prompts/min / 3.8 GB |
+
+- Output: `data/sft.oasst2.jsonl` (gitignored, 4 MB). Finished ~6.5 h after the last restart.
+- The job restarted twice with no error logged (likely sleep or login); `--resume` picked up cleanly each time.
+- Next: fact-check pass, dataset card, then SFT ojas-nano.
+
 ### 2. Train (8 GB Mac, MLX)
 - 135M: full fine-tune (~2.5 GB). 360M: LoRA (~2–2.5 GB). Qwen3-0.6B: LoRA/DoRA all layers (~3–4.5 GB, or 4-bit base). Seq len 256, `--mask-prompt`, `--grad-checkpoint`.
 - Thinking mode off for Qwen. Time 50 iterations first; est. ~1 h per 50k-example epoch at 135M.
