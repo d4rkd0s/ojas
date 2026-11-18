@@ -11,6 +11,12 @@ An MLX dir that holds quantized weights must be dequantized first (`mlx_lm.fuse 
 this script refuses one rather than producing garbage. Writes `<name>-gguf.json` with SHA-256s.
 Run it with a Python that has torch (cpu), transformers and llama.cpp's gguf-py
 (scripts/export/box_setup.sh builds that venv as ~/ws-f/.venv-export).
+
+It also writes `<name>-tokenizer.json`: the tokenizer the MLX backend and training actually use
+(transformers' AutoTokenizer, the loader mlx_lm calls), serialized. The llama.cpp backend
+tokenizes with it, because llama.cpp's built-in tokenizer can disagree (SmolLM2: a blank line
+before a digit). `--tokenizer-only` writes just that file for GGUFs exported earlier; it needs
+only transformers, not llama.cpp or torch.
 """
 
 from __future__ import annotations
@@ -52,6 +58,34 @@ def check_unquantized(model: Path) -> None:
         sys.exit(f"{model} holds quantized weights; run `mlx_lm.fuse --dequantize` first")
 
 
+# Strings whose token ids pin the serving tokenizer's behaviour (recorded in the manifest).
+PROBES = ["Q?\n\n2026-11-18 ERROR x", "a\n\n\n7 b\n 3", "<|im_start|>user\nhi<|im_end|>\n"]
+
+
+def write_tokenizer(model: Path, out: Path, name: str) -> dict:
+    """Serialize the training/MLX tokenizer to `<out>/<name>-tokenizer.json`."""
+    from transformers import AutoTokenizer, __version__ as tf_version
+
+    tok = AutoTokenizer.from_pretrained(str(model))
+    backend = getattr(tok, "backend_tokenizer", None) or getattr(tok, "_tokenizer", None)
+    if backend is None or not hasattr(backend, "to_str"):
+        sys.exit(f"{model}: tokenizer has no fast (tokenizers) backend to serialize")
+    dst = out / f"{name}-tokenizer.json"
+    dst.write_text(backend.to_str())
+    from tokenizers import Tokenizer
+
+    back = Tokenizer.from_file(str(dst))
+    probes = {}
+    for p in PROBES:
+        want = list(tok.encode(p))
+        got = list(back.encode(p, add_special_tokens=True).ids)
+        if got != want:
+            sys.exit(f"serialized tokenizer disagrees with AutoTokenizer on {p!r}: {got} vs {want}")
+        probes[p] = want
+    return {"file": dst.name, "bytes": dst.stat().st_size, "sha256": sha256(dst),
+            "transformers": tf_version, "probes": probes}
+
+
 def run(cmd: list[str], log) -> None:
     print("+", " ".join(cmd), file=log, flush=True)
     r = subprocess.run(cmd, check=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -70,13 +104,18 @@ def main(argv: list[str] | None = None) -> int:
                     default=Path(os.environ.get("LLAMA_CPP", "~/ws-f/llama.cpp")).expanduser())
     ap.add_argument("--quants", nargs="+", default=["Q8_0", "Q4_0"])
     ap.add_argument("--keep-f16", action="store_true")
+    ap.add_argument("--tokenizer-only", action="store_true",
+                    help="only write <name>-tokenizer.json (for GGUFs exported earlier)")
     a = ap.parse_args(argv)
 
     model = a.model.expanduser().resolve()
-    check_unquantized(model)
     name = model_name(model, a.name)
     out = (a.out.expanduser() if a.out else model.parent)
     out.mkdir(parents=True, exist_ok=True)
+    if a.tokenizer_only:
+        print(json.dumps(write_tokenizer(model, out, name), indent=2))
+        return 0
+    check_unquantized(model)
     convert = a.llama_cpp / "convert_hf_to_gguf.py"
     quantize = a.llama_cpp / "build" / "bin" / "llama-quantize"
     for tool in (convert, quantize):
@@ -98,7 +137,9 @@ def main(argv: list[str] | None = None) -> int:
         f16.unlink()
     commit = subprocess.run(check=False, args=["git", "-C", str(a.llama_cpp), "rev-parse", "--short", "HEAD"],
                             capture_output=True, text=True).stdout.strip()
+    tokenizer = write_tokenizer(model, out, name)
     manifest = {"name": name, "source": str(model), "llama_cpp": commit, "files": files,
+                "tokenizer": tokenizer,
                 "seconds": round(time.time() - t0, 1)}
     (out / f"{name}-gguf.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps(manifest, indent=2))

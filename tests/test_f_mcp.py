@@ -90,6 +90,13 @@ def test_protocol_errors():
     assert call(s, 2, "tools/call", {"name": "missing", "arguments": {}})["error"]["code"] == -32602
     assert s.handle({"id": 3, "method": "ping"})["error"]["code"] == -32600
     assert s.handle({"jsonrpc": "2.0", "method": "nope"}) is None  # notifications never get replies
+    # by-position params: -32602 Invalid params, not -32603 Internal error
+    for method in ("tools/call", "initialize", "tools/list"):
+        r = s.handle({"jsonrpc": "2.0", "id": 9, "method": method, "params": ["gate", {}]})
+        assert r["error"]["code"] == -32602, r
+    assert s.handle({"jsonrpc": "2.0", "id": 10, "method": 5})["error"]["code"] == -32600
+    assert s.handle({"jsonrpc": "2.0", "method": "tools/call", "params": [1]}) is None
+    assert call(s, 11, "ping", None)["result"] == {}  # absent params still fine
     out = io.StringIO()
     run(s, io.StringIO('{"jsonrpc": "2.0", "id": 1, "method": "ping"}\nnot json\n\n'), out)
     lines = [json.loads(x) for x in out.getvalue().splitlines()]

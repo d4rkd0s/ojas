@@ -6,6 +6,14 @@ of the prefix's KV cache (the cache is rewound to the prefix between continuatio
 log-probs are summed. Consecutive calls also reuse the longest shared token prefix (the system
 prompt), so a run of gate calls only evaluates each new user text.
 
+Tokenization: llama.cpp's own tokenizer does not always agree with the tokenizer the MLX
+backend and training use. For SmolLM2, transformers 5.x (which mlx_lm loads) drops the
+tokenizer.json `Digits` pre-tokenizer, so a blank line before a digit is [198, 198] ("\n", "\n")
+there and [1116] ("\n\n") in llama.cpp; logs, diffs and configs hit this all the time. So the
+backend tokenizes with the serving tokenizer that scripts/export/export_gguf.py writes beside the
+GGUFs as `<name>-tokenizer.json` (the training tokenizer, serialized) and feeds token ids. Without
+that file it falls back to llama.cpp's tokenizer and warns.
+
 Tier logic lives here too because the backend picks the quant: Q8_0 wherever AVX2 or ARM exists,
 Q4_0 on SSE-only x86 (the only common quant with a fast SSSE3 kernel in ggml).
 """
@@ -175,6 +183,47 @@ def find_gguf(model: str | Path, quant: str | None = None) -> Path:
     )
 
 
+# ---------------------------------------------------------------------------- tokenizer
+
+
+def gguf_stem(gguf: str | Path) -> str:
+    """`smollm2-135m-instruct-Q8_0.gguf` -> `smollm2-135m-instruct` (the export's `<name>`)."""
+    stem = Path(gguf).stem
+    for q in QUANTS:
+        if stem.lower().endswith("-" + q.lower()):
+            return stem[: -len(q) - 1]
+    return stem
+
+
+def find_tokenizer(gguf: str | Path) -> Path | None:
+    """The serving tokenizer for a GGUF: $OJAS_TOKENIZER, else `<name>-tokenizer.json` beside it."""
+    env = os.environ.get("OJAS_TOKENIZER")
+    if env:
+        p = Path(env).expanduser()
+        if not p.is_file():
+            raise FileNotFoundError(f"OJAS_TOKENIZER={env} is not a file")
+        return p
+    cand = Path(gguf).with_name(f"{gguf_stem(gguf)}-tokenizer.json")
+    return cand if cand.is_file() else None
+
+
+_WARNED: set[str] = set()
+
+
+def _warn_llama_tokenizer(gguf: Path) -> None:
+    if str(gguf) in _WARNED:
+        return
+    _WARNED.add(str(gguf))
+    import warnings
+
+    warnings.warn(
+        f"ojas: no {gguf_stem(gguf)}-tokenizer.json beside {gguf.name}; using llama.cpp's tokenizer, "
+        "which can split whitespace before digits differently from the training tokenizer. "
+        "Write it with: python scripts/export/export_gguf.py MODEL_DIR --tokenizer-only",
+        stacklevel=3,
+    )
+
+
 # ---------------------------------------------------------------------------- backend
 
 
@@ -205,12 +254,31 @@ class LlamaCppBackend:
                          logits_all=False, verbose=verbose, **kw)
         self.n_ctx = self.llm.n_ctx()
         self._n_vocab = self.llm.n_vocab()
+        self._hf = None
+        tok_path = find_tokenizer(self.path)
+        if tok_path is not None:
+            try:
+                from tokenizers import Tokenizer
+            except ImportError as e:  # pragma: no cover - 'tokenizers' ships with ojas[cpu]
+                raise ImportError(
+                    f"{tok_path.name} needs the tokenizers package: pip install 'ojas[cpu]'"
+                ) from e
+            self._hf = Tokenizer.from_file(str(tok_path))
+            if self._hf.get_vocab_size(with_added_tokens=True) > self._n_vocab:
+                raise ValueError(f"{tok_path} has a larger vocabulary than {self.path.name}")
+            self.tokenizer_source = f"hf:{tok_path}"
+        else:
+            _warn_llama_tokenizer(self.path)
+            self.tokenizer_source = "llama.cpp"
         self._lock = threading.Lock()
         self._prefix: list[int] = []  # tokens whose KV is valid at positions [0, len)
         self._prefix_logprobs = None  # log-softmax of the logits after the last prefix token
 
-    # -- tokenization: ChatML markers are special tokens, so parse them as such
+    # -- tokenization: the serving tokenizer when present (same ids as MLX/training), else
+    # llama.cpp's. Either way ChatML markers are special tokens, parsed as such.
     def _tok(self, text: str) -> list[int]:
+        if self._hf is not None:
+            return list(self._hf.encode(text, add_special_tokens=True).ids)
         return self.llm.tokenize(text.encode("utf-8"), add_bos=False, special=True)
 
     def count_tokens(self, text: str) -> int:

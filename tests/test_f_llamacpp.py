@@ -52,3 +52,22 @@ def test_count_tokens_and_too_long(be):
     assert be.count_tokens("<|im_start|>user\nhi<|im_end|>") >= 3
     with pytest.raises(ValueError, match="over the context"):
         be.continuation_logprobs(build_prompt("word " * 3000), [continuation("yes")])
+
+
+def test_serving_tokenizer_used_when_present(be):
+    """With `<name>-tokenizer.json` beside the GGUF, ids come from it, not from llama.cpp."""
+    from ojas.backends.llamacpp_backend import find_tokenizer
+
+    tok = find_tokenizer(GGUF)
+    if tok is None:
+        assert be.tokenizer_source == "llama.cpp"
+        pytest.skip("no serving tokenizer beside OJAS_TEST_GGUF")
+    from tokenizers import Tokenizer
+
+    t = Tokenizer.from_file(str(tok))
+    assert be.tokenizer_source == f"hf:{tok}"
+    for s in ["Q?\n\n2026-11-18 ERROR x", "a\n\n\n7 b\n 3",
+              build_prompt("Is this log line an error?\n\n2026-11-18 03:12:44 WARN disk 91%")]:
+        assert be._tok(s) == t.encode(s, add_special_tokens=True).ids
+    if "smollm2" in os.path.basename(GGUF).lower():
+        assert be._tok("Q?\n\n2026")[:4] == [65, 47, 198, 198]

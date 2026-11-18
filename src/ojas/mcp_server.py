@@ -109,8 +109,17 @@ class McpServer:
             return None  # a response to us; we never send requests
         is_note = "id" not in msg
         mid = msg.get("id")
+        params = msg.get("params")
+        if params is None:
+            params = {}
+        if not isinstance(msg["method"], str) or not isinstance(params, dict):
+            # By-position (array) params are legal JSON-RPC, but every MCP method takes an object.
+            bad = "method must be a string" if not isinstance(msg["method"], str) else \
+                "params must be an object"
+            code = INVALID_REQUEST if not isinstance(msg["method"], str) else INVALID_PARAMS
+            return None if is_note else _error(mid, code, bad)
         try:
-            result = self._dispatch(msg["method"], msg.get("params") or {})
+            result = self._dispatch(msg["method"], params)
         except RpcError as e:
             return None if is_note else _error(mid, e.code, str(e))
         except Exception as e:  # pragma: no cover - defensive
