@@ -196,8 +196,11 @@ def test_cli_missing_gold(tmp_path):
 
 
 def test_importing_eval_does_not_import_mlx():
-    for m in [m for m in sys.modules if m.startswith("mlx")]:
-        del sys.modules[m]
-    for name in ("ojas.eval.metrics", "ojas.eval.report", "ojas.eval.runner"):
-        importlib.reload(importlib.import_module(name))
-    assert not any(m.startswith("mlx") for m in sys.modules)
+    # Fresh interpreter: deleting mlx from this process's sys.modules and re-importing it later
+    # re-initialises MLX's native Metal layer and aborts the whole test run.
+    import subprocess
+
+    code = ("import sys, ojas.eval.metrics, ojas.eval.report, ojas.eval.runner; "
+            "sys.exit(any(m.startswith('mlx') for m in sys.modules))")
+    env = {**__import__("os").environ, "PYTHONPATH": str(ROOT / "src")}
+    assert subprocess.run([sys.executable, "-c", code], env=env).returncode == 0

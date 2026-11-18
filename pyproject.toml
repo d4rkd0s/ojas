@@ -23,6 +23,7 @@ train = ["mlx-lm>=0.31", "datasets"]
 dev = ["pytest", "ruff"]
 # llama.cpp backend (GGUF on any CPU). Prebuilt wheels are a generic CPU build; for an SSE-only
 # machine build from source (docs/USAGE.md).
+mlx = ["mlx-lm>=0.31"]  # MLX backend for Apple Silicon Macs
 cpu = ["llama-cpp-python>=0.3.16", "numpy", "tokenizers>=0.20"]
 
 [project.scripts]

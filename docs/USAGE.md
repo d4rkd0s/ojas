@@ -9,7 +9,7 @@ on any other CPU, down to SSE-only x86. CC0.
 ```
 pip install ojas                 # CLI, Python API and MCP server; no model runtime yet
 pip install 'ojas[cpu]'          # + llama.cpp backend (llama-cpp-python, tokenizers), for Linux/Windows/Intel
-pip install mlx-lm               # + MLX backend, for Apple Silicon
+pip install 'ojas[mlx]'          # + MLX backend, for Apple Silicon Macs
 ```
 
 Until the package is on PyPI, install from a checkout: `pip install -e '.[cpu]'`.
