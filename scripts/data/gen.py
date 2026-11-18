@@ -113,6 +113,9 @@ def run_writer(args) -> None:
               max_num_batched_tokens=4096, max_num_seqs=args.max_seqs,
               max_model_len=4096, enable_prefix_caching=True, seed=0)
     for c in range(0, len(todo), args.chunk):
+        if args.deadline and time.time() > args.deadline:
+            log(f"deadline reached; stopping with {len(todo) - c} groups unwritten")
+            break
         chunk = todo[c:c + args.chunk]
         t0 = time.time()
         convs = [[{"role": "system", "content": WRITER_SYSTEM},
@@ -235,6 +238,7 @@ def main() -> None:
     ap.add_argument("--jobs", default="gate:0:100", help="comma list of task:start:end")
     ap.add_argument("--model", default=str(Path.home() / "ojas-data/models/qwen25-7b-awq"))
     ap.add_argument("--name", default="Qwen/Qwen2.5-7B-Instruct-AWQ")
+    ap.add_argument("--deadline", type=float, default=0, help="unix time; stop starting new chunks after it")
     ap.add_argument("--no-thinking", action="store_true", help="pass enable_thinking=False (Qwen3)")
     ap.add_argument("--chunk", type=int, default=256)
     ap.add_argument("--gpu-util", type=float, default=0.0, help="0 = fit to free memory")

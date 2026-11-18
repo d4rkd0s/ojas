@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC0-1.0
 # Ojas gate dataset v1, end to end, on the GPU box (T4 16 GB, ~30 GB free disk). Every step is
 # resumable; rerun the same step after a power-off and it continues. Run steps one at a time:
-#   scripts/data/pipeline.sh setup|write|answer|build
+#   scripts/data/pipeline.sh setup|write|answer|build   (or: start = all of it, detached)
 # Weights are downloaded just before use and deleted after, because the shared disk is small.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -42,8 +42,40 @@ case "${1:-}" in
       while [ "$("$here/job.sh" status "ans-$tag")" = running ]; do sleep 30; done
       rm -rf "${M:?}/$dir"
     done ;;
+  chain)  # the whole v1 run, unattended and resumable: rerun `pipeline.sh start` after a power-off.
+    # Writer until $DEADLINE (unix time; default 70 min from now), then answer, then build.
+    deadline=${DEADLINE:-$(( $(date +%s) + 4200 ))}
+    cd "$here"
+    if [ ! -f ~/ojas-data/.write-done ]; then
+      dl Qwen/Qwen2.5-7B-Instruct-AWQ qwen25-7b-awq
+      ./retry.sh 5 gen.py --jobs gate:0:4600,change-type:0:1700,risk-level:0:1600 --chunk 256 \
+        --max-seqs 96 --deadline "$deadline" --model "$M/qwen25-7b-awq" --name Qwen/Qwen2.5-7B-Instruct-AWQ
+      touch ~/ojas-data/.write-done
+    fi
+    rm -rf "${M:?}/qwen25-7b-awq"
+    [ -f ~/ojas-data/.parse-done ] || { ~/venv-vllm/bin/python gen.py parse && touch ~/ojas-data/.parse-done; }
+    for t in "${TEACHERS[@]}"; do
+      IFS='|' read -r repo dir tag name <<<"$t"
+      if [ ! -f ~/ojas-data/.ans-$tag-done ]; then
+        dl "$repo" "$dir"
+        ./retry.sh 5 answer.py --model "$M/$dir" --name "$name" --tag "$tag" --chunk 2048
+        touch ~/ojas-data/.ans-$tag-done
+      fi
+      rm -rf "${M:?}/$dir"
+    done
+    HF_HUB_OFFLINE=1 ~/venv-vllm/bin/python build.py --teachers qcoder,olmo3,granite4 --stats "$here/stats_v1.json"
+    ~/venv-vllm/bin/python card.py ~/ojas-data/v1 > "$here/card_tables.md"
+    touch ~/ojas-data/.chain-done
+    echo "chain done $(date -u)" ;;
+  start)  # launch `chain` detached with a hard 6 h limit and a capped log; safe to rerun (resumes)
+    pgrep -f "pipeline.sh chain" >/dev/null && { echo "chain already running"; exit 1; }
+    mkdir -p ~/ojas-data/logs
+    cd "$here" && DEADLINE="${DEADLINE:-}" VLLM_LOGGING_LEVEL=WARNING TOKENIZERS_PARALLELISM=false \
+      setsid nohup timeout --kill-after=60 21600 bash -c \
+      "./pipeline.sh chain 2>&1 | stdbuf -o0 head -c 80m >> ~/ojas-data/logs/chain.log" </dev/null >/dev/null 2>&1 &
+    echo "chain started; log ~/ojas-data/logs/chain.log" ;;
   build)
     cd "$here" && HF_HUB_OFFLINE=1 ~/venv-vllm/bin/python build.py --teachers qcoder,olmo3,granite4 \
       --stats "$here/stats_v1.json" ;;
-  *) echo "usage: pipeline.sh setup|write|answer|build" >&2; exit 2 ;;
+  *) echo "usage: pipeline.sh setup|write|answer|chain|start|build" >&2; exit 2 ;;
 esac
