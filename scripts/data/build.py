@@ -23,7 +23,8 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from common import DATA, log, read_jsonl, write_jsonl
+import common
+from common import log, read_jsonl, write_jsonl
 
 AMBIGUOUS = "Ambiguous Input"
 TEACHER_NAMES = {}
@@ -72,26 +73,32 @@ def near_dup_groups(contexts: dict[str, str], order: list[str], thr: float = 0.8
     return drop
 
 
-def main() -> None:
+def load_tokenizer():
+    """The student's tokenizer, so `tokens` matches what Ojas sees."""
+    from transformers import AutoTokenizer
+
+    return AutoTokenizer.from_pretrained("HuggingFaceTB/SmolLM2-135M-Instruct")
+
+
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--teachers", required=True, help="comma list of answers/<tag>.jsonl tags")
-    ap.add_argument("--out", default=str(DATA / "v1"))
+    ap.add_argument("--out", default=None)
     ap.add_argument("--split-conf", type=float, default=0.75)
     ap.add_argument("--max-tokens", type=int, default=2300)
     ap.add_argument("--ambig-max", type=float, default=0.15)
     ap.add_argument("--stats", default=None, help="also write stats JSON here (repo copy)")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     tags = args.teachers.split(",")
 
-    cands = read_jsonl(DATA / "candidates.jsonl")
+    cands = read_jsonl(common.DATA / "candidates.jsonl")
     ans: dict[str, dict[str, dict]] = defaultdict(dict)
     for t in tags:
-        for r in read_jsonl(DATA / "answers" / f"{t}.jsonl"):
+        for r in read_jsonl(common.DATA / "answers" / f"{t}.jsonl"):
             ans[r["id"]][t] = r
             TEACHER_NAMES[t] = r["teacher"]
 
-    from transformers import AutoTokenizer
-    tok = AutoTokenizer.from_pretrained("HuggingFaceTB/SmolLM2-135M-Instruct")
+    tok = load_tokenizer()
 
     reasons = Counter()
     teacher_hits = defaultdict(Counter)  # tag -> {agree, total} vs writer intent on clear items
@@ -189,7 +196,7 @@ def main() -> None:
         part.sort(key=lambda r: r["id"])
         final += part
 
-    out = Path(args.out)
+    out = Path(args.out) if args.out else common.DATA / "v1"
     splits = {s: [r for r in final if r["split"] == s] for s in ("train", "val", "test")}
     for s, rows in splits.items():
         write_jsonl(out / f"{s}.jsonl", [{k: v for k, v in r.items() if k != "split"} for r in rows])

@@ -86,3 +86,60 @@ def test_near_duplicate_artifacts_drop_later_group():
     base = "def handler(event): return process(event['body'], retries=3, timeout=30) " * 4
     ctx = {"g1": base, "g2": base + " # tweak", "g3": "SELECT id FROM users WHERE email = $1 LIMIT 1;" * 3}
     assert build.near_dup_groups(ctx, ["g1", "g2", "g3"]) == {"g2"}
+
+
+def _cand(i, task="gate", intended="yes", amb=False, split="train", ctx=None):
+    ctx = ctx or f"artifact {i} " + " ".join(f"line{i}_{k}" for k in range(30))
+    opts = ["yes", "no"] if task == "gate" else list(grid.RISK_LEVELS)
+    return {"id": f"g{i:06d}-0", "group": f"g{i:06d}", "task": task, "cell": f"{task}|d|k{i}",
+            "split": split, "domain": "d", "kind": "unified diff", "context": ctx, "question": "Q?",
+            "text": f"Q {i}?\n\n{ctx}", "options": opts, "intended": None if amb else intended,
+            "designed_ambiguous": amb, "reason": "underspecified: vague" if amb else None, "writer": "w"}
+
+
+def test_build_filters_balances_and_splits(tmp_path, monkeypatch):
+    import json
+
+    import common
+
+    monkeypatch.setattr(common, "DATA", tmp_path)
+    monkeypatch.setattr(build, "load_tokenizer", lambda: SimpleNamespace(encode=lambda t: t.split()))
+    cands = [
+        _cand(1, intended="yes"), _cand(2, intended="yes"), _cand(3, intended="no"),
+        _cand(4, intended="no"),  # teachers disagree -> dropped
+        _cand(5, amb=True),  # teachers split -> Ambiguous Input
+        _cand(6, amb=True),  # teachers agree confidently -> dropped
+        _cand(7, intended="yes", split="test"),
+        _cand(8, intended="no", split="test"),
+        _cand(9, intended="yes", split="test", ctx=_cand(1)["context"]),  # near-dup of a train artifact
+        _cand(10, task="risk-level", intended="high"),
+    ]
+    (tmp_path / "candidates.jsonl").write_text("".join(json.dumps(c) + "\n" for c in cands))
+    votes = {1: "yes", 2: "yes", 3: "no", 4: None, 5: None, 6: "no", 7: "yes", 8: "no", 9: "yes", 10: "high"}
+    for t, name in (("a", "A/m"), ("b", "B/m"), ("c", "C/m")):
+        rows = []
+        for c in cands:
+            i = int(c["group"][1:])
+            v = votes[i]
+            if v is None:  # split vote
+                v = {"a": "yes", "b": "no", "c": "yes"}[t] if i != 4 else {"a": "yes", "b": "no", "c": "no"}[t]
+            probs = {o: (0.9 if o == v else 0.1 / (len(c["options"]) - 1)) for o in c["options"]}
+            rows.append({"id": c["id"], "teacher": name, "probs": probs, "answer": v, "mass": 1.0})
+        (tmp_path / "answers").mkdir(exist_ok=True)
+        (tmp_path / "answers" / f"{t}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    build.main(["--teachers", "a,b,c", "--ambig-max", "0.5"])
+    out = {s: [json.loads(x) for x in (tmp_path / "v1" / f"{s}.jsonl").read_text().splitlines()]
+           for s in ("train", "val", "test")}
+    train_ids = {r["id"] for r in out["train"]}
+    assert "g000004-0" not in train_ids and "g000006-0" not in train_ids
+    amb = [r for r in out["train"] if r["ambiguous"]]
+    assert [r["id"] for r in amb] == ["g000005-0"] and amb[0]["answer"] == "Ambiguous Input"
+    assert amb[0]["reason"] and set(amb[0]["teachers"]) == {"A/m", "B/m", "C/m"}
+    gate_train = [r for r in out["train"] if r["task"] == "gate" and not r["ambiguous"]]
+    assert sum(r["answer"] == "yes" for r in gate_train) == sum(r["answer"] == "no" for r in gate_train)
+    assert "g000009-0" not in {r["id"] for r in out["test"]}  # held-out near-dup removed
+    assert {r["id"] for r in out["test"]} == {"g000007-0", "g000008-0"}
+    assert any(r["task"] == "risk-level" and r["answer"] == "high" for r in out["train"])
+    for r in out["train"]:
+        assert set(r) >= {"id", "task", "text", "options", "answer", "ambiguous", "teachers", "agree",
+                          "kind", "source"}
