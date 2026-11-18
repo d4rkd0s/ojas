@@ -44,11 +44,14 @@ def main():
     p.add_argument("--model", required=True)
     p.add_argument("--dtype")
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--n", type=int, default=4, help="probe items")
+    p.add_argument("--target", type=int, default=300, help="prompt tokens per item")
+    p.add_argument("--n-ctx", type=int, default=8320)
     a = p.parse_args()
-    sc = load_scorer(a.backend, a.model, dtype=a.dtype, threads=a.threads)
+    sc = load_scorer(a.backend, a.model, dtype=a.dtype, threads=a.threads, n_ctx=a.n_ctx)
     full = full_mlx if a.backend == "mlx" else full_llama
     worst = 0.0
-    for it in probe.probe_items(4, 300, sc.count_tokens):
+    for it in probe.probe_items(a.n, a.target, sc.count_tokens):
         prefix = build_prompt(it["text"])
         conts = [continuation(o) for o in GATE_OPTIONS]
         cached = sc.continuation_logprobs(prefix, conts)

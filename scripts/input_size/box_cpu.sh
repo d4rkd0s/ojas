@@ -46,7 +46,7 @@ done
 if command -v qemu-x86_64 >/dev/null && [ ! -f "$R/qemu-westmere-selfcheck.txt" ]; then
   flock /tmp/ojas-cpu.lock timeout 1500 qemu-x86_64 -cpu Westmere venv-sse/bin/python \
     scripts/input_size/selfcheck.py --backend llamacpp --model gguf/smollm2-135M-instruct-Q4_0.gguf \
-    --threads 2 > "$R/qemu-westmere-selfcheck.tmp" 2>&1 \
+    --threads 2 --n 1 --target 64 --n-ctx 256 > "$R/qemu-westmere-selfcheck.tmp" 2>&1 \
     && mv "$R/qemu-westmere-selfcheck.tmp" "$R/qemu-westmere-selfcheck.txt"
 fi
 echo CPU_ALL_DONE

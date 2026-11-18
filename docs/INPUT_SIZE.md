@@ -309,8 +309,11 @@ threshold separately if they differ.
   mini run at 3.9. Treat Mac numbers as an upper bound.
 - **The Celeron stand-in is indicative.** An SSE-only build on a modern Xeon core still has the
   Xeon's clock, caches and memory bandwidth. A Celeron N2840 at 2.16 GHz with single-channel
-  DDR3L is likely 2 to 4 times slower again. `qemu-x86_64 -cpu Westmere` (SSE4.2, no AVX)
-  confirms the build has no AVX instructions on the scoring path; it says nothing about speed.
+  DDR3L is likely 2 to 4 times slower again. Under `qemu-x86_64 -cpu Westmere` (SSE4.2, no AVX)
+  the SSE-only build loads nano Q4_0 and scores a probe item, with cached and full scoring equal
+  (`results/qemu-westmere-selfcheck.txt`), so the scoring path uses no AVX. That run used one
+  ~70-token item; a first attempt with four 300-token items hit its 25-minute limit under
+  emulation without an illegal-instruction fault. QEMU says nothing about speed.
 - **The CPU latency sweeps ran on GGUFs that lacked `rope.freq_base`** (fixed afterwards, see
   `check_gguf.py`). The rope base is one scalar in the same computation, so timings are unaffected.
   All CPU probabilities in this page (the agreement table) come from the fixed files.
