@@ -1,0 +1,213 @@
+# SPDX-License-Identifier: CC0-1.0
+"""llama.cpp backend (GGUF, any CPU) via llama-cpp-python: `pip install 'ojas[cpu]'`.
+
+Scoring: the prompt prefix is evaluated once; each continuation is then fed token by token on top
+of the prefix's KV cache (the cache is rewound to the prefix between continuations), and its token
+log-probs are summed. Consecutive calls also reuse the longest shared token prefix (the system
+prompt), so a run of gate calls only evaluates each new user text.
+
+Tier logic lives here too because the backend picks the quant: Q8_0 wherever AVX2 or ARM exists,
+Q4_0 on SSE-only x86 (the only common quant with a fast SSSE3 kernel in ggml).
+"""
+
+from __future__ import annotations
+
+import os
+import platform
+import sys
+import threading
+from pathlib import Path
+from typing import Sequence
+
+QUANTS = ("Q8_0", "Q4_0")
+DEFAULT_CTX = int(os.environ.get("OJAS_CTX", "4096"))
+
+
+# ---------------------------------------------------------------------------- machine and tier
+
+
+def cpu_flags() -> set[str]:
+    if sys.platform.startswith("linux"):
+        try:
+            with open("/proc/cpuinfo", encoding="utf-8") as fh:
+                for line in fh:
+                    if line.startswith("flags"):
+                        return set(line.split(":", 1)[1].split())
+        except OSError:
+            pass
+    return set()
+
+
+def ram_gb() -> float:
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+    except (ValueError, OSError, AttributeError):
+        return 0.0
+
+
+def pick_tier(machine: str | None = None, flags: set[str] | None = None,
+              ram: float | None = None, plat: str | None = None) -> tuple[str, str, str]:
+    """(model name, backend, quant) this machine should run. Arguments override detection (tests).
+
+    Apple Silicon: mini on MLX. AVX2 or 64-bit ARM: mini at Q8_0 with >= 4 GB RAM, else nano Q8_0.
+    SSE-only x86 (old Celerons): nano at Q4_0, the tier that can meet the 1-second goal there.
+    """
+    machine = (machine or platform.machine()).lower()
+    plat = plat or sys.platform
+    flags = cpu_flags() if flags is None else flags
+    ram = ram_gb() if ram is None else ram
+    if plat == "darwin" and machine in {"arm64", "aarch64"}:
+        return "ojas-gate-mini", "mlx", "-"
+    if machine in {"aarch64", "arm64"} or "avx2" in flags or plat == "darwin":
+        return ("ojas-gate-mini" if ram >= 4 else "ojas-gate-nano"), "llamacpp", "Q8_0"
+    return "ojas-gate-nano", "llamacpp", "Q4_0"
+
+
+def default_quant() -> str:
+    q = os.environ.get("OJAS_QUANT")
+    if q:
+        return q
+    _, _, quant = pick_tier()
+    return "Q8_0" if quant == "-" else quant
+
+
+def find_gguf(model: str | Path, quant: str | None = None) -> Path:
+    """Resolve a GGUF file: `model` is a .gguf file, or a model dir whose GGUFs sit inside it or
+    beside it as `<name>-<QUANT>.gguf` (contract layout). Falls back to the other quant."""
+    p = Path(model).expanduser()
+    if p.is_file() and p.suffix == ".gguf":
+        return p
+    quant = quant or default_quant()
+    order = [quant] + [q for q in QUANTS if q != quant]
+    name = p.name
+    meta = p / "ojas.json"
+    if meta.is_file():
+        import json
+
+        try:
+            name = json.loads(meta.read_text()).get("name") or name
+        except ValueError:
+            pass
+    for q in order:
+        for cand in (p / f"{name}-{q}.gguf", p.parent / f"{name}-{q}.gguf",
+                     p / f"{p.name}-{q}.gguf", p.parent / f"{p.name}-{q}.gguf"):
+            if cand.is_file():
+                return cand
+    if p.is_dir():
+        hits = sorted(p.glob(f"*-{quant}.gguf")) or sorted(p.glob("*.gguf"))
+        if hits:
+            return hits[0]
+    elif not p.exists():
+        # A bare name or a Hugging Face repo id (development fallback to a base model): look for
+        # `<repo name>-<QUANT>.gguf` in $OJAS_HOME/models and the repo's models/.
+        home = Path(os.environ.get("OJAS_HOME") or Path.home() / ".cache" / "ojas") / "models"
+        roots = [home, Path(__file__).resolve().parents[3] / "models"]
+        stem = str(model).rstrip("/").split("/")[-1]
+        for q in order:
+            for root in roots:
+                for s in dict.fromkeys((stem, stem.lower())):
+                    cand = root / f"{s}-{q}.gguf"
+                    if cand.is_file():
+                        return cand
+    raise FileNotFoundError(
+        f"no GGUF for {p} (looked for {name}-{{{','.join(order)}}}.gguf inside and beside it); "
+        "export one with scripts/export/export_gguf.py"
+    )
+
+
+# ---------------------------------------------------------------------------- backend
+
+
+def _log_softmax(row):
+    import numpy as np
+
+    row = np.asarray(row, dtype=np.float64)
+    m = row.max()
+    return row - (m + np.log(np.exp(row - m).sum()))
+
+
+class LlamaCppBackend:
+    """`ojas.core.Backend` over a GGUF file with llama-cpp-python."""
+
+    def __init__(self, model: str | Path, quant: str | None = None, n_ctx: int | None = None,
+                 n_threads: int | None = None, verbose: bool = False):
+        try:
+            from llama_cpp import Llama
+        except ImportError as e:  # pragma: no cover - depends on the optional extra
+            raise ImportError(
+                "the llama.cpp backend needs llama-cpp-python: pip install 'ojas[cpu]'"
+            ) from e
+        self.path = find_gguf(model, quant)
+        self.name = f"llamacpp:{self.path.name}"
+        threads = n_threads or int(os.environ.get("OJAS_THREADS", "0")) or None
+        kw = {"n_threads": threads} if threads else {}
+        self.llm = Llama(model_path=str(self.path), n_ctx=n_ctx or DEFAULT_CTX, n_batch=512,
+                         logits_all=False, verbose=verbose, **kw)
+        self.n_ctx = self.llm.n_ctx()
+        self._lock = threading.Lock()
+        self._prefix: list[int] = []  # tokens whose KV is valid at positions [0, len)
+        self._prefix_logprobs = None  # log-softmax of the logits after the last prefix token
+
+    # -- tokenization: ChatML markers are special tokens, so parse them as such
+    def _tok(self, text: str) -> list[int]:
+        return self.llm.tokenize(text.encode("utf-8"), add_bos=False, special=True)
+
+    def count_tokens(self, text: str) -> int:
+        return len(self._tok(text))
+
+    def _last_logprobs(self):
+        import numpy as np
+
+        return _log_softmax(np.array(self.llm.scores[self.llm.n_tokens - 1], copy=True))
+
+    def _eval_prefix(self, toks: list[int]) -> None:
+        if toks == self._prefix and self._prefix_logprobs is not None:
+            self.llm.n_tokens = len(toks)  # rewind past any continuation tokens
+            return
+        # longest common prefix with what is already in the cache, leaving >= 1 token to evaluate
+        k = 0
+        lim = min(len(toks) - 1, len(self._prefix), self.llm.n_tokens)
+        while k < lim and toks[k] == self._prefix[k]:
+            k += 1
+        self.llm.n_tokens = k  # eval() drops KV cells from n_tokens on
+        self.llm.eval(toks[k:])
+        self._prefix = list(toks)
+        self._prefix_logprobs = self._last_logprobs()
+
+    def continuation_logprobs(self, prefix: str, continuations: Sequence[str]) -> list[float]:
+        ptoks = self._tok(prefix)
+        if not ptoks:
+            raise ValueError("empty prefix")
+        conts = []
+        for c in continuations:
+            full = self._tok(prefix + c)
+            if full[: len(ptoks)] == ptoks and len(full) > len(ptoks):
+                ctoks = full[len(ptoks):]
+            else:  # tokenizer merged across the boundary; score the continuation on its own
+                ctoks = self._tok(c)
+            if not ctoks:
+                raise ValueError(f"continuation {c!r} tokenizes to nothing")
+            conts.append(ctoks)
+        need = len(ptoks) + max(len(c) for c in conts)
+        if need > self.n_ctx:
+            raise ValueError(
+                f"input is {need} tokens, over the context of {self.n_ctx}; shorten it or set "
+                "OJAS_CTX"
+            )
+        with self._lock:
+            self._eval_prefix(ptoks)
+            out = []
+            for ctoks in conts:
+                lp = self._prefix_logprobs
+                total = float(lp[ctoks[0]])
+                self.llm.n_tokens = len(ptoks)
+                for i in range(1, len(ctoks)):
+                    self.llm.eval([ctoks[i - 1]])
+                    total += float(self._last_logprobs()[ctoks[i]])
+                out.append(total)
+            self.llm.n_tokens = len(ptoks)
+            return out
+
+
+def load(model: str | Path, **kw) -> LlamaCppBackend:
+    return LlamaCppBackend(model, **kw)
