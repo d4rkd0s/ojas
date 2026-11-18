@@ -133,7 +133,7 @@ def test_stdio_subprocess_roundtrip():
          "params": {"name": "label", "arguments": {"text": "x", "labels": ["bug", "feature", "docs"]}}},
     ]
     p = subprocess.run([sys.executable, "-c", CHILD], input="".join(json.dumps(m) + "\n" for m in msgs),
-                       capture_output=True, text=True, timeout=60, env={"PYTHONPATH": SRC})
+                       capture_output=True, text=True, timeout=60, env={"PYTHONPATH": SRC}, check=False)
     assert p.returncode == 0, p.stderr
     lines = [json.loads(x) for x in p.stdout.splitlines()]  # every stdout line must be JSON-RPC
     assert [m["id"] for m in lines] == [1, 2, 3, 4]

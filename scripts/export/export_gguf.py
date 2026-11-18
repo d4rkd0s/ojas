@@ -54,7 +54,7 @@ def check_unquantized(model: Path) -> None:
 
 def run(cmd: list[str], log) -> None:
     print("+", " ".join(cmd), file=log, flush=True)
-    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    r = subprocess.run(cmd, check=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     log.write(r.stdout[-20000:])  # keep the tail; full llama.cpp output is long
     log.flush()
     if r.returncode:
@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         files["F16"] = {"file": f16.name, "bytes": f16.stat().st_size, "sha256": sha256(f16)}
     else:
         f16.unlink()
-    commit = subprocess.run(["git", "-C", str(a.llama_cpp), "rev-parse", "--short", "HEAD"],
+    commit = subprocess.run(check=False, args=["git", "-C", str(a.llama_cpp), "rev-parse", "--short", "HEAD"],
                             capture_output=True, text=True).stdout.strip()
     manifest = {"name": name, "source": str(model), "llama_cpp": commit, "files": files,
                 "seconds": round(time.time() - t0, 1)}

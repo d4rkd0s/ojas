@@ -16,8 +16,8 @@ import os
 import platform
 import sys
 import threading
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 QUANTS = ("Q8_0", "Q4_0", "F16")
 DEFAULT_CTX = int(os.environ.get("OJAS_CTX", "4096"))

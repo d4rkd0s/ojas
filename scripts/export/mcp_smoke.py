@@ -5,9 +5,14 @@ handshake, list tools, call gate and label over stdio.
     python mcp_smoke.py /path/to/python [model]   # runs `python -m ojas.cli mcp`
     python mcp_smoke.py /path/to/bin/ojas [model] # runs `ojas mcp`
 """
-import asyncio, json, sys, os
+import asyncio
+import json
+import os
+import sys
+
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+
 
 async def main(py, model):
     base = ["mcp"] if os.path.basename(py).startswith("ojas") else ["-m", "ojas.cli", "mcp"]

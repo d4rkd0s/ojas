@@ -13,8 +13,8 @@ llama_cpp = pytest.importorskip("llama_cpp")
 GGUF = os.environ.get("OJAS_TEST_GGUF")
 pytestmark = pytest.mark.skipif(not GGUF or not os.path.isfile(GGUF), reason="set OJAS_TEST_GGUF")
 
-from ojas.backends.llamacpp_backend import LlamaCppBackend  # noqa: E402
-from ojas.prompt import build_prompt, continuation  # noqa: E402
+from ojas.backends.llamacpp_backend import LlamaCppBackend
+from ojas.prompt import build_prompt, continuation
 
 CASES = [
     ("Is 7 a prime number?", ["yes", "no"]),

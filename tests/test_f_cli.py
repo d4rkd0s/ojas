@@ -192,7 +192,7 @@ def test_import_ojas_is_light():
             "'torch', 'transformers', 'ojas.api', 'ojas.engine') if m in sys.modules]; "
             "print(heavy); assert ojas.__getattr__('gate').__name__ == 'gate'")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                       env={"PYTHONPATH": SRC, "PATH": "/usr/bin:/bin"}, timeout=60)
+                       env={"PYTHONPATH": SRC, "PATH": "/usr/bin:/bin"}, timeout=60, check=False)
     assert r.returncode == 0, r.stderr
     assert r.stdout.strip() == "[]"
 
