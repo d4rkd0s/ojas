@@ -48,7 +48,7 @@ case "${1:-}" in
     cd "$here"
     if [ ! -f ~/ojas-data/.write-done ]; then
       dl Qwen/Qwen2.5-7B-Instruct-AWQ qwen25-7b-awq
-      ./retry.sh 5 gen.py --jobs gate:0:4600,change-type:0:1700,risk-level:0:1600 --chunk 256 \
+      ./retry.sh 5 gen.py --jobs "${JOBS:-gate:0:4600,change-type:0:1700,risk-level:0:1600}" --chunk 256 \
         --max-seqs 96 --deadline "$deadline" --model "$M/qwen25-7b-awq" --name Qwen/Qwen2.5-7B-Instruct-AWQ
       touch ~/ojas-data/.write-done
     fi
