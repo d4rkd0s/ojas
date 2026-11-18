@@ -19,7 +19,7 @@ import threading
 from pathlib import Path
 from typing import Sequence
 
-QUANTS = ("Q8_0", "Q4_0")
+QUANTS = ("Q8_0", "Q4_0", "F16")
 DEFAULT_CTX = int(os.environ.get("OJAS_CTX", "4096"))
 
 
@@ -144,6 +144,7 @@ class LlamaCppBackend:
         self.llm = Llama(model_path=str(self.path), n_ctx=n_ctx or DEFAULT_CTX, n_batch=512,
                          logits_all=False, verbose=verbose, **kw)
         self.n_ctx = self.llm.n_ctx()
+        self._n_vocab = self.llm.n_vocab()
         self._lock = threading.Lock()
         self._prefix: list[int] = []  # tokens whose KV is valid at positions [0, len)
         self._prefix_logprobs = None  # log-softmax of the logits after the last prefix token
@@ -156,9 +157,12 @@ class LlamaCppBackend:
         return len(self._tok(text))
 
     def _last_logprobs(self):
+        """Log-softmax of the logits after the last evaluated token. Read straight from the
+        context: with logits_all=False llama-cpp-python does not keep them in `scores`."""
         import numpy as np
 
-        return _log_softmax(np.array(self.llm.scores[self.llm.n_tokens - 1], copy=True))
+        ptr = self.llm._ctx.get_logits_ith(-1)
+        return _log_softmax(np.ctypeslib.as_array(ptr, shape=(self._n_vocab,)).copy())
 
     def _eval_prefix(self, toks: list[int]) -> None:
         if toks == self._prefix and self._prefix_logprobs is not None:
@@ -207,6 +211,27 @@ class LlamaCppBackend:
                 out.append(total)
             self.llm.n_tokens = len(ptoks)
             return out
+
+
+    def naive_logprobs(self, prefix: str, continuations: Sequence[str]) -> list[float]:
+        """Reference: every continuation scored from an empty cache, token by token (tests)."""
+        ptoks = self._tok(prefix)
+        out = []
+        with self._lock:
+            for c in continuations:
+                full = self._tok(prefix + c)
+                ctoks = full[len(ptoks):] if full[: len(ptoks)] == ptoks else self._tok(c)
+                self.llm.n_tokens = 0
+                self.llm.eval(ptoks)
+                total = 0.0
+                for i, t in enumerate(ctoks):
+                    if i:
+                        self.llm.eval([ctoks[i - 1]])
+                    total += float(self._last_logprobs()[t])
+                out.append(total)
+            self.llm.n_tokens = 0
+            self._prefix, self._prefix_logprobs = [], None
+        return out
 
 
 def load(model: str | Path, **kw) -> LlamaCppBackend:

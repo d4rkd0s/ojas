@@ -21,6 +21,9 @@ dependencies = []
 [project.optional-dependencies]
 train = ["mlx-lm>=0.31", "datasets"]
 dev = ["pytest", "ruff"]
+# llama.cpp backend (GGUF on any CPU). Prebuilt wheels are a generic CPU build; for an SSE-only
+# machine build from source (docs/USAGE.md).
+cpu = ["llama-cpp-python>=0.3.16", "numpy"]
 
 [project.scripts]
 ojas = "ojas.cli:main"
