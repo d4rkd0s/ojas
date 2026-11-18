@@ -9,7 +9,16 @@ here="$(cd "$(dirname "$0")" && pwd)"
 M=~/ojas-data/models
 HF=~/venv-vllm/bin/hf
 
-dl() { [ -d "$M/$2" ] || timeout 1800 "$HF" download "$1" --local-dir "$M/$2" >/dev/null; }
+free_gb() { df -BG --output=avail ~ | tail -1 | tr -dc 0-9; }
+dl() {
+  [ -d "$M/$2" ] && return 0
+  if [ "$(free_gb)" -lt 7 ]; then  # 7-8B 4-bit weights are 5-6.5 GB; clear caches first
+    echo "$(date +%T) only $(free_gb) GB free; clearing pip/uv/vLLM/HF caches" >&2
+    rm -rf ~/.cache/pip ~/.cache/uv ~/.cache/vllm ~/.cache/huggingface/xet ~/.cache/huggingface/hub/.locks
+  fi
+  [ "$(free_gb)" -ge 7 ] || { echo "not enough disk for $1 ($(free_gb) GB free)" >&2; return 1; }
+  timeout 1800 "$HF" download "$1" --local-dir "$M/$2" >/dev/null
+}
 
 # Answering teachers: three families (Qwen, AllenAI OLMo, IBM Granite), all Apache-2.0.
 TEACHERS=(
