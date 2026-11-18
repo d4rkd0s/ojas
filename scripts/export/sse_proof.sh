@@ -19,6 +19,13 @@ echo "== SSE-only build, ojas gate under Westmere:"
 s=$(date +%s)
 $Q "$HOME/ws-f/.venv-sse/bin/python" -m ojas.cli gate --model "$M" "Is 7 a prime number?"
 echo "exit=$? wall=$(( $(date +%s) - s ))s"
+echo "== SSE-only build, serving tokenizer (Rust tokenizers wheel) under Westmere, blank line before digits:"
+$Q "$HOME/ws-f/.venv-sse/bin/python" -c "
+import sys
+from ojas.backends.llamacpp_backend import LlamaCppBackend
+be = LlamaCppBackend(sys.argv[1], n_ctx=512)
+print('tokenizer:', be.tokenizer_source, 'ids:', be._tok('Q?\\n\\n2026')[:4])" "$M"
+echo "exit=$?"
 echo "== SSE-only build, ojas label --labels under Westmere:"
 s=$(date +%s)
 $Q "$HOME/ws-f/.venv-sse/bin/python" -m ojas.cli label --json --model "$M" --labels "bug,feature request,docs" \

@@ -64,7 +64,8 @@ PROBES = ["Q?\n\n2026-11-18 ERROR x", "a\n\n\n7 b\n 3", "<|im_start|>user\nhi<|i
 
 def write_tokenizer(model: Path, out: Path, name: str) -> dict:
     """Serialize the training/MLX tokenizer to `<out>/<name>-tokenizer.json`."""
-    from transformers import AutoTokenizer, __version__ as tf_version
+    from transformers import AutoTokenizer
+    from transformers import __version__ as tf_version
 
     tok = AutoTokenizer.from_pretrained(str(model))
     backend = getattr(tok, "backend_tokenizer", None) or getattr(tok, "_tokenizer", None)
