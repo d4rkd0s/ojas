@@ -1,0 +1,162 @@
+{
+ "study": "ojas input-size v1",
+ "mode": "latency",
+ "label": "T4 MLX fp16 nano",
+ "date": "2026-11-18T16:26:07+00:00",
+ "host": {
+  "platform": "Linux-6.8.0-1069-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.10.12",
+  "cpus": 4,
+  "loadavg_at_start": [
+   9.15,
+   7.71,
+   6.83
+  ],
+  "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+  "cpu_flags": [
+   "avx",
+   "avx2",
+   "avx512f",
+   "f16c",
+   "fma",
+   "sse4_2"
+  ],
+  "loadavg_at_end": [
+   8.98,
+   7.76,
+   6.87
+  ]
+ },
+ "backend": {
+  "scorer": "mlx:12fd25f77366fa6b3b4b768ec3050bf629380bac:float16",
+  "backend": "mlx",
+  "model": "/home/ubuntu/.cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-135M-Instruct/snapshots/12fd25f77366fa6b3b4b768ec3050bf629380bac/",
+  "mlx": "0.32.4",
+  "mlx_lm": "0.31.3",
+  "device": "Device(gpu, 0)",
+  "dtype": "float16",
+  "gpu": "Tesla T4"
+ },
+ "load_seconds": 8.35,
+ "args": {
+  "mode": "latency",
+  "backend": "mlx",
+  "model": "/home/ubuntu/.cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-135M-Instruct/snapshots/12fd25f77366fa6b3b4b768ec3050bf629380bac/",
+  "dtype": "float16",
+  "threads": 4,
+  "prefill_step": 1024,
+  "lengths": [
+   128,
+   256,
+   512,
+   1024,
+   2048,
+   4096,
+   8184
+  ],
+  "reps": 7,
+  "max_seconds": 20.0,
+  "n": 150,
+  "items": null,
+  "threshold": null,
+  "seed": 0,
+  "keep_items": false,
+  "label": "T4 MLX fp16 nano",
+  "out": "scripts/input_size/results/lat-gpu-nano.json"
+ },
+ "complete": true,
+ "results": [
+  {
+   "length": 128,
+   "prompt_tokens": 121,
+   "reps": 7,
+   "median_ms": 66.5654640001776,
+   "min_ms": 48.72325099995578,
+   "max_ms": 104.36985400019694,
+   "prefill_ms": 30.28842200001236,
+   "options_ms": 35.79252399958932,
+   "tokenize_ms": 0.866926000071544,
+   "peak_mem_mb": 278.2,
+   "tok_per_s": 3994.9258498825266
+  },
+  {
+   "length": 256,
+   "prompt_tokens": 256,
+   "reps": 7,
+   "median_ms": 58.87926700006574,
+   "min_ms": 56.653671999811195,
+   "max_ms": 70.17138099990916,
+   "prefill_ms": 27.445713999895816,
+   "options_ms": 30.129935000331898,
+   "tokenize_ms": 1.2678359998972155,
+   "peak_mem_mb": 306.4,
+   "tok_per_s": 9327.503740692327
+  },
+  {
+   "length": 512,
+   "prompt_tokens": 505,
+   "reps": 7,
+   "median_ms": 84.84904700026163,
+   "min_ms": 58.746462000272004,
+   "max_ms": 101.53558799993334,
+   "prefill_ms": 44.27822700017714,
+   "options_ms": 29.30242799993721,
+   "tokenize_ms": 2.412963000097079,
+   "peak_mem_mb": 332.4,
+   "tok_per_s": 11405.15405004766
+  },
+  {
+   "length": 1024,
+   "prompt_tokens": 1016,
+   "reps": 7,
+   "median_ms": 99.777998999798,
+   "min_ms": 87.426435999987,
+   "max_ms": 109.1324059998442,
+   "prefill_ms": 53.56462500003545,
+   "options_ms": 47.047127000041655,
+   "tokenize_ms": 3.3439260000704962,
+   "peak_mem_mb": 626.3,
+   "tok_per_s": 18967.74223658483
+  },
+  {
+   "length": 2048,
+   "prompt_tokens": 2047,
+   "reps": 7,
+   "median_ms": 200.0715220001439,
+   "min_ms": 186.09053999989555,
+   "max_ms": 211.73101600015798,
+   "prefill_ms": 139.57469199976913,
+   "options_ms": 49.01268000003256,
+   "tokenize_ms": 11.759123000047111,
+   "peak_mem_mb": 731.3,
+   "tok_per_s": 14665.982569414418
+  },
+  {
+   "length": 4096,
+   "prompt_tokens": 4089,
+   "reps": 7,
+   "median_ms": 441.81735699976343,
+   "min_ms": 416.90808000021207,
+   "max_ms": 470.984898000097,
+   "prefill_ms": 368.81796700026825,
+   "options_ms": 56.054748999940784,
+   "tokenize_ms": 21.275074999721255,
+   "peak_mem_mb": 926.7,
+   "tok_per_s": 11086.770075919392
+  },
+  {
+   "length": 8184,
+   "prompt_tokens": 8173,
+   "reps": 7,
+   "median_ms": 1142.8636440000446,
+   "min_ms": 1110.471487000268,
+   "max_ms": 1589.6803729997373,
+   "prefill_ms": 1055.8373209996716,
+   "options_ms": 55.72794600038833,
+   "tokenize_ms": 45.53260000011505,
+   "peak_mem_mb": 1622.5,
+   "tok_per_s": 7740.775815976808
+  }
+ ]
+}
