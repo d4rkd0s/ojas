@@ -45,8 +45,9 @@ One JSON object per line:
 
 Everything ran on the project's EC2 box (Tesla T4 16 GB, fp16) with vLLM 0.31 in its own venv.
 Pipeline: `scripts/data/` (driver `pipeline.sh`; steps `gen.py` → `answer.py` → `build.py`;
-`card.py` renders the tables below). Every step is resumable and ran as a named systemd user unit
-with a hard `RuntimeMaxSec` and a capped log.
+`card.py` renders the tables below; `overnight.sh` runs every stage unattended; `finalize.sh`
+copies the result to the Mac and fills the tables below). Every step is resumable, skips finished
+work, and ran as a named systemd user unit (`ojas-overnight`) with a hard `RuntimeMaxSec` and a capped log.
 
 1. **Topic grid** (`grid.py`). 40 software domains (Python/JS/Go/Rust/Java/.NET/C/Ruby/PHP/mobile,
    shell, SQL and NoSQL, Docker, Kubernetes, Terraform/AWS, CI/CD, security, auth, testing,
@@ -91,8 +92,8 @@ with a hard `RuntimeMaxSec` and a capped log.
 
 | Role | Model (Hugging Face id) | Family | Licence | Notes |
 |---|---|---|---|---|
-| Writer (pilot + first ~2,200 groups) | `Qwen/Qwen3-8B-AWQ` | Qwen | Apache-2.0 | thinking off |
-| Writer (remaining groups) | `Qwen/Qwen2.5-7B-Instruct-AWQ` | Qwen | Apache-2.0 | 2× faster on the T4 (4 KV heads) |
+| Writer (pilot + first 2,179 groups) | `Qwen/Qwen3-8B-AWQ` | Qwen | Apache-2.0 | thinking off; ~210 tok/s on the T4 |
+| Writer (all later groups) | `Qwen/Qwen2.5-7B-Instruct-AWQ` | Qwen | Apache-2.0 | ~440 tok/s on the T4 (4 KV heads, 2× the batch in the same KV cache); same prompts |
 | Answerer | `Qwen/Qwen2.5-Coder-7B-Instruct-AWQ` | Qwen | Apache-2.0 | |
 | Answerer | `allenai/Olmo-3-7B-Instruct` (run as `kaitchup/Olmo-3-7B-Instruct-gptq-w4a16-g128`) | AllenAI OLMo | Apache-2.0 | 4-bit GPTQ of the official weights |
 | Answerer | `ibm-granite/granite-4.0-micro` | IBM Granite | Apache-2.0 | fp16 |
@@ -118,9 +119,13 @@ STATS_PLACEHOLDER
 - **Ambiguity is model-defined.** An item is `Ambiguous Input` when it was written to be ambiguous
   *and* the teachers split. Some kept ambiguous items are answerable by an expert; some dropped
   "agreed" ambiguous items were genuinely ambiguous.
-- **Pack sizes are below the contract targets** (see the split table) because the writer ran at
-  ~210–440 tokens/s on the T4 and the GPU budget for this workstream was 10 box-hours; the
-  pipeline resumes, so a top-up run extends every task without changing existing rows.
+- **Two writers.** Both are Qwen-family; the writer is recorded per row in `source`. A model trained
+  on this set may pick up Qwen phrasing in questions.
+- **Lengths.** After the first 1,024 groups the xlong bucket (900–1,800 context tokens) was cut
+  from 8 % to 4 % of gate groups for throughput, so items above ~1,200 tokens are rare.
+- **Sizes** were set by the T4's writer throughput; where a task is below its target in the split
+  table, the pipeline resumes (`overnight.sh` with larger `JOBS`) and adds rows without changing
+  existing ones.
 - **English only**, software-development only, as of November 2026 tool versions as the writer knew them.
 
 ## Licence
