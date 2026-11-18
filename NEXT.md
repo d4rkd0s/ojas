@@ -44,3 +44,16 @@ before/after docs/EVAL.md (Logan, 2026-11-18).
 4. Intro clip: assets/ojas-intro.mp4, source in media/intro/ (landscape draft 2 done; swap in real CLI outputs and facts,
    Logan records the voiceover, vertical cut only after he approves the final landscape draft).
 5. Claim the PyPI name, then publish; make the repo public only on Logan's word.
+
+## Resume v0.1 (state at 2026-11-18 15:25 CT)
+Merged to main and verified: A input-size study, D eval harness, E engine + label packs, F CLI/API/MCP/
+llama.cpp/SSE-only path. Still open: B dataset (branch ws-b, worktree .claude/worktrees/ws-b) and C training.
+1. Box: the dataset run `ojas-overnight` (systemd --user on the box) finishes by 01:45 CT and writes
+   `~/ojas-data/.chain-done`. If it was cut short: `bin/ojas-box start`, then on the box
+   `systemd-run --user --unit=ojas-overnight -p RuntimeMaxSec=<s> ~/ws-b/scripts/data/overnight.sh` (resumes).
+2. On the Mac: `.claude/worktrees/ws-b/scripts/data/finalize.sh` pulls data/v1 + stats and fills docs/DATASET.md;
+   commit on ws-b, run an independent verifier (schema, test cells absent from train, 50/50 balance,
+   ambiguous <= 15 %, read 30 rows), merge.
+3. Workstream C (train ojas-gate-nano/mini on the box, calibrate, tune the Ambiguous Input threshold on val),
+   then `make eval` on data/v1/test, input-size pass 2, GGUF export of the trained models, MISSION/PLAN/NEXT update.
+Box safety: ojas-idle-guard (GPU-aware, 30 min), 4 h boot cap (tonight 11 h), 02:00 CT nightly stop, 3 h CPU backstop.
