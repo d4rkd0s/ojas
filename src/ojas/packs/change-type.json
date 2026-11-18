@@ -1,0 +1,16 @@
+{
+  "name": "change-type",
+  "description": "What kind of change a commit, diff or pull request is.",
+  "license": "CC0-1.0",
+  "labels": [
+    {"label": "feature", "description": "Adds new user-facing behaviour or capability."},
+    {"label": "bugfix", "description": "Corrects behaviour that was wrong."},
+    {"label": "refactor", "description": "Restructures code without changing behaviour."},
+    {"label": "docs", "description": "Changes documentation or comments only."},
+    {"label": "test", "description": "Adds or changes tests only."},
+    {"label": "build", "description": "Changes the build system, dependencies or CI configuration."},
+    {"label": "chore", "description": "Routine maintenance that fits no other label."},
+    {"label": "perf", "description": "Makes code faster or use fewer resources without changing behaviour."},
+    {"label": "security", "description": "Fixes a vulnerability or hardens against attack."}
+  ]
+}
