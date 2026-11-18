@@ -1,0 +1,152 @@
+{
+ "study": "ojas input-size v1",
+ "mode": "latency",
+ "label": "Mac MLX bf16 mini",
+ "date": "2026-11-18T16:06:36+00:00",
+ "host": {
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.12.13",
+  "cpus": 6,
+  "loadavg_at_start": [
+   3.93,
+   5.87,
+   4.56
+  ],
+  "cpu": "Apple A18 Pro",
+  "loadavg_at_end": [
+   3.99,
+   5.28,
+   4.56
+  ]
+ },
+ "backend": {
+  "scorer": "mlx:SmolLM2-360M-Instruct:native",
+  "backend": "mlx",
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "mlx": "0.32.3",
+  "mlx_lm": "0.32.0",
+  "device": "Device(gpu, 0)",
+  "dtype": "native",
+  "gpu": "Apple A18 Pro"
+ },
+ "load_seconds": 1.68,
+ "args": {
+  "mode": "latency",
+  "backend": "mlx",
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "dtype": null,
+  "threads": 4,
+  "lengths": [
+   128,
+   256,
+   512,
+   1024,
+   2048,
+   4096,
+   8184
+  ],
+  "reps": 5,
+  "max_seconds": 20.0,
+  "n": 150,
+  "items": null,
+  "threshold": null,
+  "seed": 0,
+  "keep_items": false,
+  "label": "Mac MLX bf16 mini",
+  "out": "scripts/input_size/results/lat-mac-mini.json"
+ },
+ "results": [
+  {
+   "length": 128,
+   "prompt_tokens": 121,
+   "reps": 5,
+   "median_ms": 123.29233402851969,
+   "min_ms": 118.62112500239164,
+   "max_ms": 186.35500001255423,
+   "prefill_ms": 89.47820798493922,
+   "options_ms": 33.18266704445705,
+   "tokenize_ms": 0.21041702711954713,
+   "peak_mem_mb": 769.4,
+   "tok_per_s": 1352.284569896242
+  },
+  {
+   "length": 256,
+   "prompt_tokens": 256,
+   "reps": 5,
+   "median_ms": 209.55483301077038,
+   "min_ms": 205.10529197053984,
+   "max_ms": 214.786583033856,
+   "prefill_ms": 175.85437500383705,
+   "options_ms": 33.445000008214265,
+   "tokenize_ms": 0.2554579987190664,
+   "peak_mem_mb": 862.8,
+   "tok_per_s": 1455.7499635389465
+  },
+  {
+   "length": 512,
+   "prompt_tokens": 505,
+   "reps": 5,
+   "median_ms": 413.08204096276313,
+   "min_ms": 386.4195420173928,
+   "max_ms": 435.5839579948224,
+   "prefill_ms": 372.99858301412314,
+   "options_ms": 40.581915993243456,
+   "tokenize_ms": 0.6029579672031105,
+   "peak_mem_mb": 908.8,
+   "tok_per_s": 1353.8925427523106
+  },
+  {
+   "length": 1024,
+   "prompt_tokens": 1016,
+   "reps": 5,
+   "median_ms": 903.6498329951428,
+   "min_ms": 862.0951250195503,
+   "max_ms": 915.4653750010766,
+   "prefill_ms": 855.3913329960778,
+   "options_ms": 45.147083001211286,
+   "tokenize_ms": 2.6270420057699084,
+   "peak_mem_mb": 1102.6,
+   "tok_per_s": 1187.7604563064453
+  },
+  {
+   "length": 2048,
+   "prompt_tokens": 2047,
+   "reps": 5,
+   "median_ms": 2136.705874989275,
+   "min_ms": 2065.356124949176,
+   "max_ms": 2166.702417016495,
+   "prefill_ms": 2041.0666659590788,
+   "options_ms": 62.98083398723975,
+   "tokenize_ms": 4.113042028620839,
+   "peak_mem_mb": 1513.0,
+   "tok_per_s": 1002.9069770918693
+  },
+  {
+   "length": 4096,
+   "prompt_tokens": 4089,
+   "reps": 5,
+   "median_ms": 7492.18441703124,
+   "min_ms": 5511.381249991246,
+   "max_ms": 15557.56220803596,
+   "prefill_ms": 6008.975499949884,
+   "options_ms": 207.7326250146143,
+   "tokenize_ms": 26.734874991234392,
+   "peak_mem_mb": 1540.7,
+   "tok_per_s": 680.482055557408
+  },
+  {
+   "length": 8184,
+   "prompt_tokens": 8173,
+   "reps": 5,
+   "median_ms": 14475.296374992467,
+   "min_ms": 13098.714874999132,
+   "max_ms": 24747.41620902205,
+   "prefill_ms": 14249.088459007908,
+   "options_ms": 394.13637499092147,
+   "tokenize_ms": 23.162334051448852,
+   "peak_mem_mb": 1726.7,
+   "tok_per_s": 573.5805503286941
+  }
+ ]
+}

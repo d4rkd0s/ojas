@@ -1,0 +1,136 @@
+{
+ "study": "ojas input-size v1",
+ "mode": "latency",
+ "label": "Xeon AVX512 mini Q4_0 2t",
+ "date": "2026-11-18T18:12:43+00:00",
+ "host": {
+  "platform": "Linux-6.8.0-1069-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.10.12",
+  "cpus": 4,
+  "loadavg_at_start": [
+   3.86,
+   2.79,
+   2.87
+  ],
+  "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+  "cpu_flags": [
+   "avx",
+   "avx2",
+   "avx512f",
+   "f16c",
+   "fma",
+   "sse4_2"
+  ],
+  "loadavg_at_end": [
+   2.26,
+   2.53,
+   2.75
+  ]
+ },
+ "backend": {
+  "scorer": "llamacpp:smollm2-360M-instruct-Q4_0.gguf:t2",
+  "backend": "llamacpp",
+  "model": "gguf/smollm2-360M-instruct-Q4_0.gguf",
+  "llama_cpp_python": "0.3.37",
+  "system_info": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+  "threads": 2
+ },
+ "load_seconds": 0.62,
+ "args": {
+  "mode": "latency",
+  "backend": "llamacpp",
+  "model": "gguf/smollm2-360M-instruct-Q4_0.gguf",
+  "dtype": null,
+  "threads": 2,
+  "flash_attn": false,
+  "prefill_step": null,
+  "lengths": [
+   128,
+   256,
+   512,
+   1024,
+   2048,
+   4096,
+   8184
+  ],
+  "reps": 3,
+  "max_seconds": 10.0,
+  "n": 150,
+  "items": null,
+  "probe": "yesno",
+  "threshold": null,
+  "seed": 0,
+  "keep_items": false,
+  "label": "Xeon AVX512 mini Q4_0 2t",
+  "out": "scripts/input_size/results/lat-cpu-mini-Q4_0-t2.json"
+ },
+ "complete": true,
+ "results": [
+  {
+   "length": 128,
+   "prompt_tokens": 121,
+   "reps": 3,
+   "median_ms": 739.4193469990569,
+   "min_ms": 738.9115219993982,
+   "max_ms": 747.7313199997297,
+   "prefill_ms": 694.2137850001018,
+   "options_ms": 44.02607399970293,
+   "tokenize_ms": 0.7018199994490715,
+   "peak_mem_mb": 788.7,
+   "tok_per_s": 174.29789297540708
+  },
+  {
+   "length": 256,
+   "prompt_tokens": 256,
+   "reps": 3,
+   "median_ms": 1479.3590540011792,
+   "min_ms": 1474.9788209992403,
+   "max_ms": 1482.4683910010208,
+   "prefill_ms": 1428.5753770000156,
+   "options_ms": 48.022021999713616,
+   "tokenize_ms": 0.9254490014427574,
+   "peak_mem_mb": 795.8,
+   "tok_per_s": 179.19950471048696
+  },
+  {
+   "length": 512,
+   "prompt_tokens": 505,
+   "reps": 3,
+   "median_ms": 3586.613450999721,
+   "min_ms": 3581.5782059999037,
+   "max_ms": 3624.7970509994047,
+   "prefill_ms": 3537.5845250000566,
+   "options_ms": 49.58284900021681,
+   "tokenize_ms": 1.2407920003170148,
+   "peak_mem_mb": 807.2,
+   "tok_per_s": 142.75277281183605
+  },
+  {
+   "length": 1024,
+   "prompt_tokens": 1016,
+   "reps": 3,
+   "median_ms": 8538.271161000011,
+   "min_ms": 8504.302624998672,
+   "max_ms": 8554.313286000252,
+   "prefill_ms": 8480.092781999701,
+   "options_ms": 56.535158000770025,
+   "tokenize_ms": 1.8085219999193214,
+   "peak_mem_mb": 822.9,
+   "tok_per_s": 119.81000988062489
+  },
+  {
+   "length": 2048,
+   "prompt_tokens": 2047,
+   "reps": 3,
+   "median_ms": 22715.885401001287,
+   "min_ms": 22705.974414000593,
+   "max_ms": 22817.39682800071,
+   "prefill_ms": 22641.06932499999,
+   "options_ms": 71.97570500102302,
+   "tokenize_ms": 2.8403710002748994,
+   "peak_mem_mb": 855.3,
+   "tok_per_s": 90.41092408739405
+  }
+ ]
+}
