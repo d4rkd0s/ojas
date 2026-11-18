@@ -158,8 +158,18 @@ def distractor_units(kind: str, avoid: str, rng: random.Random) -> Callable[[], 
     if kind == "diff":
         return lambda: diff_block(rng, avoid)
     if kind == "config-text":  # config lines whose values are never numbers (lookup probe)
-        return lambda: [f"{_ident(rng)}: " + rng.choice(['true', 'false', f'"{rng.choice(_WORDS)}"',
-                                                       f'"{rng.choice(_WORDS)}-{rng.choice(_WORDS)}"'])]
+        # `avoid` is a comma-separated set of keys (the asked key and its decoys) that padding must
+        # never reuse; a padding line repeating the asked key would change its YAML value.
+        banned = {k for k in avoid.split(",") if k}
+
+        def text_line() -> list[str]:
+            while True:
+                key = _ident(rng)
+                if key not in banned:
+                    break
+            return [f"{key}: " + rng.choice(['true', 'false', f'"{rng.choice(_WORDS)}"',
+                                             f'"{rng.choice(_WORDS)}-{rng.choice(_WORDS)}"'])]
+        return text_line
     # generic padding for caller-supplied gate items: mixed technical context
     return lambda: rng.choice([lambda: [config_line(rng)], lambda: [log_line(rng)],
                                lambda: diff_block(rng)])()
@@ -264,8 +274,9 @@ def lookup_items(n: int, target: int, count_tokens: Callable[[str], int], seed: 
         q = f"In this config, what is `{key}` set to?"
         pad_rng = random.Random(f"lookup-{seed}-{i}-pad")
         # numeric-free padding so the only 3-digit values in play are the four options
-        text, _ = pad_to_length(q, "# service.yaml", [f"{key}: {vals[0]}"], "config-text", key,
-                                max(target - 40, 0), depth, count_tokens, pad_rng, options)
+        text, _ = pad_to_length(q, "# service.yaml", [f"{key}: {vals[0]}"], "config-text",
+                                ",".join([key, *decoy_keys]), max(target - 40, 0), depth,
+                                count_tokens, pad_rng, options)
         lines = text.split("\n")
         fact_at = lines.index(f"{key}: {vals[0]}")
         body = list(range(3, len(lines)))

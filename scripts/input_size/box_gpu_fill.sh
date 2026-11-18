@@ -28,6 +28,5 @@ import json; d=json.load(open('$src')); print(','.join(str(r['length']) for r in
 }
 fill $R/acc-gpu-nano.json $R/acc-gpu-nano-fill.json --threshold 0.6
 fill $R/acc-gpu-mini.json $R/acc-gpu-mini-fill.json --threshold 0.6
-fill $R/lookup-gpu-nano.json $R/lookup-gpu-nano-fill.json --probe lookup
-fill $R/lookup-gpu-mini.json $R/lookup-gpu-mini-fill.json --probe lookup
+# lookup fill-ins: see box_lookup2.sh (SUFFIX=-8k LENGTHS=8184)
 echo FILL_DONE

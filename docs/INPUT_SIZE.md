@@ -19,15 +19,28 @@ the 41-token template). On weak CPUs the 1-second goal sets a much lower limit t
 | GPU (T4, MLX fp16), nano and mini | 4k (nano 442 ms, mini 674 ms) | 512 | **512** (revisit 1k in pass 2) |
 | Mac (A18 Pro, MLX), nano | 1k (511 ms) | 512 | **512** |
 | Mac (A18 Pro, MLX), mini | 1k (904 ms, little headroom) | 512 | **512** |
-| x86 CPU, AVX2/AVX-512, 2 cores, nano Q4_0, flash attention | 256 (462 ms) | 512 | **256** (512 takes 1.4 s) |
-| x86 CPU, 2 cores, mini Q4_0 | 128 (639 ms) | 512 | **128** (256 takes 1.3 s) |
-| x86 CPU, 1 core, nano Q4_0 | 128 (559 ms) | 512 | **128** |
-| SSE-only Celeron stand-in, 2 threads, nano Q4_0, flash attention | none (128 takes 1.1 s) | 512 | **misses 1 s at every length** |
+| x86 CPU, AVX2/AVX-512, 2 cores, nano Q4_0, flash attention † | 256 (462 ms) | 512 | **256** (512 takes 1.4 s); maybe 512 with upstream llama.cpp ‡ |
+| x86 CPU, 2 cores, mini Q4_0 † | 128 (639 ms) | 512 | **128** (256 takes 1.3 s) |
+| x86 CPU, 1 core, nano Q4_0 † | 128 (559 ms) | 512 | **128** |
+| SSE-only Celeron stand-in, 2 threads, nano Q4_0, flash attention † | none (128 takes 1.1 s) | 512 | **misses 1 s at every length** |
+
+† **CPU limits are for llama-cpp-python 0.3.37, not for llama.cpp itself.** Every CPU number on this
+page went through that binding. Upstream `llama-bench` (llama.cpp ff6b8d1, same host, same GGUF)
+prefills nano Q4_0 at 560 tokens/s on 2 threads and 629 on 4 at 512 tokens
+(`results/llama-bench-ref.md`), which is about 0.9 s and 0.8 s for our 505-token prompt. Through the
+binding the same prompt took 1.59 s and 1.39 s, so the binding path is 1.7 to 1.9 times slower here.
+‡ With upstream llama.cpp (or a binding that matches it) the 2-core nano Q4_0 tier would *probably*
+reach 512 tokens just under 1 s (projected 0.9 s prefill plus about 25 ms of option scoring). That is
+a projection from llama-bench prefill rates, not an end-to-end measurement; workstream F's runtime
+should be timed with `run_study.py latency` before the limit is raised. The cause of the gap was
+not isolated (batch size, thread pool, KV-cache handling and the Python call path are candidates).
 
 **Why 512 for quality.** The untrained models cannot answer the yes/no probe at any length (they
 answer "yes" or "no" to everything), so pass 1 uses the 4-way lookup probe as the proxy. Mini
-finds the fact 80 % of the time at 128 tokens, 79 % at 256 and 73 % at 512. It then falls to 58 %
+finds the fact 80 % of the time at 128 tokens, 79 % at 256 and 75 % at 512. It then falls to 57 %
 at 1k, 31 % at 2k and chance (25 %) from 4k. Facts in the middle of the context are lost first.
+These are the rerun numbers after a probe fix (see "Lookup probe fix" below); the drop past 512
+is a length effect, not a probe artifact.
 Nano cannot do the lookup at any length, so its limit is inherited from mini until the trained
 gate is measured.
 
@@ -89,7 +102,8 @@ and no Claude or GPT output is involved):
    every label from the text with an independent oracle.
 2. *4-way lookup probe.* "In this config, what is `key` set to?", with four 3-digit options. The
    true value and three decoys are each the value of a key somewhere in the same config, and every
-   other value is non-numeric. Untrained base models can solve this by copying, so it shows how
+   other value is non-numeric. The asked key and the three decoy keys each occur exactly once
+   (a test checks this at 512 to 8k tokens). Untrained base models can solve this by copying, so it shows how
    length and depth erode *finding the fact* before any training. Chance is 0.25.
 
 Base models score the yes/no probe at chance; that was expected. The harness exists so pass 2 can
@@ -108,15 +122,19 @@ What the numbers say:
 - **This EC2 CPU is modest.** A g4dn.xlarge's 4 vCPUs are 2 physical Cascade Lake cores at
   2.5 GHz, so 4 threads gain little over 2. As a cross-check, upstream `llama-bench` (llama.cpp
   ff6b8d1) reads 204 tokens/s single-threaded for nano Q8_0 at 512 tokens, against 116 to 140
-  through llama-cpp-python 0.3.37 here (`results/llama-bench-ref.md`). The binding adds some
-  overhead, but the hardware sets the scale. A modern 8-core laptop would be several times faster.
+  through llama-cpp-python 0.3.37 here (`results/llama-bench-ref.md`); for nano Q4_0 at 2 and 4
+  threads the gap is 1.7 to 1.9 times. So the binding, not only the hardware, sets the CPU numbers
+  on this page; see the † note under the answer table. A modern 8-core laptop would also be several
+  times faster.
 - **Q4_0 is faster than Q8_0 on every CPU tier** but moves probabilities more (next table).
   F16 GGUF matches MLX fp16 to 0.001.
-- **GPU OOM and crash at 8k (nano).** On the T4, nano's 8k accuracy run ran out of memory after a
-  few items even with 14.9 GB free, and the lookup rerun ended with "illegal memory access". Mini
-  ran all 150 items at 8k. This looks like an MLX-CUDA problem with nano's shape at 8k (9 query
-  heads, 3 KV heads), not memory pressure. The nano 8k accuracy points were measured on the Mac
-  instead (n = 60).
+- **Intermittent GPU OOM at 8k.** On the T4, MLX-CUDA ran out of memory at 8k in several runs:
+  nano's first yes/no and lookup runs (one ended with "illegal memory access", even with 14.9 GB
+  free), and the fixed lookup rerun for mini (29 of 150 items, on an idle T4). Nano's fixed lookup
+  rerun finished all 150 items at 8k. Since it hits both models and not every run, it looks like
+  an MLX-CUDA allocator problem at 8k, not real memory pressure and not specific to nano's shape.
+  The nano 8k yes/no points were measured on the Mac (n = 60). Anyone running 8k on the T4 should
+  expect retries.
 - **The yes/no probe is at chance for both base models.** They answer the same thing to almost
   everything (nano "yes" at every length; mini "no" up to 512 tokens, drifting to "yes" from 1k), so AUC stays near 0.5. Pass 2
   with the trained gate is what will show how gate accuracy decays with length.
@@ -245,35 +263,32 @@ What the numbers say:
 |---|---:|---:|---:|---:|---:|---|---|---:|
 | 8k | 0.500 | 0.73 | 0.506 | 0.504 | 0.295 | 0.45 / 0.60 / 0.45 | 0.42 / 0.61 / 0.50 | 5082 |
 
-**T4 MLX fp16 mini, 4-way lookup** (n per length = 150, threshold None)
+**T4 MLX fp16 mini, 4-way lookup (unique keys)** (n per length = 150, threshold None)
 
 | Length | accuracy | yes-rate | AUC p(yes) | mean p(correct) | Brier | acc @depth .1 / .5 / .9 | acc config / log / diff | median ms |
 |---|---:|---:|---:|---:|---:|---|---|---:|
-| 128 | 0.800 | — | — | 0.573 | 0.228 | 0.76 / 0.74 / 0.90 | — | 71 |
-| 256 | 0.787 | — | — | 0.548 | 0.253 | 0.76 / 0.72 / 0.88 | — | 81 |
-| 512 | 0.727 | — | — | 0.495 | 0.297 | 0.74 / 0.70 / 0.74 | — | 125 |
-| 1k | 0.580 | — | — | 0.389 | 0.408 | 0.66 / 0.40 / 0.68 | — | 235 |
-| 2k | 0.313 | — | — | 0.281 | 0.568 | 0.32 / 0.22 / 0.40 | — | 432 |
-| 4k | 0.253 | — | — | 0.248 | 0.666 | 0.28 / 0.18 / 0.30 | — | 737 |
-| 8k | 0.260 | — | — | 0.248 | 0.637 | 0.26 / 0.24 / 0.28 | — | 1638 |
+| 128 | 0.800 | — | — | 0.573 | 0.228 | 0.76 / 0.74 / 0.90 | — | 53 |
+| 256 | 0.787 | — | — | 0.548 | 0.252 | 0.76 / 0.72 / 0.88 | — | 58 |
+| 512 | 0.747 | — | — | 0.497 | 0.295 | 0.78 / 0.70 / 0.76 | — | 69 |
+| 1k | 0.573 | — | — | 0.398 | 0.401 | 0.62 / 0.46 / 0.64 | — | 125 |
+| 2k | 0.307 | — | — | 0.279 | 0.569 | 0.32 / 0.20 / 0.40 | — | 231 |
+| 4k | 0.253 | — | — | 0.252 | 0.661 | 0.28 / 0.18 / 0.30 | — | 561 |
+| 8k | 0.264 | — | — | 0.249 | 0.638 | 0.27 / 0.20 / 0.33 | — | 1658 |
 
-**T4 MLX fp16 nano, 4-way lookup** (n per length = 150, threshold None)
-
-| Length | accuracy | yes-rate | AUC p(yes) | mean p(correct) | Brier | acc @depth .1 / .5 / .9 | acc config / log / diff | median ms |
-|---|---:|---:|---:|---:|---:|---|---|---:|
-| 128 | 0.273 | — | — | 0.278 | 0.586 | 0.18 / 0.28 / 0.36 | — | 126 |
-| 256 | 0.207 | — | — | 0.225 | 0.652 | 0.14 / 0.18 / 0.30 | — | 132 |
-| 512 | 0.213 | — | — | 0.218 | 0.658 | 0.14 / 0.22 / 0.28 | — | 141 |
-| 1k | 0.187 | — | — | 0.219 | 0.652 | 0.14 / 0.22 / 0.20 | — | 199 |
-| 2k | 0.187 | — | — | 0.187 | 0.727 | 0.20 / 0.06 / 0.30 | — | 269 |
-| 4k | 0.260 | — | — | 0.244 | 0.662 | 0.30 / 0.16 / 0.32 | — | 682 |
-| 8k | error: cudaMallocAsync(&data, size, stream) failed: out of memory |||||||
-
-**Mac MLX bf16 nano, 4-way lookup, 8k (T4 run crashed)** (n per length = 60, threshold None)
+**T4 MLX fp16 nano, 4-way lookup (unique keys)** (n per length = 150, threshold None)
 
 | Length | accuracy | yes-rate | AUC p(yes) | mean p(correct) | Brier | acc @depth .1 / .5 / .9 | acc config / log / diff | median ms |
 |---|---:|---:|---:|---:|---:|---|---|---:|
-| 8k | 0.383 | — | — | 0.365 | 0.523 | 0.55 / 0.25 / 0.35 | — | 4536 |
+| 128 | 0.273 | — | — | 0.278 | 0.586 | 0.18 / 0.28 / 0.36 | — | 49 |
+| 256 | 0.207 | — | — | 0.224 | 0.653 | 0.14 / 0.18 / 0.30 | — | 49 |
+| 512 | 0.200 | — | — | 0.219 | 0.659 | 0.14 / 0.18 / 0.28 | — | 54 |
+| 1k | 0.193 | — | — | 0.214 | 0.657 | 0.16 / 0.24 / 0.18 | — | 78 |
+| 2k | 0.160 | — | — | 0.179 | 0.736 | 0.20 / 0.04 / 0.24 | — | 141 |
+| 4k | 0.220 | — | — | 0.228 | 0.683 | 0.30 / 0.12 / 0.24 | — | 327 |
+| 8k | 0.340 | — | — | 0.343 | 0.557 | 0.42 / 0.30 / 0.30 | — | 1984 |
+
+At 8k, mini scored 121 of 150 items: the other 29 hit MLX-CUDA out-of-memory on an otherwise idle
+T4 (0 MiB used before the run). Nano completed all 150 at 8k this time.
 
 ### Quantisation agreement with fp16 (same 60 yes/no probe items at 512 tokens)
 
@@ -287,9 +302,27 @@ What the numbers say:
 | CPU GGUF nano Q8_0 | 512 | 60 | 1.00 | 0.019 | 0.062 |
 
 
-The nano lookup score at 8k on the Mac (0.38, n = 60) sits about two standard errors above chance
-while nano is at chance at every shorter length. Read it as noise or an option bias, not as
-retrieval.
+Nano scores 0.34 at 8k (n = 150, about two and a half standard errors above chance) while it is
+at or below chance at every shorter length; the superseded Mac run saw the same (0.38, n = 60).
+This was not investigated; read it as an option or position bias at extreme length, not as
+retrieval, until the trained gate is measured.
+
+**Lookup probe fix (2026-11-18).** The verifier found that the first lookup runs were
+contaminated: the numeric-free padding drew keys without excluding the asked key, so some items
+repeated it later with a text value, and under YAML last-wins those items had no correct option.
+The share grew with length: 16 of 150 items at 512 tokens, 44 at 1k, 78 at 2k. On those runs mini
+scored 0.56 / 0.41 / 0.26 on the contaminated items against 0.75 / 0.65 / 0.38 on the clean ones,
+which suggested the length curve might be partly an artifact. `probe.py` now excludes the asked key
+and the decoy keys from padding, and a test asserts each occurs once. The rerun on the T4 (same
+seeds, same questions, 0 duplicated keys when regenerated with the real tokenizer, 0 id/answer/token
+mismatches against the result files) gives mini 0.800 / 0.787 / 0.747 / 0.573 / 0.307 / 0.253 at
+128 to 4k, against 0.800 / 0.787 / 0.727 / 0.580 / 0.313 / 0.253 before. Per item, the formerly
+contaminated items stay hard once fixed (0.62 / 0.43 / 0.27 at 512 / 1k / 2k, against 0.56 / 0.41 /
+0.26 before), and the always-clean items score as before (0.76 / 0.63 / 0.35). So the duplicate
+key was not what made those items fail, and the old "clean subset" curve was not a fair sample of
+the item set; why those particular items are harder was not investigated. The curve stands and the
+512-token quality limit is unchanged. The old runs are kept in
+`results/superseded/` and are not in these tables.
 
 **Quantisation and the abstain threshold.** Q8_0 keeps p(yes) within 0.02 to 0.03 of fp16 on
 average. Q4_0 shifts it by 0.07 (mini) to 0.13 (nano), and changes the top answer on 5 % of

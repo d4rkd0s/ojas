@@ -46,7 +46,7 @@ def main():
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--n", type=int, default=4, help="probe items")
     p.add_argument("--target", type=int, default=300, help="prompt tokens per item")
-    p.add_argument("--n-ctx", type=int, default=8320)
+    p.add_argument("--n-ctx", type=int, default=8192)
     a = p.parse_args()
     sc = load_scorer(a.backend, a.model, dtype=a.dtype, threads=a.threads, n_ctx=a.n_ctx)
     full = full_mlx if a.backend == "mlx" else full_llama

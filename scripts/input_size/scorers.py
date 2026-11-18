@@ -89,7 +89,7 @@ class MLXScorer:
 class LlamaCppScorer:
     """llama-cpp-python on CPU. One context, rewound by `n_tokens` between options."""
 
-    def __init__(self, gguf: str | Path, n_ctx: int = 8320, threads: int = 4, n_batch: int = 512,
+    def __init__(self, gguf: str | Path, n_ctx: int = 8192, threads: int = 4, n_batch: int = 512,
                  flash_attn: bool = False):
         from llama_cpp import Llama
         self.llm = Llama(model_path=str(gguf), n_ctx=n_ctx, n_threads=threads,
@@ -140,6 +140,6 @@ def load_scorer(backend: str, model: str, **kw):
     if backend == "mlx":
         return MLXScorer(model, dtype=kw.get("dtype"), prefill_step=kw.get("prefill_step") or 2048)
     if backend == "llamacpp":
-        return LlamaCppScorer(model, threads=kw.get("threads", 4), n_ctx=kw.get("n_ctx", 8320),
+        return LlamaCppScorer(model, threads=kw.get("threads", 4), n_ctx=kw.get("n_ctx", 8192),
                               flash_attn=bool(kw.get("flash_attn")))
     raise ValueError(backend)

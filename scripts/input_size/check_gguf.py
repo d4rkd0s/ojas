@@ -27,8 +27,13 @@ def main() -> int:
     r = gguf.GGUFReader(path)
     arch = bytes(r.fields["general.architecture"].parts[-1]).decode()
     got = field(r, f"{arch}.rope.freq_base")
-    ok = got is not None and abs(got - want) < 1e-3 * want
-    print(f"{path}: rope.freq_base={got} config rope_theta={want} -> {'OK' if ok else 'MISMATCH'}")
+    ok_rope = got is not None and abs(got - want) < 1e-3 * want
+    want_ctx = cfg.get("max_position_embeddings")
+    got_ctx = field(r, f"{arch}.context_length")
+    ok_ctx = want_ctx is None or got_ctx == want_ctx
+    ok = ok_rope and ok_ctx
+    print(f"{path}: rope.freq_base={got} config rope_theta={want}; context_length={got_ctx} "
+          f"config max_position_embeddings={want_ctx} -> {'OK' if ok else 'MISMATCH'}")
     return 0 if ok else 1
 
 

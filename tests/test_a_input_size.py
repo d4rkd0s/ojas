@@ -154,6 +154,21 @@ def test_lookup_probe(target):
         assert target - 80 < it["prompt_tokens"] <= target + 20
 
 
+@pytest.mark.parametrize("target", [512, 1024, 2048, 8184])
+def test_lookup_keys_unique(target):
+    """Verifier finding 2026-11-18: padding reused the asked key with a text value, so under YAML
+    last-wins the true answer was not among the options. Every key holding an option (the asked key
+    and its three decoys) must occur exactly once in the context."""
+    for it in probe.lookup_items(30, target, wc, seed=0):
+        keys = [ln.split(":", 1)[0] for ln in it["text"].split("\n")[3:] if ": " in ln]
+        key = re.search(r"`([^`]+)`", it["text"]).group(1)
+        assert keys.count(key) == 1, (it["id"], key)
+        numeric = re.findall(r"^(\S+): \d+$", it["text"], re.MULTILINE)
+        assert len(numeric) == 4
+        for k in numeric:
+            assert keys.count(k) == 1, (it["id"], k)
+
+
 def test_report_merges_fill_runs(tmp_path):
     import report
     base = {"mode": "accuracy", "label": "T", "args": {"n": 3}, "host": {}, "results": [
