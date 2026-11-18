@@ -1,5 +1,7 @@
 # Ojas — Research & Build Plan
 
+> **Mission and current scope live in [docs/MISSION.md](docs/MISSION.md) (interview, 2026-11-18).** Ojas is now a decisions-only engine: yes/no gates first, labels second, Ambiguous Input when unsure. Sections below that describe the 2–3 sentence text mode are kept as research history.
+
 *Ojas* (Sanskrit ओजस्, IAST *ojas*): vigour, vitality; in Ayurveda, the vital essence.
 A small, open, locally-run text model that **always answers in two or three terse sentences**.
 Haiku-like usefulness, scaled to run from Apple Silicon down to SSE-only Celeron laptops.
@@ -150,5 +152,4 @@ Design for the decision engine:
 - Full test run: `scripts/run_tests_ec2.sh`.
 
 ## Open questions for Logan
-1. GPU budget for the 50k+ dataset and from-scratch Ojas-pico (EC2 box now exists; ~$1/h).
-2. Which software-dev decision types matter first (package managers, git operations, test commands, file targets, yes/no gates)?
+1. GPU budget for larger dataset runs and from-scratch Ojas-pico (EC2 box exists; ~$1/h).
