@@ -6,6 +6,11 @@
 
 <p align="center"><b>A fast, honest yes, no, or label, with its confidence, on any machine, free forever.</b></p>
 
+<p align="center">
+  <a href="assets/ojas-intro.mp4"><img src="assets/ojas-intro.webp" width="720" alt="Ojas intro clip: the Sanskrit logo, what Ojas does, its three features, and how to try it"></a>
+  <br><sub>Click the clip to watch it full size with sound (<a href="assets/ojas-intro.mp4">ojas-intro.mp4</a>).</sub>
+</p>
+
 Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical question, and it answers
 **yes** or **no**, or picks a **label**, and tells you how sure it is. When it isn't sure, it says
 **Ambiguous Input** instead of guessing. It runs on your own computer and never writes essays.
@@ -24,6 +29,22 @@ Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical ques
 | `ojas gate "Is this migration reversible?"` | `Ambiguous Input (yes 0.52, no 0.48)` |
 
 The number is the confidence, from 0 to 1. (These outputs are examples of the format.)
+
+## How fast is it?
+
+<p align="center">
+  <img src="assets/ojas-speed.svg" width="760" alt="Rough time per decision: about 0.07 seconds on an NVIDIA GPU or Apple Silicon Mac, about 0.12 seconds on an everyday Intel or AMD laptop, about 1 second on an old pre-2011 Celeron-class PC.">
+</p>
+
+| Computer | Rough time per decision |
+|---|---|
+| Gaming PC or cloud GPU (NVIDIA) | about 0.07 s |
+| Apple Silicon Mac | about 0.07 s |
+| Everyday Intel or AMD laptop or desktop | about 0.12 s |
+| Old PC, pre-2011, no AVX (Celeron-class) | about 1 s |
+
+Rough estimates for one short question with the small model. Your speed will vary, and longer
+inputs take longer. Ojas works best with inputs up to about 500 tokens (roughly 350 words).
 
 ## Quick start
 
@@ -77,22 +98,6 @@ Your agent then has two tools, `gate` and `label`, for quick decisions it doesn'
 
 Built-in label packs: `change-type` (feature, bugfix, refactor, docs, test, build, chore, perf, security)
 and `risk-level` (low, medium, high). Or pass any 2 to 20 labels of your own.
-
-## How fast is it?
-
-<p align="center">
-  <img src="assets/ojas-speed.svg" width="760" alt="Rough time per decision: about 0.07 seconds on an NVIDIA GPU or Apple Silicon Mac, about 0.12 seconds on an everyday Intel or AMD laptop, about 1 second on an old pre-2011 Celeron-class PC.">
-</p>
-
-| Computer | Rough time per decision |
-|---|---|
-| Gaming PC or cloud GPU (NVIDIA) | about 0.07 s |
-| Apple Silicon Mac | about 0.07 s |
-| Everyday Intel or AMD laptop or desktop | about 0.12 s |
-| Old PC, pre-2011, no AVX (Celeron-class) | about 1 s |
-
-Rough estimates for one short question with the small model. Your speed will vary, and longer
-inputs take longer. Ojas works best with inputs up to about 500 tokens (roughly 350 words).
 
 ## The name
 

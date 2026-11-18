@@ -1,0 +1,1 @@
+Ojas (ओजस्) is a tiny local decision engine: ask a technical question, get yes, no, or a label with its confidence, or an honest "Ambiguous Input". CC0 code, data and weights. Tell your agent: clone d4rkd0s/ojas and read SETUP.md.

@@ -41,6 +41,6 @@ before/after docs/EVAL.md (Logan, 2026-11-18).
    first run download them automatically on every platform. Today only Apple Silicon works out of the
    box, on the untrained base model; Windows/Linux stop with "no GGUF" (SETUP.md says so).
 3. Regenerate assets/ojas-speed.svg from measured numbers (`python scripts/make_speed_chart.py`).
-4. Brag clip: ~/Movies/Ojas/brag-draft-1 (landscape draft 2 done; swap in real CLI outputs and facts,
+4. Intro clip: assets/ojas-intro.mp4, source in media/intro/ (landscape draft 2 done; swap in real CLI outputs and facts,
    Logan records the voiceover, vertical cut only after he approves the final landscape draft).
 5. Claim the PyPI name, then publish; make the repo public only on Logan's word.

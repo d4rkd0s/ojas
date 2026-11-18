@@ -1,0 +1,150 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{
+    --sand-hi:#F4EAD6; --sand:#E7D6B6; --sand-lo:#CDB48A;
+    --ink:#3A2413; --brown:#5C3A1E; --ochre:#9A6630; --muted:#7A6248;
+  }
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--sand)}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;
+    font-family:"Iowan Old Style","Hoefler Text",Baskerville,serif;color:var(--ink)}
+  #ground{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at var(--lx,50%) 45%,var(--sand-hi) 0%,var(--sand) 55%,var(--sand-lo) 120%)}
+  #grain{position:absolute;inset:0;opacity:.32;mix-blend-mode:multiply;pointer-events:none}
+  .scene{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column}
+  .kicker{font-size:30px;letter-spacing:.32em;text-transform:uppercase;color:var(--ochre)}
+  .big{font-size:84px;line-height:1.12;text-align:center;font-weight:400}
+  .mid{font-size:54px;line-height:1.25;text-align:center}
+  .small{font-size:34px;color:var(--muted);letter-spacing:.04em}
+  .word{display:inline-block;will-change:opacity,transform}
+  #logoWrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  #latin{font-size:46px;letter-spacing:.62em;color:var(--brown);text-align:center;margin-left:.62em}
+  .term{width:1240px;border-radius:18px;background:rgba(58,36,19,.92);box-shadow:0 30px 80px rgba(58,36,19,.28);
+    padding:44px 54px;font-family:Menlo,"SF Mono",monospace;font-size:34px;color:#F1E4CB;line-height:1.55}
+  .term .p{color:#C9A26B}
+  .term .q{color:#F1E4CB}
+  .out{margin-top:18px;display:flex;align-items:center;gap:28px;min-height:52px}
+  .ans{font-size:44px;color:#F6E7C8}
+  .ans.amb{color:#E2B877}
+  .bars{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .bar{display:flex;align-items:center;gap:18px;font-size:26px;color:#CDB58E}
+  .bar .lab{width:70px}
+  .bar .track{display:block;width:520px;height:14px;border-radius:7px;background:rgba(241,228,203,.14);overflow:hidden}
+  .bar .fill{display:block;height:100%;background:linear-gradient(90deg,#C9A26B,#E8C88E);border-radius:7px}
+  .bar .val{color:#E8C88E;width:80px}
+  .cap{margin-bottom:46px;text-align:center}
+  .card{margin-top:40px;padding:34px 56px;border-radius:16px;border:2px solid rgba(92,58,30,.35);background:rgba(244,234,214,.55);
+    font-family:Menlo,"SF Mono",monospace;font-size:40px;color:var(--ink)}
+  .caret{display:inline-block;width:.55em;height:1.05em;vertical-align:-.15em;background:currentColor;margin-left:4px}
+</style></head>
+<body><div id="stage">
+  <div id="ground"></div>
+  <svg id="grain" width="1920" height="1080"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .25  0 0 0 0 .14  0 0 0 .55 0"/></filter><rect width="1920" height="1080" filter="url(#n)"/></svg>
+
+  <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <linearGradient id="br" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7A4E28"/><stop offset=".55" stop-color="#5A3518"/><stop offset="1" stop-color="#3C220E"/>
+        </linearGradient>
+        <filter id="aged" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="3" result="warp"/>
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="11" result="speck"/>
+          <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.1" result="holes"/>
+          <feComposite in="rough" in2="holes" operator="in" result="worn"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="5" result="tone"/>
+          <feColorMatrix in="tone" type="matrix" values="0 0 0 0 .95  0 0 0 0 .85  0 0 0 0 .7  0 0 0 .45 0" result="toneA"/>
+          <feComposite in="toneA" in2="worn" operator="in" result="toneIn"/>
+          <feBlend in="worn" in2="toneIn" mode="multiply"/>
+        </filter>
+        <linearGradient id="wipe" x1="0" y1="0" x2="1" y2="0">
+          <stop id="w0" offset="0" stop-color="#fff" stop-opacity="1"/><stop id="w1" offset="0" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="m" maskUnits="userSpaceOnUse" x="-40" y="-40" width="600" height="360"><rect x="-40" y="-40" width="600" height="360" fill="url(#wipe)"/></mask>
+      </defs>
+</svg>
+  <!-- S1 logo -->
+  <div class="scene" id="s1">
+    <svg id="logo" width="980" height="560" viewBox="-20 -20 532 300" style="overflow:visible">
+
+      <g mask="url(#m)"><path d="__LOGO_D__" fill="url(#br)" filter="url(#aged)"/></g>
+    </svg>
+    <div id="latin" style="margin-top:30px">OJAS</div>
+    <div class="small" id="s1sub" style="margin-top:34px;font-style:italic;font-size:40px;color:var(--brown)">Quick, honest decisions.</div>
+  </div>
+
+  <!-- S2 mission -->
+  <div class="scene" id="s2">
+    <div class="kicker" id="s2k">A tiny local decision engine</div>
+    <div class="big" id="s2a" style="margin-top:36px">Yes, no, or a label,<br>with its confidence.</div>
+    <div class="small" id="s2b" style="margin-top:40px">For any program or AI agent.</div>
+  </div>
+
+  <!-- S3 feature 1 -->
+  <div class="scene" id="s3">
+    <div class="cap"><div class="kicker">One</div><div class="mid" id="s3c">It picks. It never rambles.</div></div>
+    <div class="term"><span class="p">$ </span><span class="q" id="s3q"></span><span class="caret" id="s3caret"></span>
+      <div class="out" id="s3o"><span class="ans">yes</span><span class="ans" style="color:#C9A26B">0.94</span></div>
+      <div class="bars" id="s3b"><div class="bar"><span class="lab">yes</span><span class="track"><span class="fill" id="s3f1"></span></span><span class="val">0.94</span></div><div class="bar"><span class="lab">no</span><span class="track"><span class="fill" id="s3f2"></span></span><span class="val">0.06</span></div></div>
+    </div>
+  </div>
+
+  <!-- S4 feature 2 -->
+  <div class="scene" id="s4">
+    <div class="cap"><div class="kicker">Two</div><div class="mid" id="s4c">Unsure? It says so.</div></div>
+    <div class="term"><span class="p">$ </span><span class="q" id="s4q"></span><span class="caret" id="s4caret"></span>
+      <div class="out" id="s4o"><span class="ans amb">Ambiguous Input</span></div>
+      <div class="bars" id="s4b"><div class="bar"><span class="lab">yes</span><span class="track"><span class="fill" id="s4f1"></span></span><span class="val">0.52</span></div><div class="bar"><span class="lab">no</span><span class="track"><span class="fill" id="s4f2"></span></span><span class="val">0.48</span></div></div>
+    </div>
+  </div>
+
+  <!-- S5 feature 3 -->
+  <div class="scene" id="s5">
+    <div class="kicker">Three</div>
+    <div class="big" id="s5a" style="margin-top:30px">Free forever.</div>
+    <div class="mid" id="s5b" style="margin-top:26px;color:var(--brown)">CC0 code, data and weights. On your machine.</div>
+  </div>
+
+  <!-- S6 call out -->
+  <div class="scene" id="s6">
+    <svg id="logo2" width="300" height="172" viewBox="-20 -20 532 300"><path d="__LOGO_D__" fill="url(#br)" filter="url(#aged)"/></svg>
+    <div class="mid" id="s6a" style="margin-top:26px">Try it today. Tell your agent:</div>
+    <div class="card" id="s6card"><span id="s6q"></span><span class="caret" id="s6caret"></span></div>
+    <div class="small" id="s6b" style="margin-top:34px">github.com/d4rkd0s/ojas</div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const out=x=>1-Math.pow(1-clamp(x),3);
+const ramp=(t,a,b)=>clamp((t-a)/(b-a));
+function fadeUp(el,t,a,d=.6,dy=18){const k=out(ramp(t,a,a+d));el.style.opacity=k;el.style.transform=`translateY(${(1-k)*dy}px)`}
+// scene windows [in,out] in seconds (60 BPM: one beat = 1 s)
+const S={s1:[0,4],s2:[4,8],s3:[8,14],s4:[14,20],s5:[20,24.5],s6:[24.5,29.5]};
+function sceneAlpha(t,[a,b],last){const i=a===0?1:out(ramp(t,a,a+.45));const o=last?1-ramp(t,b-.9,b-.05):1-ease(ramp(t,b-.4,b-.02));return Math.min(i,o)}
+function type(el,caret,text,t,a,cps){const n=Math.floor(clamp((t-a)*cps,0,text.length));el.textContent=text.slice(0,n);caret.style.opacity=(n<text.length||Math.floor(t*2)%2===0)?1:0}
+const Q1='ojas gate "Does this diff change a public API?" < pr.diff';
+const Q2='ojas gate "Is this migration reversible?" < 0042.sql';
+const P='clone d4rkd0s/ojas and read SETUP.md';
+window.render=function(t){
+  $('ground').style.setProperty('--lx',(46+8*Math.sin(t/29.5*Math.PI))+'%');
+  for(const [id,w] of Object.entries(S)){const el=$(id);const on=t>=w[0]&&t<w[1];el.style.display=on?'flex':'none';if(on)el.style.opacity=sceneAlpha(t,w,id==='s6')}
+  if(t<4){ // logo ink reveal, bowl at 0.4
+    const k=ease(ramp(t,.35,2.1));$('w0').setAttribute('offset',Math.max(0,k*1.15-.15));$('w1').setAttribute('offset',k*1.15);
+    $('logo').style.transform=`scale(${1.04-.04*out(ramp(t,.35,3.5))})`;
+    $('logo').style.filter=`blur(${(1-out(ramp(t,.35,1.6)))*2.5}px)`;
+    const L=$('latin');const kl=out(ramp(t,1.5,2.4));L.style.opacity=kl;L.style.letterSpacing=(.9-.28*kl)+'em';
+    fadeUp($('s1sub'),t,2.0,.7);
+  }
+  if(t>=4&&t<8){fadeUp($('s2k'),t,4.15);fadeUp($('s2a'),t,4.45,.7,24);fadeUp($('s2b'),t,5.2)}
+  if(t>=8&&t<14){fadeUp($('s3c'),t,8.15);type($('s3q'),$('s3caret'),Q1,t,8.6,40);
+    const r=ramp(t,10.5,11.1);$('s3o').style.opacity=out(r);$('s3b').style.opacity=out(r);
+    $('s3f1').style.width=(94*out(ramp(t,10.6,11.4)))+'%';$('s3f2').style.width=(6*out(ramp(t,10.6,11.4)))+'%'}
+  if(t>=14&&t<20){fadeUp($('s4c'),t,14.15);type($('s4q'),$('s4caret'),Q2,t,14.6,40);
+    const r=ramp(t,16.5,17.1);$('s4o').style.opacity=out(r);$('s4b').style.opacity=out(r);
+    $('s4f1').style.width=(52*out(ramp(t,16.6,17.4)))+'%';$('s4f2').style.width=(48*out(ramp(t,16.6,17.4)))+'%'}
+  if(t>=20&&t<24.5){fadeUp($('s5a'),t,20.15,.6,24);fadeUp($('s5b'),t,20.7)}
+  if(t>=24.5){fadeUp($('logo2'),t,24.6,.8,10);fadeUp($('s6a'),t,24.9);fadeUp($('s6card'),t,25.4);type($('s6q'),$('s6caret'),P,t,25.7,30);fadeUp($('s6b'),t,27.1)}
+};
+window.render(0);
+</script></body></html>
