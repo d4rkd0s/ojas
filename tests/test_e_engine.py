@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from ojas import backends as B
-from ojas.core import AMBIGUOUS
+from ojas.core import AMBIGUOUS, softmax
 from ojas.engine import (
     DEFAULT_THRESHOLDS,
     Engine,
@@ -285,3 +285,51 @@ def test_import_does_not_load_mlx():
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=60, check=False
     )
     assert out.returncode == 0 and out.stdout.strip() == "False", out.stderr
+
+
+# --- verifier round 1 fixes ---------------------------------------------------------------------
+def bytecount(s):
+    """A byte-level stand-in: every UTF-8 byte of a non-ASCII char is a token, ASCII words are one."""
+    return sum(len(w.encode("utf-8")) if not w.isascii() else 1 for w in s.split())
+
+
+def test_fit_input_cuts_multibyte_text_short_in_characters():
+    text = "Is this ok?\n\n" + " ".join(["\U0001f600"] * 400)  # 812 chars, 1603 "tokens"
+    assert len(text) < 1024 < bytecount(text)
+    out, meta = fit_input(text, bytecount, 1024)
+    assert meta["truncated"] and meta["kept_tokens"] <= 1024 and bytecount(out) <= 1024
+    assert out.startswith("Is this ok?")
+
+
+def test_fit_input_cjk_through_engine():
+    e = Engine(_backend=FakeBackend({"yes": -0.1}), max_input_tokens=512)
+    e.backend.count_tokens = bytecount
+    text = "Is it fine?\n\n" + " ".join(["日本語"] * 100)  # 412 chars, 903 "tokens"
+    assert len(text) < 512 < bytecount(text)
+    d = e.gate(text)
+    assert d.meta["input"]["truncated"] and d.meta["input"]["kept_tokens"] <= 512
+
+
+def test_fit_input_never_returns_over_limit():
+    text = "A question that is fairly long with many words in it?\n\n" + "word " * 500
+    for m in (32, 33, 40, 64):
+        out, meta = fit_input(text, count, m)
+        assert count(out) <= m and meta["kept_tokens"] <= m
+
+
+def test_tiny_max_input_tokens_rejected():
+    with pytest.raises(ValueError):
+        fit_input("Is it?\n\nctx " * 50, count, 8)
+    with pytest.raises(ValueError):
+        Engine(_backend=FakeBackend(), max_input_tokens=1)
+
+
+def test_score_and_label_agree_on_caller_labels():
+    table = {"bug report": -2.0, "feature request": -1.0, "yes": -0.2, "no": -1.5}
+    e = engine(table)
+    for labels in (["bug report", "feature request"], ["yes", "no"]):
+        d = e.label("text here", labels=labels, threshold=0.0)
+        p = softmax(e.score("text here", labels))
+        assert [d.probs[lab] for lab in labels] == pytest.approx(p)
+    assert e.label("t", labels=["yes", "no"]).meta["scoring"] == "sum"
+    assert e.label("t", labels=["bug report", "feature request"]).meta["scoring"] == "mean"

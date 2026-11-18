@@ -16,7 +16,10 @@ against that cache, so multi-word labels cost little extra.
 Engine options (see docs in `Engine.__init__`):
 - `scoring="auto"` (default), `"sum"` or `"mean"` (length-normalised: sum / continuation tokens).
   "auto" scores the gate and built-in packs by sum (what training's cross-entropy over option
-  scores optimises) and caller-supplied labels, which no model is trained on, by mean.
+  scores optimises) and caller-supplied labels, which no model is trained on, by mean. One rule
+  (`Engine._mode`) serves score(), gate() and label(): an option list equal to the gate's or a
+  named built-in pack's is scored by sum (so caller labels ["yes", "no"] score like the gate),
+  any other list by mean; score() and label() always agree on the same options.
 - `calibrate=False` (default) or True: contextual calibration. The same options are scored for a
   content-free input ("N/A"); its probabilities are divided out (scores minus log prior). The
   prior is cached per (options, pack).
@@ -62,6 +65,8 @@ from ojas.prompt import GATE_OPTIONS, build_prompt, continuation
 
 # Until workstream A reports the measured safe maximum.
 DEFAULT_MAX_INPUT_TOKENS = 2048
+# Smallest allowed input limit: below this the question plus the cut marker cannot fit.
+MIN_INPUT_TOKENS = 32
 # Used only when neither the caller nor the model's ojas.json gives a threshold.
 DEFAULT_THRESHOLDS = {"gate": 0.7, "label": 0.5}
 CONTENT_FREE = "N/A"
@@ -151,8 +156,12 @@ def _fit_chars(s: str, budget: int, count, from_end: bool) -> str:
 
 def fit_input(text: str, count, max_tokens: int) -> tuple[str, dict]:
     """Cut `text` to `max_tokens` (by `count`), keeping the question and context head + tail."""
+    if max_tokens < MIN_INPUT_TOKENS:
+        raise ValueError(f"max_input_tokens must be at least {MIN_INPUT_TOKENS}, got {max_tokens}")
     text = text.strip()
-    if len(text) <= max_tokens:  # a token is at least one character for these tokenizers
+    # Byte-level BPE never yields more tokens than UTF-8 bytes, so a text with no more bytes than
+    # the limit needs no count. (Characters are not enough: emoji and CJK cost 2-3 tokens each.)
+    if len(text.encode("utf-8")) <= max_tokens:
         return text, {"truncated": False, "max_tokens": max_tokens}
     n = count(text)
     if n <= max_tokens:
@@ -179,12 +188,19 @@ def fit_input(text: str, count, max_tokens: int) -> tuple[str, dict]:
         if over <= 0:
             break
         budget -= over + 2
+    strategy = "question+head+tail" if q else "head+tail"
+    kept = count(out)
+    if kept > max_tokens:  # last resort (tiny limits, odd tokenizers): a plain head that fits
+        out = _fit_chars(text, max_tokens, count, from_end=False)
+        kept, strategy, where = count(out), "head", "none"
+    if kept > max_tokens:
+        raise ValueError(f"input guard could not fit the text in {max_tokens} tokens")
     meta = {
         "truncated": True,
         "tokens": n,
-        "kept_tokens": count(out),
+        "kept_tokens": kept,
         "max_tokens": max_tokens,
-        "strategy": "question+head+tail" if q else "head+tail",
+        "strategy": strategy,
         "question": where,
     }
     return out, meta
@@ -244,6 +260,10 @@ class Engine:
         self.max_input_tokens = int(
             max_input_tokens or self.config.get("max_input_tokens") or DEFAULT_MAX_INPUT_TOKENS
         )
+        if self.max_input_tokens < MIN_INPUT_TOKENS:
+            raise ValueError(
+                f"max_input_tokens must be at least {MIN_INPUT_TOKENS}, got {self.max_input_tokens}"
+            )
         self._priors: dict[tuple, list[float]] = {}
         if warmup and _backend is None:
             self.score("ok?", GATE_OPTIONS)
@@ -277,7 +297,7 @@ class Engine:
         else:
             options = validate_labels(labels)
             key = "label"
-        mode = "sum" if pack is not None else "mean"
+        mode = self._mode(options, pack)  # same rule as score(), so both agree on probabilities
         return self._decide(text, options, pack, self._threshold(key, threshold), key, mode)
 
     # --- internals ----------------------------------------------------------------------------
