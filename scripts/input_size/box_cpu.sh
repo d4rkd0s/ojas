@@ -6,7 +6,7 @@
 #   setsid nohup timeout 7200 bash scripts/input_size/box_cpu.sh 2>&1 | head -c 20m > cpu.log &
 set -uo pipefail
 cd "$HOME/ws-a"
-export PYTHONPATH=src OMP_WAIT_POLICY=PASSIVE
+export PYTHONPATH=src  # leave OMP_WAIT_POLICY unset: PASSIVE costs ~30% at 4 threads
 R=scripts/input_size/results
 MAXS="${MAXS:-10}"
 # never time while this study's own GPU job runs (it keeps one host core busy)
@@ -37,7 +37,7 @@ for tier in nano mini; do
     [ -f "$out" ] && grep -q '"complete": true' "$out" && continue
     flock /tmp/ojas-cpu.lock timeout 1800 venv-cpu/bin/python scripts/input_size/run_study.py accuracy \
       --backend llamacpp --model "gguf/smollm2-$size-instruct-$q.gguf" --threads 4 \
-      --lengths 512,2048 --n 60 --threshold 0.6 --keep-items --label "CPU GGUF $tier $q" --out "$out"
+      --lengths 512 --n 60 --threshold 0.6 --keep-items --label "CPU GGUF $tier $q" --out "$out"
   done
 done
 

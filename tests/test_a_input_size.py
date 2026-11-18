@@ -151,3 +151,19 @@ def test_lookup_probe(target):
         nums = re.findall(r"^\S+: (\d+)$", it["text"], re.M)
         assert sorted(nums) == sorted(it["options"])  # every option sits in the context once
         assert target - 80 < it["prompt_tokens"] <= target + 20
+
+
+def test_report_merges_fill_runs(tmp_path):
+    import report
+    base = {"mode": "accuracy", "label": "T", "args": {"n": 3}, "host": {}, "results": [
+        {"length": 128, "overall": {"n": 3}}, {"length": 8184, "error": "out of memory"}]}
+    fill = {"mode": "accuracy", "label": "T", "args": {"n": 3}, "host": {}, "results": [
+        {"length": 8184, "overall": {"n": 3}}]}
+    partial = {"mode": "accuracy", "label": "T", "args": {"n": 3}, "host": {}, "results": [
+        {"length": 128, "overall": {"n": 1}}]}
+    for name, d in (("a.json", base), ("b.json", fill), ("c.json", partial)):
+        (tmp_path / name).write_text(json.dumps(d))
+    docs = report.load(tmp_path)
+    assert len(docs) == 1
+    assert [("error" in r, r.get("overall", {}).get("n")) for r in docs[0]["results"]] == [
+        (False, 3), (False, 3)]
