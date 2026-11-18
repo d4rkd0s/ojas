@@ -96,6 +96,59 @@ All speed numbers are estimates; run `llama-bench` on real hardware before publi
 - PyPI: hold the `ojas` name with a placeholder release.
 - Data: overnight local run now (first ojas-nano), rented GPU with a larger teacher later for the 50k+ dataset.
 
+## First trained models (2026-11-18, EC2 g5.xlarge A10G, MLX CUDA)
+
+Full fine-tune on 3,086 overnight examples, 380 steps (2 epochs), lr 3e-5, no system prompt.
+Format compliance on 200 held-out prompts the models never saw, guard off:
+
+| Model | Compliant 2–3 sentences | Mean answer tokens | Training time |
+|---|---|---|---|
+| SmolLM2-135M + Ojas system prompt | 6 % | 98 | — |
+| **ojas-nano** (135M fine-tuned) | **70 %** | 48 | ~25 s |
+| SmolLM2-360M + Ojas system prompt | 15.5 % | 54 | — |
+| **ojas-mini** (360M fine-tuned) | **71.5 %** | 48 | ~45 s |
+
+- Fine-tuning lifts compliance 5–12× and halves answer length. Target is ≥98 %, so next: more data, more epochs or a higher learning rate, then ORPO with the 1,172 preference pairs.
+- Val loss barely moved (2.09 → 2.07 nano), so lr 3e-5 is likely too low.
+- Weights live on the box (`~/ojas/models/`, 217 MB and 601 MB). Eval outputs copied to `data/eval/`.
+- Content is still shallow; style is right. Fact-check stage still required.
+
+## New direction: Ojas as a decision engine for other AI models (Logan, 2026-11-18)
+
+Inspired by **Jev** (TypeSafe AI's "System One" model, https://typesafe.ai/blog/introducing-system-one-models-and-jev):
+a model that never generates text. It takes a question plus the allowed choices and returns a calibrated
+probability per choice in one pass, so it cannot answer outside the set and is far faster than generation.
+
+**Ojas decide** = the same idea, local and CC0, tuned for **software-development decisions**, offered as a
+**tool other AI models call** to offload quick choices (MCP server + CLI + Python API):
+`decide(question, options) -> {option: probability}`.
+
+First measurement (zero-shot, untrained base models, 300 items each, A10G):
+
+| Task | Model | Choice mode accuracy | Generate accuracy | Generate invalid answers | Choice speedup |
+|---|---|---|---|---|---|
+| Sentiment (2 labels) | 360M | 53.7 % | 54.0 % | 0 | 1.1× |
+| News topic (4 labels) | 360M | 36.7 % | 37.0 % | 22 | 3.5× |
+| Sentiment (2 labels) | 135M | 53.7 % | 7.0 % | 253 | 4.8× |
+| News topic (4 labels) | 135M | 28.7 % | 8.7 % | 244 | 4.8× |
+
+- Choice mode is 3.5–4.8× faster and never gives an invalid answer; the 135M model, generating, gives an invalid answer 81–84 % of the time.
+- Accuracy is near chance zero-shot: base models lean on one label (360M said "negative" 100/100). Contextual calibration lifts news to 52–53 % but not sentiment.
+- Conclusion: the engine has to be **trained to decide**, like Jev, not prompted.
+
+Design for the decision engine:
+1. **Open option sets.** Options arrive per call and can be multi-token (`pnpm` vs `npm`, `git rebase` vs `git merge`). Prefill the question once, then score each full option against the cached prefix in one batch (sum or mean log-prob), softmax across options. The first-token shortcut only works when first tokens differ.
+2. **Train on decisions.** CC0 synthetic software-dev decision set: question, options, correct choice, generated and cross-checked by open teachers (Qwen3, gpt-oss, DeepSeek; never Claude or GPT). Train with a cross-entropy over the option scores so probabilities are calibrated.
+3. **Return probabilities, not prose.** Expose `abstain` when the top probability is below a threshold, so the calling model knows to think harder itself.
+4. **Many questions at once.** Batch several decisions per call, as Jev does.
+5. **Ship as a tool.** `ojas decide` CLI, Python API, and a tiny MCP server, all running the nano or mini model locally (GGUF via llama.cpp on weak CPUs).
+
+## Test box (EC2)
+- `bin/ojas-box start|stop|status|ssh|push|pull` drives instance `i-05f2b80545ebd7ccd` (g5.xlarge, us-east-1).
+- ~$1.02/h running, ~$6/month stopped (75 GB disk). Three auto-offs: EventBridge nightly stop 02:00 Chicago, 30-min idle alarm, 4-hour boot cap.
+- On the box, MLX CUDA needs the venv's NVIDIA libs on `LD_LIBRARY_PATH` (set in `.venv/bin/activate`).
+- Full test run: `scripts/run_tests_ec2.sh`.
+
 ## Open questions for Logan
-1. Which GPU provider and budget for the rented run and for from-scratch Ojas-pico?
-2. What did "JEV" mean in "between JEV and Sonnet"?
+1. GPU budget for the 50k+ dataset and from-scratch Ojas-pico (EC2 box now exists; ~$1/h).
+2. Which software-dev decision types matter first (package managers, git operations, test commands, file targets, yes/no gates)?

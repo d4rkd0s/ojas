@@ -1,0 +1,54 @@
+#!/bin/bash
+# SPDX-License-Identifier: CC0-1.0
+# ojas-box: start, stop, reach and sync the Ojas GPU test box (EC2 g5.xlarge, us-east-1).
+#
+# Auto-off, three layers (the box is never left running):
+#   1. EventBridge Scheduler "ojas-test-nightly-stop": stops it at 02:00 America/Chicago daily.
+#   2. CloudWatch alarm "ojas-test-idle-stop": stops it after 30 min under 5 % CPU.
+#   3. systemd timer "ojas-boot-cap" on the box: powers off 4 h after every boot.
+# Stopped, it costs only its 75 GB disk (~$6/month). Running, ~$1/hour.
+#
+# Usage: ojas-box status|start|stop|ssh [cmd]|push|pull|ip
+set -euo pipefail
+
+ID=i-05f2b80545ebd7ccd
+REGION=us-east-1
+KEY="$HOME/.ssh/ojas-ec2"
+SG=sg-0a2291c144711f619
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+ip() { aws ec2 describe-instances --region $REGION --instance-ids $ID \
+  --query 'Reservations[0].Instances[0].PublicIpAddress' --output text; }
+state() { aws ec2 describe-instances --region $REGION --instance-ids $ID \
+  --query 'Reservations[0].Instances[0].State.Name' --output text; }
+sshx() { ssh -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 "ubuntu@$(ip)" "$@"; }
+
+allow_my_ip() {
+  local me; me="$(curl -s -m 5 https://checkip.amazonaws.com)/32"
+  aws ec2 authorize-security-group-ingress --region $REGION --group-id $SG \
+    --protocol tcp --port 22 --cidr "$me" >/dev/null 2>&1 || true
+}
+
+case "${1:-status}" in
+  status) echo "$(state) $(ip)" ;;
+  ip) ip ;;
+  start)
+    allow_my_ip
+    aws ec2 start-instances --region $REGION --instance-ids $ID >/dev/null
+    aws ec2 wait instance-running --region $REGION --instance-ids $ID
+    until sshx true 2>/dev/null; do sleep 5; done
+    echo "running $(ip) (powers itself off 4 h after boot)" ;;
+  stop)
+    aws ec2 stop-instances --region $REGION --instance-ids $ID >/dev/null
+    aws ec2 wait instance-stopped --region $REGION --instance-ids $ID
+    echo "stopped" ;;
+  ssh) shift; sshx "$@" ;;
+  push)
+    rsync -az -e "ssh -i $KEY" --exclude .venv --exclude .git --exclude data --exclude models \
+      --exclude __pycache__ --exclude .claude "$ROOT/" "ubuntu@$(ip):ojas/" ;;
+  pull)
+    mkdir -p "$ROOT/data/eval" "$ROOT/models"
+    rsync -az -e "ssh -i $KEY" "ubuntu@$(ip):ojas/data/eval/" "$ROOT/data/eval/"
+    rsync -az -e "ssh -i $KEY" "ubuntu@$(ip):ojas/models/" "$ROOT/models/" ;;
+  *) echo "usage: ojas-box status|start|stop|ssh [cmd]|push|pull|ip" >&2; exit 2 ;;
+esac

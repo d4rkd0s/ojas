@@ -100,7 +100,8 @@ def main() -> None:
     report = {"model": args.model}
     for name in args.tasks.split(","):
         t = TASKS[name]
-        ds = load_dataset(*t["dataset"]).shuffle(seed=7).select(range(args.n))
+        repo, split = t["dataset"]
+        ds = load_dataset(repo, split=split).shuffle(seed=7).select(range(args.n))
         gold = [t["labels"][y] for y in ds["label"]]
         prompts = [prompt_ids(tok, t["question"], x, t["labels"]) for x in ds[t["text"]]]
 
