@@ -311,5 +311,8 @@ threshold separately if they differ.
   Xeon's clock, caches and memory bandwidth. A Celeron N2840 at 2.16 GHz with single-channel
   DDR3L is likely 2 to 4 times slower again. `qemu-x86_64 -cpu Westmere` (SSE4.2, no AVX)
   confirms the build has no AVX instructions on the scoring path; it says nothing about speed.
+- **The CPU latency sweeps ran on GGUFs that lacked `rope.freq_base`** (fixed afterwards, see
+  `check_gguf.py`). The rope base is one scalar in the same computation, so timings are unaffected.
+  All CPU probabilities in this page (the agreement table) come from the fixed files.
 - **Accuracy here is the base model's.** The yes/no numbers carry no information about the trained
   gate; the lookup numbers are a proxy for "can the model still find the fact".
