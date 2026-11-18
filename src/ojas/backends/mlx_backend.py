@@ -38,6 +38,11 @@ class MLXBackend:
         """
         self.model_dir = str(model_dir)
         self.model, self.tokenizer = _mlx_load(self.model_dir)
+        # Counting tokens of an over-long input (before the input guard cuts it) is expected;
+        # silence the tokenizer's "longer than the maximum sequence length" warning.
+        hf = getattr(self.tokenizer, "_tokenizer", None)
+        if hf is not None and hasattr(hf, "model_max_length"):
+            hf.model_max_length = 10**9
         if dtype:
             self.model.set_dtype(getattr(mx, dtype))
         self.dtype = dtype or "stored"
