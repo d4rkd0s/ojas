@@ -233,6 +233,7 @@ def main(argv=None) -> int:
     p.add_argument("--model", required=True, help="HF/MLX model dir or repo id (mlx), .gguf (llamacpp)")
     p.add_argument("--dtype", default=None, help="mlx: cast weights, e.g. float16 on a T4")
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--flash-attn", action="store_true", help="llamacpp: enable flash attention")
     p.add_argument("--prefill-step", type=int, default=None, help="mlx: prefill chunk (default 2048)")
     p.add_argument("--lengths", type=lambda s: [int(x) for x in s.split(",")],
                    default=DEFAULT_LENGTHS)
@@ -252,7 +253,7 @@ def main(argv=None) -> int:
 
     t0 = time.perf_counter()
     scorer = load_scorer(args.backend, args.model, dtype=args.dtype, threads=args.threads,
-                         prefill_step=args.prefill_step)
+                         prefill_step=args.prefill_step, flash_attn=args.flash_attn)
     load_s = time.perf_counter() - t0
     host = host_info()
     doc = {"study": "ojas input-size v1", "mode": args.mode, "label": args.label,

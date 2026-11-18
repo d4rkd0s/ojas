@@ -2,16 +2,16 @@
  "study": "ojas input-size v1",
  "mode": "latency",
  "label": "SSE-only build nano Q8_0 2t (Celeron stand-in)",
- "date": "2026-11-18T17:12:42+00:00",
+ "date": "2026-11-18T17:40:16+00:00",
  "host": {
   "platform": "Linux-6.8.0-1069-aws-x86_64-with-glibc2.35",
   "machine": "x86_64",
   "python": "3.10.12",
   "cpus": 4,
   "loadavg_at_start": [
-   2.17,
-   2.8,
-   4.01
+   3.35,
+   3.28,
+   3.21
   ],
   "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
   "cpu_flags": [
@@ -23,9 +23,9 @@
    "sse4_2"
   ],
   "loadavg_at_end": [
-   3.98,
-   3.14,
-   4.0
+   3.1,
+   3.17,
+   3.17
   ]
  },
  "backend": {
@@ -36,7 +36,7 @@
   "system_info": "CPU : SSE3 = 1 | SSSE3 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
   "threads": 2
  },
- "load_seconds": 0.9,
+ "load_seconds": 0.54,
  "args": {
   "mode": "latency",
   "backend": "llamacpp",
@@ -70,40 +70,40 @@
    "length": 128,
    "prompt_tokens": 121,
    "reps": 3,
-   "median_ms": 2640.5237200006013,
-   "min_ms": 2638.543271999879,
-   "max_ms": 2658.79544299969,
-   "prefill_ms": 2567.9972640000415,
-   "options_ms": 71.85404600022594,
-   "tokenize_ms": 0.6993879997025942,
-   "peak_mem_mb": 392.9,
-   "tok_per_s": 47.118430263248925
+   "median_ms": 2582.4072360001082,
+   "min_ms": 2581.0961940005654,
+   "max_ms": 2598.4380099998816,
+   "prefill_ms": 2520.5607890002284,
+   "options_ms": 61.05536100039899,
+   "tokenize_ms": 0.7188689996837638,
+   "peak_mem_mb": 392.8,
+   "tok_per_s": 48.00519016563541
   },
   {
    "length": 256,
    "prompt_tokens": 256,
    "reps": 3,
-   "median_ms": 5566.078462000405,
-   "min_ms": 5508.294039000248,
-   "max_ms": 5809.908100999564,
-   "prefill_ms": 5474.25670299981,
-   "options_ms": 82.72670400037896,
-   "tokenize_ms": 0.9309639999628416,
+   "median_ms": 5409.140134999689,
+   "min_ms": 5391.8913479992625,
+   "max_ms": 5413.780490000136,
+   "prefill_ms": 5336.733148000349,
+   "options_ms": 71.47809599973698,
+   "tokenize_ms": 0.9232159991370281,
    "peak_mem_mb": 397.1,
-   "tok_per_s": 46.76433968829337
+   "tok_per_s": 47.96942116094415
   },
   {
    "length": 512,
    "prompt_tokens": 505,
    "reps": 3,
-   "median_ms": 16352.694279999923,
-   "min_ms": 13493.71754599997,
-   "max_ms": 20717.84484299951,
-   "prefill_ms": 16266.841218999616,
-   "options_ms": 87.80284599924926,
-   "tokenize_ms": 1.2345450004431768,
-   "peak_mem_mb": 404.3,
-   "tok_per_s": 31.044748836065462
+   "median_ms": 14080.236808000336,
+   "min_ms": 13854.755624999598,
+   "max_ms": 18447.913350999443,
+   "prefill_ms": 14001.716136000141,
+   "options_ms": 77.30097600051522,
+   "tokenize_ms": 1.2293949994273135,
+   "peak_mem_mb": 404.2,
+   "tok_per_s": 36.067007436437216
   }
  ]
 }

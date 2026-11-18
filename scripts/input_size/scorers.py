@@ -89,12 +89,13 @@ class MLXScorer:
 class LlamaCppScorer:
     """llama-cpp-python on CPU. One context, rewound by `n_tokens` between options."""
 
-    def __init__(self, gguf: str | Path, n_ctx: int = 8320, threads: int = 4, n_batch: int = 512):
+    def __init__(self, gguf: str | Path, n_ctx: int = 8320, threads: int = 4, n_batch: int = 512,
+                 flash_attn: bool = False):
         from llama_cpp import Llama
         self.llm = Llama(model_path=str(gguf), n_ctx=n_ctx, n_threads=threads,
                          n_threads_batch=threads, n_batch=n_batch, n_ubatch=n_batch,
-                         n_gpu_layers=0, logits_all=False, verbose=False)
-        self.name = f"llamacpp:{Path(str(gguf)).name}:t{threads}"
+                         n_gpu_layers=0, logits_all=False, flash_attn=flash_attn, verbose=False)
+        self.name = f"llamacpp:{Path(str(gguf)).name}:t{threads}{':fa' if flash_attn else ''}"
         self.last: dict = {}
 
     def _encode(self, s: str) -> list[int]:
@@ -139,5 +140,6 @@ def load_scorer(backend: str, model: str, **kw):
     if backend == "mlx":
         return MLXScorer(model, dtype=kw.get("dtype"), prefill_step=kw.get("prefill_step") or 2048)
     if backend == "llamacpp":
-        return LlamaCppScorer(model, threads=kw.get("threads", 4), n_ctx=kw.get("n_ctx", 8320))
+        return LlamaCppScorer(model, threads=kw.get("threads", 4), n_ctx=kw.get("n_ctx", 8320),
+                              flash_attn=bool(kw.get("flash_attn")))
     raise ValueError(backend)

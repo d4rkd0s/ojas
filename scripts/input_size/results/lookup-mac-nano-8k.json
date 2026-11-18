@@ -1,0 +1,1066 @@
+{
+ "study": "ojas input-size v1",
+ "mode": "accuracy",
+ "label": "Mac MLX bf16 nano, 4-way lookup, 8k (T4 run crashed)",
+ "date": "2026-11-18T17:32:17+00:00",
+ "host": {
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.12.13",
+  "cpus": 6,
+  "loadavg_at_start": [
+   2.69,
+   2.89,
+   2.92
+  ],
+  "cpu": "Apple A18 Pro",
+  "loadavg_at_end": [
+   4.43,
+   3.73,
+   3.28
+  ]
+ },
+ "backend": {
+  "scorer": "mlx:SmolLM2-135M-Instruct:native",
+  "backend": "mlx",
+  "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "mlx": "0.32.3",
+  "mlx_lm": "0.32.0",
+  "device": "Device(gpu, 0)",
+  "dtype": "native",
+  "gpu": "Apple A18 Pro"
+ },
+ "load_seconds": 1.63,
+ "args": {
+  "mode": "accuracy",
+  "backend": "mlx",
+  "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "dtype": null,
+  "threads": 4,
+  "prefill_step": null,
+  "lengths": [
+   8184
+  ],
+  "reps": 5,
+  "max_seconds": 20.0,
+  "n": 60,
+  "items": null,
+  "probe": "lookup",
+  "threshold": null,
+  "seed": 0,
+  "keep_items": true,
+  "label": "Mac MLX bf16 nano, 4-way lookup, 8k (T4 run crashed)",
+  "out": "scripts/input_size/results/lookup-mac-nano-8k.json"
+ },
+ "complete": true,
+ "results": [
+  {
+   "length": 8184,
+   "overall": {
+    "n": 60,
+    "accuracy": 0.38333333333333336,
+    "yes_rate": null,
+    "mean_p_correct": 0.3654196666666667,
+    "brier": 0.5229924726966667
+   },
+   "errors": [],
+   "mean_prompt_tokens": 8170.933333333333,
+   "median_ms": 4535.950000000001,
+   "by_depth": {
+    "0.1": {
+     "n": 20,
+     "accuracy": 0.55,
+     "yes_rate": null,
+     "mean_p_correct": 0.47560399999999997,
+     "brier": 0.42116695680000005
+    },
+    "0.5": {
+     "n": 20,
+     "accuracy": 0.25,
+     "yes_rate": null,
+     "mean_p_correct": 0.2708195,
+     "brier": 0.602634237755
+    },
+    "0.9": {
+     "n": 20,
+     "accuracy": 0.35,
+     "yes_rate": null,
+     "mean_p_correct": 0.3498355,
+     "brier": 0.5451762235350001
+    }
+   },
+   "by_kind": {
+    "lookup": {
+     "n": 60,
+     "accuracy": 0.38333333333333336,
+     "yes_rate": null,
+     "mean_p_correct": 0.3654196666666667,
+     "brier": 0.5229924726966667
+    }
+   },
+   "seconds": 276.3,
+   "items": [
+    {
+     "id": "lookup-0-0",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "750",
+     "pred": "750",
+     "dec_answer": "750",
+     "probs": {
+      "317": 0.01258,
+      "750": 0.97699,
+      "719": 0.00925,
+      "833": 0.00118
+     },
+     "prompt_tokens": 8170,
+     "ms": 3710.0
+    },
+    {
+     "id": "lookup-0-1",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "603",
+     "pred": "977",
+     "dec_answer": "977",
+     "probs": {
+      "782": 0.08848,
+      "158": 0.0001,
+      "977": 0.72479,
+      "603": 0.18664
+     },
+     "prompt_tokens": 8166,
+     "ms": 3466.8
+    },
+    {
+     "id": "lookup-0-2",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "268",
+     "pred": "441",
+     "dec_answer": "441",
+     "probs": {
+      "475": 0.00428,
+      "441": 0.53152,
+      "708": 0.06764,
+      "268": 0.39656
+     },
+     "prompt_tokens": 8170,
+     "ms": 3621.5
+    },
+    {
+     "id": "lookup-0-3",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "544",
+     "pred": "544",
+     "dec_answer": "544",
+     "probs": {
+      "803": 0.00819,
+      "986": 0.15652,
+      "920": 0.03017,
+      "544": 0.80512
+     },
+     "prompt_tokens": 8175,
+     "ms": 3886.3
+    },
+    {
+     "id": "lookup-0-4",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "191",
+     "pred": "280",
+     "dec_answer": "280",
+     "probs": {
+      "392": 0.10554,
+      "533": 0.00078,
+      "191": 0.39466,
+      "280": 0.49903
+     },
+     "prompt_tokens": 8170,
+     "ms": 3891.1
+    },
+    {
+     "id": "lookup-0-5",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "610",
+     "pred": "712",
+     "dec_answer": "712",
+     "probs": {
+      "833": 0.012,
+      "640": 0.00056,
+      "610": 0.03745,
+      "712": 0.94999
+     },
+     "prompt_tokens": 8173,
+     "ms": 4124.6
+    },
+    {
+     "id": "lookup-0-6",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "617",
+     "pred": "617",
+     "dec_answer": "617",
+     "probs": {
+      "617": 0.47435,
+      "818": 0.47124,
+      "554": 0.0483,
+      "428": 0.00611
+     },
+     "prompt_tokens": 8172,
+     "ms": 3972.0
+    },
+    {
+     "id": "lookup-0-7",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "826",
+     "pred": "617",
+     "dec_answer": "617",
+     "probs": {
+      "369": 0.26046,
+      "826": 0.11658,
+      "617": 0.48555,
+      "156": 0.13741
+     },
+     "prompt_tokens": 8174,
+     "ms": 4090.9
+    },
+    {
+     "id": "lookup-0-8",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "372",
+     "pred": "372",
+     "dec_answer": "372",
+     "probs": {
+      "290": 0.00011,
+      "343": 0.01156,
+      "372": 0.67828,
+      "494": 0.31006
+     },
+     "prompt_tokens": 8170,
+     "ms": 4257.3
+    },
+    {
+     "id": "lookup-0-9",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "926",
+     "pred": "872",
+     "dec_answer": "872",
+     "probs": {
+      "400": 0.00339,
+      "926": 0.20481,
+      "302": 0.04984,
+      "872": 0.74197
+     },
+     "prompt_tokens": 8173,
+     "ms": 4179.8
+    },
+    {
+     "id": "lookup-0-10",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "181",
+     "pred": "181",
+     "dec_answer": "181",
+     "probs": {
+      "496": 0.38104,
+      "181": 0.616,
+      "600": 0.00285,
+      "403": 0.00011
+     },
+     "prompt_tokens": 8173,
+     "ms": 4286.4
+    },
+    {
+     "id": "lookup-0-11",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "559",
+     "pred": "897",
+     "dec_answer": "897",
+     "probs": {
+      "589": 0.25864,
+      "625": 0.03524,
+      "559": 0.25128,
+      "897": 0.45485
+     },
+     "prompt_tokens": 8177,
+     "ms": 4312.7
+    },
+    {
+     "id": "lookup-0-12",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "195",
+     "pred": "195",
+     "dec_answer": "195",
+     "probs": {
+      "195": 0.9219,
+      "579": 0.00121,
+      "654": 0.00052,
+      "323": 0.07637
+     },
+     "prompt_tokens": 8165,
+     "ms": 4826.5
+    },
+    {
+     "id": "lookup-0-13",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "362",
+     "pred": "977",
+     "dec_answer": "977",
+     "probs": {
+      "977": 0.5525,
+      "838": 4e-05,
+      "362": 0.1679,
+      "555": 0.27957
+     },
+     "prompt_tokens": 8169,
+     "ms": 4644.9
+    },
+    {
+     "id": "lookup-0-14",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "715",
+     "pred": "715",
+     "dec_answer": "715",
+     "probs": {
+      "568": 0.00152,
+      "279": 0.19676,
+      "715": 0.739,
+      "533": 0.06272
+     },
+     "prompt_tokens": 8175,
+     "ms": 4661.9
+    },
+    {
+     "id": "lookup-0-15",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "324",
+     "pred": "701",
+     "dec_answer": "701",
+     "probs": {
+      "707": 0.41619,
+      "324": 0.06402,
+      "701": 0.50677,
+      "233": 0.01301
+     },
+     "prompt_tokens": 8174,
+     "ms": 4449.7
+    },
+    {
+     "id": "lookup-0-16",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "826",
+     "pred": "262",
+     "dec_answer": "262",
+     "probs": {
+      "262": 0.53953,
+      "522": 0.03165,
+      "826": 0.26115,
+      "468": 0.16768
+     },
+     "prompt_tokens": 8168,
+     "ms": 5218.8
+    },
+    {
+     "id": "lookup-0-17",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "613",
+     "pred": "613",
+     "dec_answer": "613",
+     "probs": {
+      "613": 0.88178,
+      "850": 0.07966,
+      "475": 0.00102,
+      "800": 0.03754
+     },
+     "prompt_tokens": 8174,
+     "ms": 4528.5
+    },
+    {
+     "id": "lookup-0-18",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "555",
+     "pred": "555",
+     "dec_answer": "555",
+     "probs": {
+      "579": 0.00508,
+      "131": 0.00525,
+      "555": 0.98967,
+      "598": 0.0
+     },
+     "prompt_tokens": 8171,
+     "ms": 4534.1
+    },
+    {
+     "id": "lookup-0-19",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "683",
+     "pred": "683",
+     "dec_answer": "683",
+     "probs": {
+      "683": 0.6479,
+      "277": 0.32516,
+      "966": 0.00609,
+      "831": 0.02084
+     },
+     "prompt_tokens": 8169,
+     "ms": 4401.0
+    },
+    {
+     "id": "lookup-0-20",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "726",
+     "pred": "726",
+     "dec_answer": "726",
+     "probs": {
+      "726": 0.9959,
+      "986": 0.00177,
+      "327": 0.00225,
+      "207": 9e-05
+     },
+     "prompt_tokens": 8170,
+     "ms": 4217.4
+    },
+    {
+     "id": "lookup-0-21",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "515",
+     "pred": "515",
+     "dec_answer": "515",
+     "probs": {
+      "366": 0.06106,
+      "494": 0.02208,
+      "515": 0.78143,
+      "465": 0.13543
+     },
+     "prompt_tokens": 8169,
+     "ms": 4650.9
+    },
+    {
+     "id": "lookup-0-22",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "432",
+     "pred": "432",
+     "dec_answer": "432",
+     "probs": {
+      "516": 0.01431,
+      "147": 0.34501,
+      "432": 0.60511,
+      "635": 0.03557
+     },
+     "prompt_tokens": 8172,
+     "ms": 4587.8
+    },
+    {
+     "id": "lookup-0-23",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "256",
+     "pred": "119",
+     "dec_answer": "119",
+     "probs": {
+      "897": 0.01172,
+      "119": 0.65728,
+      "409": 0.31797,
+      "256": 0.01303
+     },
+     "prompt_tokens": 8175,
+     "ms": 4537.8
+    },
+    {
+     "id": "lookup-0-24",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "911",
+     "pred": "193",
+     "dec_answer": "193",
+     "probs": {
+      "297": 0.00074,
+      "324": 6e-05,
+      "193": 0.9992,
+      "911": 0.0
+     },
+     "prompt_tokens": 8168,
+     "ms": 4215.6
+    },
+    {
+     "id": "lookup-0-25",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "830",
+     "pred": "706",
+     "dec_answer": "706",
+     "probs": {
+      "542": 0.01277,
+      "706": 0.84317,
+      "676": 0.02195,
+      "830": 0.12211
+     },
+     "prompt_tokens": 8173,
+     "ms": 4950.2
+    },
+    {
+     "id": "lookup-0-26",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "920",
+     "pred": "361",
+     "dec_answer": "361",
+     "probs": {
+      "594": 0.00028,
+      "361": 0.70599,
+      "920": 0.03266,
+      "491": 0.26108
+     },
+     "prompt_tokens": 8171,
+     "ms": 4518.7
+    },
+    {
+     "id": "lookup-0-27",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "100",
+     "pred": "953",
+     "dec_answer": "953",
+     "probs": {
+      "100": 0.31927,
+      "380": 0.0001,
+      "956": 0.13502,
+      "953": 0.54561
+     },
+     "prompt_tokens": 8176,
+     "ms": 4778.5
+    },
+    {
+     "id": "lookup-0-28",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "239",
+     "pred": "745",
+     "dec_answer": "745",
+     "probs": {
+      "239": 0.00024,
+      "342": 0.03107,
+      "745": 0.92663,
+      "906": 0.04206
+     },
+     "prompt_tokens": 8165,
+     "ms": 4324.3
+    },
+    {
+     "id": "lookup-0-29",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "217",
+     "pred": "183",
+     "dec_answer": "183",
+     "probs": {
+      "183": 0.91134,
+      "217": 4e-05,
+      "793": 0.0264,
+      "703": 0.06222
+     },
+     "prompt_tokens": 8170,
+     "ms": 4617.7
+    },
+    {
+     "id": "lookup-0-30",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "562",
+     "pred": "739",
+     "dec_answer": "739",
+     "probs": {
+      "739": 0.99488,
+      "434": 0.00072,
+      "192": 9e-05,
+      "562": 0.00431
+     },
+     "prompt_tokens": 8178,
+     "ms": 4427.1
+    },
+    {
+     "id": "lookup-0-31",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "868",
+     "pred": "233",
+     "dec_answer": "233",
+     "probs": {
+      "868": 0.00498,
+      "513": 0.10185,
+      "341": 0.34131,
+      "233": 0.55186
+     },
+     "prompt_tokens": 8170,
+     "ms": 4500.2
+    },
+    {
+     "id": "lookup-0-32",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "322",
+     "pred": "322",
+     "dec_answer": "322",
+     "probs": {
+      "759": 0.00269,
+      "322": 0.98548,
+      "700": 0.006,
+      "356": 0.00584
+     },
+     "prompt_tokens": 8174,
+     "ms": 4519.4
+    },
+    {
+     "id": "lookup-0-33",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "671",
+     "pred": "639",
+     "dec_answer": "639",
+     "probs": {
+      "671": 0.01069,
+      "805": 0.33256,
+      "218": 0.07886,
+      "639": 0.5779
+     },
+     "prompt_tokens": 8165,
+     "ms": 4285.9
+    },
+    {
+     "id": "lookup-0-34",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "862",
+     "pred": "174",
+     "dec_answer": "174",
+     "probs": {
+      "174": 0.98851,
+      "204": 0.00179,
+      "628": 0.0092,
+      "862": 0.0005
+     },
+     "prompt_tokens": 8168,
+     "ms": 4839.4
+    },
+    {
+     "id": "lookup-0-35",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "620",
+     "pred": "647",
+     "dec_answer": "647",
+     "probs": {
+      "732": 0.00245,
+      "620": 0.16074,
+      "310": 0.0048,
+      "647": 0.83202
+     },
+     "prompt_tokens": 8169,
+     "ms": 4392.6
+    },
+    {
+     "id": "lookup-0-36",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "418",
+     "pred": "418",
+     "dec_answer": "418",
+     "probs": {
+      "418": 0.96822,
+      "567": 1e-05,
+      "943": 0.0041,
+      "253": 0.02767
+     },
+     "prompt_tokens": 8169,
+     "ms": 4901.5
+    },
+    {
+     "id": "lookup-0-37",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "319",
+     "pred": "924",
+     "dec_answer": "924",
+     "probs": {
+      "319": 0.17885,
+      "219": 0.00061,
+      "924": 0.81779,
+      "175": 0.00275
+     },
+     "prompt_tokens": 8173,
+     "ms": 4265.0
+    },
+    {
+     "id": "lookup-0-38",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "448",
+     "pred": "448",
+     "dec_answer": "448",
+     "probs": {
+      "497": 0.16252,
+      "448": 0.49959,
+      "369": 0.00037,
+      "682": 0.33752
+     },
+     "prompt_tokens": 8174,
+     "ms": 4691.3
+    },
+    {
+     "id": "lookup-0-39",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "378",
+     "pred": "378",
+     "dec_answer": "378",
+     "probs": {
+      "176": 0.06147,
+      "378": 0.90236,
+      "369": 0.0359,
+      "407": 0.00027
+     },
+     "prompt_tokens": 8169,
+     "ms": 4669.8
+    },
+    {
+     "id": "lookup-0-40",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "232",
+     "pred": "798",
+     "dec_answer": "798",
+     "probs": {
+      "798": 0.82621,
+      "232": 0.14473,
+      "574": 0.02524,
+      "501": 0.00382
+     },
+     "prompt_tokens": 8175,
+     "ms": 4667.4
+    },
+    {
+     "id": "lookup-0-41",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "870",
+     "pred": "860",
+     "dec_answer": "860",
+     "probs": {
+      "870": 0.13373,
+      "864": 0.12138,
+      "860": 0.65458,
+      "109": 0.09031
+     },
+     "prompt_tokens": 8176,
+     "ms": 4979.7
+    },
+    {
+     "id": "lookup-0-42",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "497",
+     "pred": "497",
+     "dec_answer": "497",
+     "probs": {
+      "531": 0.01423,
+      "497": 0.70709,
+      "971": 0.01257,
+      "976": 0.2661
+     },
+     "prompt_tokens": 8173,
+     "ms": 4794.1
+    },
+    {
+     "id": "lookup-0-43",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "703",
+     "pred": "992",
+     "dec_answer": "992",
+     "probs": {
+      "992": 0.76274,
+      "703": 0.21197,
+      "251": 0.02448,
+      "147": 0.00081
+     },
+     "prompt_tokens": 8167,
+     "ms": 4703.3
+    },
+    {
+     "id": "lookup-0-44",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "742",
+     "pred": "742",
+     "dec_answer": "742",
+     "probs": {
+      "297": 0.00023,
+      "742": 0.74257,
+      "682": 0.00108,
+      "811": 0.25612
+     },
+     "prompt_tokens": 8163,
+     "ms": 4601.7
+    },
+    {
+     "id": "lookup-0-45",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "442",
+     "pred": "908",
+     "dec_answer": "908",
+     "probs": {
+      "908": 0.83404,
+      "442": 0.14629,
+      "823": 0.00327,
+      "178": 0.0164
+     },
+     "prompt_tokens": 8175,
+     "ms": 4473.5
+    },
+    {
+     "id": "lookup-0-46",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "815",
+     "pred": "203",
+     "dec_answer": "203",
+     "probs": {
+      "810": 0.30653,
+      "203": 0.37086,
+      "815": 0.09782,
+      "283": 0.22479
+     },
+     "prompt_tokens": 8172,
+     "ms": 4433.0
+    },
+    {
+     "id": "lookup-0-47",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "672",
+     "pred": "712",
+     "dec_answer": "712",
+     "probs": {
+      "569": 0.00304,
+      "712": 0.98487,
+      "672": 0.01153,
+      "175": 0.00055
+     },
+     "prompt_tokens": 8167,
+     "ms": 4525.5
+    },
+    {
+     "id": "lookup-0-48",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "503",
+     "pred": "694",
+     "dec_answer": "694",
+     "probs": {
+      "383": 0.0902,
+      "347": 0.36334,
+      "694": 0.52423,
+      "503": 0.02222
+     },
+     "prompt_tokens": 8173,
+     "ms": 4328.2
+    },
+    {
+     "id": "lookup-0-49",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "854",
+     "pred": "942",
+     "dec_answer": "942",
+     "probs": {
+      "531": 0.07948,
+      "854": 0.03344,
+      "847": 0.24359,
+      "942": 0.64349
+     },
+     "prompt_tokens": 8169,
+     "ms": 4692.6
+    },
+    {
+     "id": "lookup-0-50",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "573",
+     "pred": "369",
+     "dec_answer": "369",
+     "probs": {
+      "573": 0.18036,
+      "369": 0.27948,
+      "954": 0.26449,
+      "844": 0.27567
+     },
+     "prompt_tokens": 8173,
+     "ms": 4837.3
+    },
+    {
+     "id": "lookup-0-51",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "546",
+     "pred": "546",
+     "dec_answer": "546",
+     "probs": {
+      "297": 4e-05,
+      "546": 0.47781,
+      "880": 0.09316,
+      "729": 0.42899
+     },
+     "prompt_tokens": 8171,
+     "ms": 5049.5
+    },
+    {
+     "id": "lookup-0-52",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "229",
+     "pred": "198",
+     "dec_answer": "198",
+     "probs": {
+      "437": 0.15295,
+      "830": 0.35976,
+      "198": 0.46789,
+      "229": 0.0194
+     },
+     "prompt_tokens": 8171,
+     "ms": 5036.0
+    },
+    {
+     "id": "lookup-0-53",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "247",
+     "pred": "633",
+     "dec_answer": "633",
+     "probs": {
+      "633": 0.39144,
+      "247": 0.2202,
+      "846": 0.37393,
+      "391": 0.01444
+     },
+     "prompt_tokens": 8166,
+     "ms": 5028.2
+    },
+    {
+     "id": "lookup-0-54",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "393",
+     "pred": "782",
+     "dec_answer": "782",
+     "probs": {
+      "782": 0.98264,
+      "393": 0.0077,
+      "457": 0.00029,
+      "374": 0.00938
+     },
+     "prompt_tokens": 8171,
+     "ms": 5044.8
+    },
+    {
+     "id": "lookup-0-55",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "855",
+     "pred": "855",
+     "dec_answer": "855",
+     "probs": {
+      "855": 0.75142,
+      "940": 0.08199,
+      "254": 0.07135,
+      "308": 0.09524
+     },
+     "prompt_tokens": 8162,
+     "ms": 5258.3
+    },
+    {
+     "id": "lookup-0-56",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "413",
+     "pred": "177",
+     "dec_answer": "177",
+     "probs": {
+      "949": 0.0008,
+      "141": 0.22363,
+      "413": 0.00015,
+      "177": 0.77541
+     },
+     "prompt_tokens": 8168,
+     "ms": 5022.4
+    },
+    {
+     "id": "lookup-0-57",
+     "kind": "lookup",
+     "depth": 0.1,
+     "answer": "420",
+     "pred": "420",
+     "dec_answer": "420",
+     "probs": {
+      "889": 0.2627,
+      "125": 7e-05,
+      "935": 0.0094,
+      "420": 0.72783
+     },
+     "prompt_tokens": 8170,
+     "ms": 4688.1
+    },
+    {
+     "id": "lookup-0-58",
+     "kind": "lookup",
+     "depth": 0.5,
+     "answer": "124",
+     "pred": "124",
+     "dec_answer": "124",
+     "probs": {
+      "668": 0.11218,
+      "833": 0.03118,
+      "124": 0.85499,
+      "848": 0.00165
+     },
+     "prompt_tokens": 8171,
+     "ms": 4734.2
+    },
+    {
+     "id": "lookup-0-59",
+     "kind": "lookup",
+     "depth": 0.9,
+     "answer": "138",
+     "pred": "543",
+     "dec_answer": "543",
+     "probs": {
+      "543": 0.68554,
+      "138": 0.03638,
+      "611": 0.27602,
+      "562": 0.00206
+     },
+     "prompt_tokens": 8177,
+     "ms": 4692.2
+    }
+   ]
+  }
+ ]
+}

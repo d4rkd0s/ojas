@@ -2,16 +2,16 @@
  "study": "ojas input-size v1",
  "mode": "latency",
  "label": "Xeon AVX512 nano Q8_0 4t",
- "date": "2026-11-18T17:05:00+00:00",
+ "date": "2026-11-18T17:32:02+00:00",
  "host": {
   "platform": "Linux-6.8.0-1069-aws-x86_64-with-glibc2.35",
   "machine": "x86_64",
   "python": "3.10.12",
   "cpus": 4,
   "loadavg_at_start": [
-   0.45,
-   2.89,
-   4.59
+   3.38,
+   2.84,
+   3.05
   ],
   "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
   "cpu_flags": [
@@ -23,9 +23,9 @@
    "sse4_2"
   ],
   "loadavg_at_end": [
-   6.05,
-   4.21,
-   4.87
+   4.22,
+   3.25,
+   3.18
   ]
  },
  "backend": {
@@ -36,7 +36,7 @@
   "system_info": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
   "threads": 4
  },
- "load_seconds": 1.83,
+ "load_seconds": 0.48,
  "args": {
   "mode": "latency",
   "backend": "llamacpp",
@@ -70,66 +70,66 @@
    "length": 128,
    "prompt_tokens": 121,
    "reps": 3,
-   "median_ms": 381.3842800000202,
-   "min_ms": 379.40667899965774,
-   "max_ms": 381.9498430002568,
-   "prefill_ms": 337.12966999974014,
-   "options_ms": 43.54576300011104,
-   "tokenize_ms": 0.7038209996608202,
-   "peak_mem_mb": 393.0,
-   "tok_per_s": 358.91234372843326
+   "median_ms": 346.85787499984144,
+   "min_ms": 346.41658599957736,
+   "max_ms": 346.9218459995318,
+   "prefill_ms": 323.98870599990914,
+   "options_ms": 21.983179999551794,
+   "tokenize_ms": 0.8070860003499547,
+   "peak_mem_mb": 392.7,
+   "tok_per_s": 373.4698085433692
   },
   {
    "length": 256,
    "prompt_tokens": 256,
    "reps": 3,
-   "median_ms": 721.1048810004286,
-   "min_ms": 717.8993670004274,
-   "max_ms": 721.4815750003254,
-   "prefill_ms": 674.9756259996502,
-   "options_ms": 45.46345100061444,
-   "tokenize_ms": 0.9254030001102365,
-   "peak_mem_mb": 397.3,
-   "tok_per_s": 379.2729546653773
+   "median_ms": 685.6727809999938,
+   "min_ms": 685.5843990006179,
+   "max_ms": 751.706631000161,
+   "prefill_ms": 660.8429840007375,
+   "options_ms": 23.75513500010129,
+   "tokenize_ms": 1.0728859997470863,
+   "peak_mem_mb": 397.1,
+   "tok_per_s": 387.38400224842866
   },
   {
    "length": 512,
    "prompt_tokens": 505,
    "reps": 3,
-   "median_ms": 1744.0927779998674,
-   "min_ms": 1680.9941900000922,
-   "max_ms": 2434.3557140000485,
-   "prefill_ms": 1683.3362739998847,
-   "options_ms": 56.72172899994621,
-   "tokenize_ms": 1.260781000382849,
-   "peak_mem_mb": 404.3,
-   "tok_per_s": 299.99947592172816
+   "median_ms": 1633.9414300000499,
+   "min_ms": 1627.4965699994937,
+   "max_ms": 1739.1172249999727,
+   "prefill_ms": 1608.398594999926,
+   "options_ms": 24.048111000411154,
+   "tokenize_ms": 1.4947239997127326,
+   "peak_mem_mb": 404.2,
+   "tok_per_s": 313.97689700171816
   },
   {
    "length": 1024,
    "prompt_tokens": 1016,
    "reps": 3,
-   "median_ms": 5790.979326000524,
-   "min_ms": 5675.884543999928,
-   "max_ms": 8469.683923999582,
-   "prefill_ms": 5708.343653000156,
-   "options_ms": 70.4603499998484,
-   "tokenize_ms": 1.7949929997485015,
-   "peak_mem_mb": 414.3,
-   "tok_per_s": 177.98507969400492
+   "median_ms": 3994.2333290000533,
+   "min_ms": 3852.5625969996327,
+   "max_ms": 7268.247580000207,
+   "prefill_ms": 3963.7238859995705,
+   "options_ms": 28.300841000600485,
+   "tokenize_ms": 2.208601999882376,
+   "peak_mem_mb": 414.2,
+   "tok_per_s": 256.32461524089877
   },
   {
    "length": 2048,
    "prompt_tokens": 2047,
    "reps": 3,
-   "median_ms": 16546.837306999805,
-   "min_ms": 15016.07138899999,
-   "max_ms": 24790.07183199974,
-   "prefill_ms": 16459.51590599998,
-   "options_ms": 83.57088699995074,
-   "tokenize_ms": 3.750513999875693,
-   "peak_mem_mb": 434.8,
-   "tok_per_s": 124.36574755238142
+   "median_ms": 10357.954905999577,
+   "min_ms": 10300.699632999567,
+   "max_ms": 15243.95216099947,
+   "prefill_ms": 10319.050675999279,
+   "options_ms": 35.45630799999344,
+   "tokenize_ms": 3.5442509997665184,
+   "peak_mem_mb": 434.5,
+   "tok_per_s": 198.3709610769764
   }
  ]
 }
