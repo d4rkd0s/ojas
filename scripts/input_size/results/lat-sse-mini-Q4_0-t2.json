@@ -1,0 +1,110 @@
+{
+ "study": "ojas input-size v1",
+ "mode": "latency",
+ "label": "SSE-only build mini Q4_0 2t (Celeron stand-in)",
+ "date": "2026-11-18T18:17:00+00:00",
+ "host": {
+  "platform": "Linux-6.8.0-1069-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.10.12",
+  "cpus": 4,
+  "loadavg_at_start": [
+   1.32,
+   2.1,
+   2.57
+  ],
+  "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+  "cpu_flags": [
+   "avx",
+   "avx2",
+   "avx512f",
+   "f16c",
+   "fma",
+   "sse4_2"
+  ],
+  "loadavg_at_end": [
+   2.02,
+   2.1,
+   2.51
+  ]
+ },
+ "backend": {
+  "scorer": "llamacpp:smollm2-360M-instruct-Q4_0.gguf:t2",
+  "backend": "llamacpp",
+  "model": "gguf/smollm2-360M-instruct-Q4_0.gguf",
+  "llama_cpp_python": "0.3.37",
+  "system_info": "CPU : SSE3 = 1 | SSSE3 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+  "threads": 2
+ },
+ "load_seconds": 0.48,
+ "args": {
+  "mode": "latency",
+  "backend": "llamacpp",
+  "model": "gguf/smollm2-360M-instruct-Q4_0.gguf",
+  "dtype": null,
+  "threads": 2,
+  "flash_attn": false,
+  "prefill_step": null,
+  "lengths": [
+   128,
+   256,
+   512,
+   1024,
+   2048,
+   4096,
+   8184
+  ],
+  "reps": 3,
+  "max_seconds": 10.0,
+  "n": 150,
+  "items": null,
+  "probe": "yesno",
+  "threshold": null,
+  "seed": 0,
+  "keep_items": false,
+  "label": "SSE-only build mini Q4_0 2t (Celeron stand-in)",
+  "out": "scripts/input_size/results/lat-sse-mini-Q4_0-t2.json"
+ },
+ "complete": true,
+ "results": [
+  {
+   "length": 128,
+   "prompt_tokens": 121,
+   "reps": 3,
+   "median_ms": 3876.956063999387,
+   "min_ms": 3869.702716001484,
+   "max_ms": 3884.4154960006563,
+   "prefill_ms": 3786.441067999476,
+   "options_ms": 89.84617399983108,
+   "tokenize_ms": 0.669065000693081,
+   "peak_mem_mb": 621.0,
+   "tok_per_s": 31.956129206027494
+  },
+  {
+   "length": 256,
+   "prompt_tokens": 256,
+   "reps": 3,
+   "median_ms": 8120.69221099955,
+   "min_ms": 8116.971145998832,
+   "max_ms": 8154.037932999927,
+   "prefill_ms": 8010.6348040008015,
+   "options_ms": 109.0437099992414,
+   "tokenize_ms": 0.923714998862124,
+   "peak_mem_mb": 628.1,
+   "tok_per_s": 31.95751725845052
+  },
+  {
+   "length": 512,
+   "prompt_tokens": 505,
+   "reps": 3,
+   "median_ms": 20501.67562200113,
+   "min_ms": 20413.66878699955,
+   "max_ms": 20589.938081000582,
+   "prefill_ms": 20391.707050999685,
+   "options_ms": 108.83854200073984,
+   "tokenize_ms": 1.237198001035722,
+   "peak_mem_mb": 639.4,
+   "tok_per_s": 24.764969344498446
+  }
+ ]
+}

@@ -33,11 +33,12 @@ if ! ls -d "$W"/src/llama*python*-"$CONV_VERSION"/vendor/llama.cpp >/dev/null 2>
   tar -xzf "$W"/src/llama*python*-"$CONV_VERSION".tar.gz -C "$W/src"
 fi
 LCPP="$(ls -d "$W"/src/llama*python*-"$CONV_VERSION"/vendor/llama.cpp)"
-if ! "$W/venv-conv/bin/python" -c "import gguf, torch, transformers, mistral_common" 2>/dev/null; then
+# transformers < 5: under 5.x the vendored converter misses rope_theta (see check_gguf.py)
+if ! "$W/venv-conv/bin/python" -c "import gguf, torch, mistral_common, transformers as t; assert int(t.__version__.split('.')[0]) < 5" 2>/dev/null; then
   [ -x "$W/venv-conv/bin/python" ] || python3 -m venv "$W/venv-conv"
   "$W/venv-conv/bin/pip" install -q --upgrade pip
   "$W/venv-conv/bin/pip" install -q --index-url https://download.pytorch.org/whl/cpu torch
-  "$W/venv-conv/bin/pip" install -q "$LCPP/gguf-py" transformers sentencepiece safetensors numpy mistral_common
+  "$W/venv-conv/bin/pip" install -q "$LCPP/gguf-py" "transformers>=4.45,<5" sentencepiece safetensors numpy mistral_common
 fi
 
 # Quantizer: llama-quantize from the vendored tree (CPU only, small build).
@@ -50,9 +51,18 @@ fi
 for size in 135M 360M; do
   snap="$(ls -d "$HOME"/.cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-$size-Instruct/snapshots/*/ | head -1)"
   base="$W/gguf/smollm2-$size-instruct"
-  [ -f "$base-F16.gguf" ] || "$W/venv-conv/bin/python" "$LCPP/convert_hf_to_gguf.py" "$snap" --outtype f16 --outfile "$base-F16.gguf"
+  chk() { "$W/venv-conv/bin/python" "$W/scripts/input_size/check_gguf.py" "$1" "$snap/config.json"; }
+  if [ ! -f "$base-F16.gguf" ] || ! chk "$base-F16.gguf"; then
+    "$W/venv-conv/bin/python" "$LCPP/convert_hf_to_gguf.py" "$snap" --outtype f16 --outfile "$base-F16.tmp"
+    mv "$base-F16.tmp" "$base-F16.gguf"   # rename: runs that have the old file mapped keep it
+  fi
+  chk "$base-F16.gguf" || exit 1
   for q in Q8_0 Q4_0; do
-    [ -f "$base-$q.gguf" ] || "$W/src/build-quant/bin/llama-quantize" "$base-F16.gguf" "$base-$q.gguf" "$q" >/dev/null 2>&1
+    if [ ! -f "$base-$q.gguf" ] || ! chk "$base-$q.gguf"; then
+      "$W/src/build-quant/bin/llama-quantize" "$base-F16.gguf" "$base-$q.tmp" "$q" >/dev/null 2>&1
+      mv "$base-$q.tmp" "$base-$q.gguf"
+    fi
+    chk "$base-$q.gguf" || exit 1
   done
 done
 ls -la "$W/gguf"

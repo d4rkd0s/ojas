@@ -11,8 +11,9 @@ Measures how decision latency and accuracy change with input length (128 to 8k t
 | `run_study.py` | `latency` and `accuracy` modes; writes one JSON per run to `results/`. |
 | `selfcheck.py` | Checks cached option scores against a full uncached forward. Exact in fp32 (max diff 1e-5); fp16 and bf16 differ by up to about 0.04 and 0.18 nats. |
 | `report.py` | Renders `results/*.json` as the Markdown tables in docs/INPUT_SIZE.md. |
-| `box_setup.sh` | Box (Linux): builds llama-cpp-python 0.3.37 twice (native, and SSE-only with no AVX/AVX2/FMA/F16C/AVX512), converts both models to F16/Q8_0/Q4_0 GGUF. |
-| `box_gpu.sh`, `box_gpu_fill.sh`, `box_cpu.sh` | The runs behind the results, resumable. CPU timings hold `/tmp/ojas-cpu.lock`. |
+| `check_gguf.py` | Fails if a GGUF's `rope.freq_base` differs from the HF config's `rope_theta`. An older converter under transformers 5.x silently drops it, and llama.cpp then uses 10000 instead of 100000; p(yes) was off by 0.18 on average at 512 tokens. Run it on every export. |
+| `box_setup.sh` | Box (Linux): builds llama-cpp-python 0.3.37 twice (native, and SSE-only with no AVX/AVX2/FMA/F16C/AVX512), converts both models to F16/Q8_0/Q4_0 GGUF (converter pinned to transformers<5, each file checked by `check_gguf.py`). |
+| `box_gpu.sh`, `box_gpu_fill.sh`, `box_cpu.sh`, `box_cpu_fa.sh` | The runs behind the results, resumable. CPU timings hold `/tmp/ojas-cpu.lock`. `box_cpu.sh` also runs the GGUF-vs-fp16 agreement runs and the QEMU Westmere self-check; `box_cpu_fa.sh` repeats three CPU tiers with flash attention. |
 
 ## Rerun it
 

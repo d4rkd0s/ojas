@@ -90,7 +90,8 @@ def max_under(docs: list[dict], budget_ms: float = 1000) -> str:
 
 def accuracy_table(docs: list[dict]) -> str:
     out = []
-    for d in [d for d in docs if d["mode"] == "accuracy"]:
+    for d in [d for d in docs if d["mode"] == "accuracy"
+              and not d.get("label", "").startswith("CPU GGUF")]:  # those feed quant_agreement
         out.append(f"**{d.get('label') or d['_file']}** (n per length = {d['args']['n']}, "
                    f"threshold {d['args'].get('threshold')})\n")
         out.append("| Length | accuracy | yes-rate | AUC p(yes) | mean p(correct) | Brier | "
@@ -103,7 +104,7 @@ def accuracy_table(docs: list[dict]) -> str:
             o = r["overall"]
             dep = " / ".join(f"{r['by_depth'][k]['accuracy']:.2f}" for k in sorted(r["by_depth"]))
             kd = " / ".join(f"{r['by_kind'][k]['accuracy']:.2f}"
-                            for k in ("config", "log", "diff") if k in r["by_kind"]) or "—" or "—"
+                            for k in ("config", "log", "diff") if k in r["by_kind"]) or "—"
             yr = "—" if o.get("yes_rate") is None else f"{o['yes_rate']:.2f}"
             auc = "—" if o.get("auc_yes") is None else f"{o['auc_yes']:.3f}"
             out.append(f"| {_len(r['length'])} | {o['accuracy']:.3f} | {yr} | "
@@ -111,6 +112,34 @@ def accuracy_table(docs: list[dict]) -> str:
                        f"{o['brier']:.3f} | {dep} | {kd} | {r['median_ms']:.0f} |")
         out.append("")
     return "\n".join(out)
+
+
+def quant_agreement(docs: list[dict]) -> str:
+    """Per-item agreement of each CPU GGUF run with the T4 fp16 run on the same probe items."""
+    ref = {}
+    for d in docs:
+        if d["mode"] == "accuracy" and d.get("label", "").startswith("T4 MLX fp16") \
+                and d["args"].get("probe", "yesno") == "yesno":
+            tier = d["label"].split()[-1]
+            for r in d["results"]:
+                for it in r.get("items", []):
+                    ref[(tier, r["length"], it["id"])] = it
+    lines = [("| GGUF run | length | items | same top answer as fp16 | mean abs diff p(yes) | "
+              "max abs diff p(yes) |"), "|---|---:|---:|---:|---:|---:|"]
+    for d in docs:
+        if d["mode"] != "accuracy" or not d.get("label", "").startswith("CPU GGUF"):
+            continue
+        tier = d["label"].split()[2]
+        for r in d["results"]:
+            pairs = [(it, ref[(tier, r["length"], it["id"])]) for it in r.get("items", [])
+                     if (tier, r["length"], it["id"]) in ref]
+            if not pairs:
+                continue
+            diffs = [abs(a["probs"]["yes"] - b["probs"]["yes"]) for a, b in pairs]
+            same = sum(a["pred"] == b["pred"] for a, b in pairs) / len(pairs)
+            lines.append(f"| {d['label']} | {_len(r['length'])} | {len(pairs)} | {same:.2f} | "
+                         f"{sum(diffs) / len(diffs):.3f} | {max(diffs):.3f} |")
+    return "\n".join(lines)
 
 
 def main() -> int:
@@ -122,6 +151,8 @@ def main() -> int:
     print(max_under(docs), "\n")
     print("## Accuracy versus length\n")
     print(accuracy_table(docs))
+    print("## Quantisation agreement with fp16\n")
+    print(quant_agreement(docs))
     return 0
 
 

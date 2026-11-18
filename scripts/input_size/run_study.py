@@ -34,10 +34,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 
-from ojas.core import AMBIGUOUS, decide  # noqa: E402
-from ojas.prompt import GATE_OPTIONS, build_prompt, continuation  # noqa: E402
-import probe  # noqa: E402
-from scorers import load_scorer  # noqa: E402
+import probe
+from scorers import load_scorer
+
+from ojas.core import AMBIGUOUS, decide
+from ojas.prompt import GATE_OPTIONS, build_prompt, continuation
 
 DEFAULT_LENGTHS = [128, 256, 512, 1024, 2048, 4096, 8184]
 
@@ -48,7 +49,9 @@ def host_info() -> dict:
             "loadavg_at_start": [round(x, 2) for x in os.getloadavg()]}
     try:
         flags = set()
-        for ln in open("/proc/cpuinfo"):
+        with open("/proc/cpuinfo") as f:
+            lines = f.readlines()
+        for ln in lines:
             if ln.startswith("model name") and "cpu" not in info:
                 info["cpu"] = ln.split(":", 1)[1].strip()
             if ln.startswith("flags"):
@@ -58,9 +61,9 @@ def host_info() -> dict:
         try:
             import subprocess
             info["cpu"] = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"],
-                                         capture_output=True, text=True).stdout.strip()
-        except Exception:
-            pass
+                                         capture_output=True, text=True, check=False).stdout.strip()
+        except OSError:
+            info["cpu"] = "unknown"
     return info
 
 
@@ -80,8 +83,8 @@ def backend_info(scorer, args) -> dict:
         d["dtype"] = args.dtype or "native"
         try:
             d["gpu"] = mx.device_info().get("device_name")
-        except Exception:
-            pass
+        except (AttributeError, RuntimeError):
+            d["gpu"] = None
     return d
 
 

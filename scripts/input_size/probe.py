@@ -19,22 +19,19 @@ from __future__ import annotations
 import json
 import random
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from ojas.prompt import GATE_OPTIONS, build_prompt  # noqa: E402
+from ojas.prompt import GATE_OPTIONS, build_prompt
 
 KINDS = ("config", "log", "diff")
 DEPTHS = (0.1, 0.5, 0.9)
 
-_WORDS = (
-    "cache auth billing search ingest export router mailer scheduler ledger profile session "
-    "upload thumbnail payment invoice report metrics gateway queue worker indexer notifier "
-    "archive backup sync audit tenant catalog pricing checkout inventory shipping review"
-).split()
-_SUFFIX = "timeout retries pool_size max_connections ttl_seconds batch_size port workers buffer_kb".split()
+_WORDS = ["cache", "auth", "billing", "search", "ingest", "export", "router", "mailer", "scheduler", "ledger", "profile", "session", "upload", "thumbnail", "payment", "invoice", "report", "metrics", "gateway", "queue", "worker", "indexer", "notifier", "archive", "backup", "sync", "audit", "tenant", "catalog", "pricing", "checkout", "inventory", "shipping", "review"]
+_SUFFIX = ["timeout", "retries", "pool_size", "max_connections", "ttl_seconds", "batch_size", "port", "workers", "buffer_kb"]
 _SERVICES = [f"{w}-svc" for w in _WORDS]
 _EVENTS_ERR = (
     "connection refused by upstream", "disk quota exceeded on /var/data", "TLS handshake failed",
@@ -53,7 +50,7 @@ def _ident(rng: random.Random) -> str:
 
 
 def _func(rng: random.Random) -> str:
-    verb = rng.choice("load save parse render fetch build apply merge validate resolve encode".split())
+    verb = rng.choice(["load", "save", "parse", "render", "fetch", "build", "apply", "merge", "validate", "resolve", "encode"])
     return f"{verb}_{rng.choice(_WORDS)}"
 
 
@@ -143,10 +140,10 @@ def make_core(kind: str, answer: str, rng: random.Random) -> Core:
         a = rng.randint(10, 400)
         if yes:
             body = [f"-def {fn}(request, *, strict=False):", "-    \"\"\"Public entry point.\"\"\"",
-                    f"-    return _impl(request, strict)"]
+                    "-    return _impl(request, strict)"]
         else:
             body = [f" def {fn}(request, *, strict=False):", "     \"\"\"Public entry point.\"\"\"",
-                    f"-    return _impl(request, strict)", f"+    return _impl(request, strict=strict)"]
+                    "-    return _impl(request, strict)", "+    return _impl(request, strict=strict)"]
         fact = [f"--- a/{path}", f"+++ b/{path}", f"@@ -{a},4 +{a},{4 if not yes else 0} @@"] + body
         q = f"Does this diff delete the function `{fn}`?"
         return Core(kind, q, fact, answer, fn, f"diff --git a/{path} b/{path}")

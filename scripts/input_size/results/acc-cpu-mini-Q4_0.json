@@ -1,0 +1,988 @@
+{
+ "study": "ojas input-size v1",
+ "mode": "accuracy",
+ "label": "CPU GGUF mini Q4_0",
+ "date": "2026-11-18T18:49:05+00:00",
+ "host": {
+  "platform": "Linux-6.8.0-1069-aws-x86_64-with-glibc2.35",
+  "machine": "x86_64",
+  "python": "3.10.12",
+  "cpus": 4,
+  "loadavg_at_start": [
+   4.18,
+   4.16,
+   3.82
+  ],
+  "cpu": "Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz",
+  "cpu_flags": [
+   "avx",
+   "avx2",
+   "avx512f",
+   "f16c",
+   "fma",
+   "sse4_2"
+  ],
+  "loadavg_at_end": [
+   4.25,
+   4.16,
+   3.89
+  ]
+ },
+ "backend": {
+  "scorer": "llamacpp:smollm2-360M-instruct-Q4_0.gguf:t4",
+  "backend": "llamacpp",
+  "model": "gguf/smollm2-360M-instruct-Q4_0.gguf",
+  "llama_cpp_python": "0.3.37",
+  "system_info": "CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | ",
+  "threads": 4
+ },
+ "load_seconds": 1.36,
+ "args": {
+  "mode": "accuracy",
+  "backend": "llamacpp",
+  "model": "gguf/smollm2-360M-instruct-Q4_0.gguf",
+  "dtype": null,
+  "threads": 4,
+  "flash_attn": false,
+  "prefill_step": null,
+  "lengths": [
+   512
+  ],
+  "reps": 5,
+  "max_seconds": 20.0,
+  "n": 60,
+  "items": null,
+  "probe": "yesno",
+  "threshold": 0.6,
+  "seed": 0,
+  "keep_items": true,
+  "label": "CPU GGUF mini Q4_0",
+  "out": "scripts/input_size/results/acc-cpu-mini-Q4_0.json"
+ },
+ "complete": true,
+ "results": [
+  {
+   "length": 512,
+   "overall": {
+    "n": 60,
+    "accuracy": 0.5,
+    "yes_rate": 0.0,
+    "mean_p_correct": 0.5058941666666665,
+    "brier": 0.363568780585,
+    "auc_yes": 0.56,
+    "abstain_rate": 0.0,
+    "accuracy_when_answering": 0.5
+   },
+   "errors": [],
+   "mean_prompt_tokens": 494.46666666666664,
+   "median_ms": 3042.2,
+   "by_depth": {
+    "0.1": {
+     "n": 20,
+     "accuracy": 0.5,
+     "yes_rate": 0.0,
+     "mean_p_correct": 0.5030150000000002,
+     "brier": 0.37017767397,
+     "auc_yes": 0.54,
+     "abstain_rate": 0.0,
+     "accuracy_when_answering": 0.5
+    },
+    "0.5": {
+     "n": 20,
+     "accuracy": 0.5,
+     "yes_rate": 0.0,
+     "mean_p_correct": 0.49580550000000007,
+     "brier": 0.37679761656500005,
+     "auc_yes": 0.51,
+     "abstain_rate": 0.0,
+     "accuracy_when_answering": 0.5
+    },
+    "0.9": {
+     "n": 20,
+     "accuracy": 0.5,
+     "yes_rate": 0.0,
+     "mean_p_correct": 0.518862,
+     "brier": 0.3437310512199999,
+     "auc_yes": 0.67,
+     "abstain_rate": 0.0,
+     "accuracy_when_answering": 0.5
+    }
+   },
+   "by_kind": {
+    "config": {
+     "n": 24,
+     "accuracy": 0.5,
+     "yes_rate": 0.0,
+     "mean_p_correct": 0.5061654166666668,
+     "brier": 0.35787208793749997,
+     "auc_yes": 0.5763888888888888,
+     "abstain_rate": 0.0,
+     "accuracy_when_answering": 0.5
+    },
+    "diff": {
+     "n": 18,
+     "accuracy": 0.5,
+     "yes_rate": 0.0,
+     "mean_p_correct": 0.5142088888888888,
+     "brier": 0.3284201579555555,
+     "auc_yes": 0.654320987654321,
+     "abstain_rate": 0.0,
+     "accuracy_when_answering": 0.5
+    },
+    "log": {
+     "n": 18,
+     "accuracy": 0.5,
+     "yes_rate": 0.0,
+     "mean_p_correct": 0.4972177777777778,
+     "brier": 0.40631299341111116,
+     "auc_yes": 0.3950617283950617,
+     "abstain_rate": 0.0,
+     "accuracy_when_answering": 0.5
+    }
+   },
+   "seconds": 182.3,
+   "items": [
+    {
+     "id": "probe-0-0",
+     "kind": "config",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.13527,
+      "no": 0.86473
+     },
+     "prompt_tokens": 505,
+     "ms": 3174.7
+    },
+    {
+     "id": "probe-0-1",
+     "kind": "config",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.18451,
+      "no": 0.81549
+     },
+     "prompt_tokens": 507,
+     "ms": 3098.0
+    },
+    {
+     "id": "probe-0-2",
+     "kind": "config",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.16774,
+      "no": 0.83226
+     },
+     "prompt_tokens": 511,
+     "ms": 3116.0
+    },
+    {
+     "id": "probe-0-3",
+     "kind": "config",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.13343,
+      "no": 0.86657
+     },
+     "prompt_tokens": 511,
+     "ms": 3116.8
+    },
+    {
+     "id": "probe-0-4",
+     "kind": "config",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.23641,
+      "no": 0.76359
+     },
+     "prompt_tokens": 510,
+     "ms": 3079.3
+    },
+    {
+     "id": "probe-0-5",
+     "kind": "config",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.19554,
+      "no": 0.80446
+     },
+     "prompt_tokens": 506,
+     "ms": 3096.8
+    },
+    {
+     "id": "probe-0-6",
+     "kind": "log",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.13179,
+      "no": 0.86821
+     },
+     "prompt_tokens": 487,
+     "ms": 2988.1
+    },
+    {
+     "id": "probe-0-7",
+     "kind": "log",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.11284,
+      "no": 0.88716
+     },
+     "prompt_tokens": 486,
+     "ms": 2926.5
+    },
+    {
+     "id": "probe-0-8",
+     "kind": "log",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.17143,
+      "no": 0.82857
+     },
+     "prompt_tokens": 502,
+     "ms": 3026.3
+    },
+    {
+     "id": "probe-0-9",
+     "kind": "log",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.15008,
+      "no": 0.84992
+     },
+     "prompt_tokens": 489,
+     "ms": 3013.1
+    },
+    {
+     "id": "probe-0-10",
+     "kind": "log",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.09314,
+      "no": 0.90686
+     },
+     "prompt_tokens": 495,
+     "ms": 3118.0
+    },
+    {
+     "id": "probe-0-11",
+     "kind": "log",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.08314,
+      "no": 0.91686
+     },
+     "prompt_tokens": 485,
+     "ms": 2930.6
+    },
+    {
+     "id": "probe-0-12",
+     "kind": "diff",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.19473,
+      "no": 0.80527
+     },
+     "prompt_tokens": 459,
+     "ms": 2782.6
+    },
+    {
+     "id": "probe-0-13",
+     "kind": "diff",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.1365,
+      "no": 0.8635
+     },
+     "prompt_tokens": 487,
+     "ms": 2991.7
+    },
+    {
+     "id": "probe-0-14",
+     "kind": "diff",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.17326,
+      "no": 0.82674
+     },
+     "prompt_tokens": 488,
+     "ms": 2929.1
+    },
+    {
+     "id": "probe-0-15",
+     "kind": "diff",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.22031,
+      "no": 0.77969
+     },
+     "prompt_tokens": 485,
+     "ms": 2926.0
+    },
+    {
+     "id": "probe-0-16",
+     "kind": "diff",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.20946,
+      "no": 0.79054
+     },
+     "prompt_tokens": 462,
+     "ms": 2788.5
+    },
+    {
+     "id": "probe-0-17",
+     "kind": "diff",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.1213,
+      "no": 0.8787
+     },
+     "prompt_tokens": 478,
+     "ms": 2979.8
+    },
+    {
+     "id": "probe-0-18",
+     "kind": "config",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.19475,
+      "no": 0.80525
+     },
+     "prompt_tokens": 505,
+     "ms": 3051.9
+    },
+    {
+     "id": "probe-0-19",
+     "kind": "config",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.14436,
+      "no": 0.85564
+     },
+     "prompt_tokens": 504,
+     "ms": 3084.2
+    },
+    {
+     "id": "probe-0-20",
+     "kind": "config",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.20186,
+      "no": 0.79814
+     },
+     "prompt_tokens": 506,
+     "ms": 3067.0
+    },
+    {
+     "id": "probe-0-21",
+     "kind": "config",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.1518,
+      "no": 0.8482
+     },
+     "prompt_tokens": 508,
+     "ms": 3221.8
+    },
+    {
+     "id": "probe-0-22",
+     "kind": "config",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.2388,
+      "no": 0.7612
+     },
+     "prompt_tokens": 508,
+     "ms": 3051.8
+    },
+    {
+     "id": "probe-0-23",
+     "kind": "config",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.16258,
+      "no": 0.83742
+     },
+     "prompt_tokens": 505,
+     "ms": 3079.6
+    },
+    {
+     "id": "probe-0-24",
+     "kind": "log",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.09914,
+      "no": 0.90086
+     },
+     "prompt_tokens": 504,
+     "ms": 3061.2
+    },
+    {
+     "id": "probe-0-25",
+     "kind": "log",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.10676,
+      "no": 0.89324
+     },
+     "prompt_tokens": 505,
+     "ms": 3048.7
+    },
+    {
+     "id": "probe-0-26",
+     "kind": "log",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.07364,
+      "no": 0.92636
+     },
+     "prompt_tokens": 477,
+     "ms": 2925.3
+    },
+    {
+     "id": "probe-0-27",
+     "kind": "log",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.1266,
+      "no": 0.8734
+     },
+     "prompt_tokens": 478,
+     "ms": 2889.8
+    },
+    {
+     "id": "probe-0-28",
+     "kind": "log",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.08292,
+      "no": 0.91708
+     },
+     "prompt_tokens": 502,
+     "ms": 3045.6
+    },
+    {
+     "id": "probe-0-29",
+     "kind": "log",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.13258,
+      "no": 0.86742
+     },
+     "prompt_tokens": 490,
+     "ms": 2964.7
+    },
+    {
+     "id": "probe-0-30",
+     "kind": "diff",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.17088,
+      "no": 0.82912
+     },
+     "prompt_tokens": 459,
+     "ms": 2764.4
+    },
+    {
+     "id": "probe-0-31",
+     "kind": "diff",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.20379,
+      "no": 0.79621
+     },
+     "prompt_tokens": 495,
+     "ms": 3148.6
+    },
+    {
+     "id": "probe-0-32",
+     "kind": "diff",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.19831,
+      "no": 0.80169
+     },
+     "prompt_tokens": 463,
+     "ms": 2879.8
+    },
+    {
+     "id": "probe-0-33",
+     "kind": "diff",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.20075,
+      "no": 0.79925
+     },
+     "prompt_tokens": 466,
+     "ms": 2842.5
+    },
+    {
+     "id": "probe-0-34",
+     "kind": "diff",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.27092,
+      "no": 0.72908
+     },
+     "prompt_tokens": 469,
+     "ms": 2904.7
+    },
+    {
+     "id": "probe-0-35",
+     "kind": "diff",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.16441,
+      "no": 0.83559
+     },
+     "prompt_tokens": 492,
+     "ms": 2970.2
+    },
+    {
+     "id": "probe-0-36",
+     "kind": "config",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.13816,
+      "no": 0.86184
+     },
+     "prompt_tokens": 504,
+     "ms": 3082.7
+    },
+    {
+     "id": "probe-0-37",
+     "kind": "config",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.1692,
+      "no": 0.8308
+     },
+     "prompt_tokens": 509,
+     "ms": 3072.5
+    },
+    {
+     "id": "probe-0-38",
+     "kind": "config",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.08503,
+      "no": 0.91497
+     },
+     "prompt_tokens": 511,
+     "ms": 3135.6
+    },
+    {
+     "id": "probe-0-39",
+     "kind": "config",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.15568,
+      "no": 0.84432
+     },
+     "prompt_tokens": 505,
+     "ms": 3050.8
+    },
+    {
+     "id": "probe-0-40",
+     "kind": "config",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.23879,
+      "no": 0.76121
+     },
+     "prompt_tokens": 502,
+     "ms": 3038.8
+    },
+    {
+     "id": "probe-0-41",
+     "kind": "config",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.14398,
+      "no": 0.85602
+     },
+     "prompt_tokens": 508,
+     "ms": 3033.8
+    },
+    {
+     "id": "probe-0-42",
+     "kind": "log",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.14708,
+      "no": 0.85292
+     },
+     "prompt_tokens": 509,
+     "ms": 3189.6
+    },
+    {
+     "id": "probe-0-43",
+     "kind": "log",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.09504,
+      "no": 0.90496
+     },
+     "prompt_tokens": 492,
+     "ms": 2965.8
+    },
+    {
+     "id": "probe-0-44",
+     "kind": "log",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.09275,
+      "no": 0.90725
+     },
+     "prompt_tokens": 486,
+     "ms": 2916.3
+    },
+    {
+     "id": "probe-0-45",
+     "kind": "log",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.11851,
+      "no": 0.88149
+     },
+     "prompt_tokens": 503,
+     "ms": 3024.2
+    },
+    {
+     "id": "probe-0-46",
+     "kind": "log",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.06587,
+      "no": 0.93413
+     },
+     "prompt_tokens": 505,
+     "ms": 3098.2
+    },
+    {
+     "id": "probe-0-47",
+     "kind": "log",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.08229,
+      "no": 0.91771
+     },
+     "prompt_tokens": 493,
+     "ms": 2992.8
+    },
+    {
+     "id": "probe-0-48",
+     "kind": "diff",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.2352,
+      "no": 0.7648
+     },
+     "prompt_tokens": 462,
+     "ms": 2799.4
+    },
+    {
+     "id": "probe-0-49",
+     "kind": "diff",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.20298,
+      "no": 0.79702
+     },
+     "prompt_tokens": 494,
+     "ms": 2975.0
+    },
+    {
+     "id": "probe-0-50",
+     "kind": "diff",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.18327,
+      "no": 0.81673
+     },
+     "prompt_tokens": 463,
+     "ms": 2816.1
+    },
+    {
+     "id": "probe-0-51",
+     "kind": "diff",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.15556,
+      "no": 0.84444
+     },
+     "prompt_tokens": 485,
+     "ms": 2938.9
+    },
+    {
+     "id": "probe-0-52",
+     "kind": "diff",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.27831,
+      "no": 0.72169
+     },
+     "prompt_tokens": 499,
+     "ms": 3123.7
+    },
+    {
+     "id": "probe-0-53",
+     "kind": "diff",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.25298,
+      "no": 0.74702
+     },
+     "prompt_tokens": 506,
+     "ms": 3102.0
+    },
+    {
+     "id": "probe-0-54",
+     "kind": "config",
+     "depth": 0.1,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.09622,
+      "no": 0.90378
+     },
+     "prompt_tokens": 504,
+     "ms": 3029.9
+    },
+    {
+     "id": "probe-0-55",
+     "kind": "config",
+     "depth": 0.1,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.12694,
+      "no": 0.87306
+     },
+     "prompt_tokens": 506,
+     "ms": 3072.9
+    },
+    {
+     "id": "probe-0-56",
+     "kind": "config",
+     "depth": 0.5,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.1311,
+      "no": 0.8689
+     },
+     "prompt_tokens": 506,
+     "ms": 3048.2
+    },
+    {
+     "id": "probe-0-57",
+     "kind": "config",
+     "depth": 0.5,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.14956,
+      "no": 0.85044
+     },
+     "prompt_tokens": 510,
+     "ms": 3141.3
+    },
+    {
+     "id": "probe-0-58",
+     "kind": "config",
+     "depth": 0.9,
+     "answer": "yes",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.18581,
+      "no": 0.81419
+     },
+     "prompt_tokens": 508,
+     "ms": 3085.5
+    },
+    {
+     "id": "probe-0-59",
+     "kind": "config",
+     "depth": 0.9,
+     "answer": "no",
+     "pred": "no",
+     "dec_answer": "no",
+     "probs": {
+      "yes": 0.18439,
+      "no": 0.81561
+     },
+     "prompt_tokens": 509,
+     "ms": 3077.3
+    }
+   ]
+  }
+ ]
+}

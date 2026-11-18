@@ -10,9 +10,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "src")]
-import probe  # noqa: E402
-from ojas.prompt import GATE_OPTIONS, build_prompt, continuation  # noqa: E402
-from scorers import load_scorer  # noqa: E402
+import probe
+from scorers import load_scorer
+
+from ojas.prompt import GATE_OPTIONS, build_prompt, continuation
 
 
 def full_mlx(sc, prefix, cont):

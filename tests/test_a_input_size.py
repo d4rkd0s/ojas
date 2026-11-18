@@ -11,9 +11,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "input_size"))
 
-import probe  # noqa: E402
-import run_study  # noqa: E402
-from ojas.prompt import build_prompt  # noqa: E402
+import probe
+import run_study
+
+from ojas.prompt import build_prompt
 
 
 def wc(text: str) -> int:  # stand-in tokenizer: whitespace words
@@ -26,7 +27,7 @@ def oracle(item: dict) -> str:
     q = text.split("\n", 1)[0]
     if item["kind"] == "config":
         key = re.search(r"`([^`]+)`", q).group(1)
-        vals = re.findall(rf"^{re.escape(key)}: (\S+)$", text, re.M)
+        vals = re.findall(rf"^{re.escape(key)}: (\S+)$", text, re.MULTILINE)
         assert len(vals) == 1, "decisive key must appear exactly once"
         val = int(vals[0])
         if m := re.search(r"set to (-?\d+)\?", q):
@@ -38,7 +39,7 @@ def oracle(item: dict) -> str:
         return "yes" if re.search(rf"ERROR \[{re.escape(svc)}\]", text) else "no"
     if item["kind"] == "diff":
         fn = re.search(r"`([^`]+)`", q).group(1)
-        return "yes" if re.search(rf"^-def {re.escape(fn)}\(", text, re.M) else "no"
+        return "yes" if re.search(rf"^-def {re.escape(fn)}\(", text, re.MULTILINE) else "no"
     raise AssertionError(item["kind"])
 
 
@@ -146,9 +147,9 @@ def test_lookup_probe(target):
     items = probe.lookup_items(12, target, wc, seed=2)
     for it in items:
         key = re.search(r"`([^`]+)`", it["text"]).group(1)
-        assert re.findall(rf"^{re.escape(key)}: (\d+)$", it["text"], re.M) == [it["answer"]]
+        assert re.findall(rf"^{re.escape(key)}: (\d+)$", it["text"], re.MULTILINE) == [it["answer"]]
         assert sorted(it["options"]) == sorted(set(it["options"])) and it["answer"] in it["options"]
-        nums = re.findall(r"^\S+: (\d+)$", it["text"], re.M)
+        nums = re.findall(r"^\S+: (\d+)$", it["text"], re.MULTILINE)
         assert sorted(nums) == sorted(it["options"])  # every option sits in the context once
         assert target - 80 < it["prompt_tokens"] <= target + 20
 

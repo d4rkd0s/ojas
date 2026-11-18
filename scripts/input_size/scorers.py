@@ -12,8 +12,8 @@ Each call also records timings in `self.last` (tokenize, prefill, options, total
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 
 def _log_softmax_np(x):
