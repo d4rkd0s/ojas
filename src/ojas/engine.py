@@ -234,6 +234,9 @@ class Engine:
             elif src is not None:
                 self.thresholds = {k: float(src) for k in self.thresholds}
                 self.thresholds["*"] = float(src)
+        for t in self.thresholds.values():
+            if not 0.0 <= t <= 1.0:
+                raise ValueError(f"threshold must be between 0 and 1, got {t}")
         self.scoring = scoring or self.config.get("scoring") or "auto"
         if self.scoring not in SCORING:
             raise ValueError(f"scoring must be one of {SCORING}, got {self.scoring!r}")
@@ -280,7 +283,10 @@ class Engine:
     # --- internals ----------------------------------------------------------------------------
     def _threshold(self, key: str, given: float | None) -> float:
         if given is not None:
-            return float(given)
+            t = float(given)
+            if not 0.0 <= t <= 1.0:
+                raise ValueError(f"threshold must be between 0 and 1, got {t}")
+            return t
         if key in self.thresholds:
             return self.thresholds[key]
         if "*" in self.thresholds:

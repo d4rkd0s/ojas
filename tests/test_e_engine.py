@@ -94,6 +94,13 @@ def test_threshold_from_ojas_json(tmp_path, monkeypatch):
     assert e.gate("q?").threshold == 0.66
 
 
+def test_threshold_out_of_range_rejected():
+    with pytest.raises(ValueError):
+        Engine(_backend=FakeBackend(), threshold=1.5)
+    with pytest.raises(ValueError):
+        engine().gate("q?", threshold=-0.1)
+
+
 def test_empty_text_rejected():
     with pytest.raises(ValueError):
         engine().gate("   ")
