@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from . import __version__
@@ -30,8 +31,14 @@ def tier_line() -> str:
     flags = cpu_flags()
     simd = next((f for f in ("avx512f", "avx2", "avx", "sse4_2", "ssse3") if f in flags), "")
     how = "MLX" if backend == "mlx" else f"llama.cpp {quant}"
+    if not simd and backend != "mlx":
+        simd = "unknown, assumed AVX2"
     hw = f"{ram_gb():.1f} GB RAM" + (f", best SIMD {simd}" if simd else "")
-    return f"ojas {__version__}: this machine runs {name} on {how} ({hw})."
+    line = f"ojas {__version__}: this machine runs {name} on {how} ({hw})."
+    default = os.environ.get("OJAS_MODEL") or "ojas-gate-nano"
+    if default != name:
+        line += f"\nThe default model is {default}; pass --model {name} or set OJAS_MODEL={name}."
+    return line
 
 
 def format_human(d: dict) -> str:

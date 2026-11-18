@@ -26,16 +26,74 @@ DEFAULT_CTX = int(os.environ.get("OJAS_CTX", "4096"))
 # ---------------------------------------------------------------------------- machine and tier
 
 
-def cpu_flags() -> set[str]:
-    if sys.platform.startswith("linux"):
-        try:
-            with open("/proc/cpuinfo", encoding="utf-8") as fh:
-                for line in fh:
-                    if line.startswith("flags"):
-                        return set(line.split(":", 1)[1].split())
-        except OSError:
-            pass
+def _flags_linux() -> set[str]:
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("flags"):
+                    return set(line.split(":", 1)[1].split())
+    except OSError:
+        pass
     return set()
+
+
+def _flags_macos() -> set[str]:
+    import subprocess
+
+    out = set()
+    for key in ("machdep.cpu.features", "machdep.cpu.leaf7_features"):
+        try:
+            r = subprocess.run(["sysctl", "-n", key], capture_output=True, text=True, timeout=5,
+                               check=False)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        out |= {w.lower().replace(".", "_") for w in r.stdout.split()}
+    return out
+
+
+def _flags_windows() -> set[str]:
+    # IsProcessorFeaturePresent: PF_SSE3 13, PF_SSSE3 36, PF_SSE4_1 37, PF_SSE4_2 38,
+    # PF_AVX 39, PF_AVX2 40, PF_AVX512F 41 (the last five need Windows 10 21H1 / 11).
+    try:
+        import ctypes
+
+        present = ctypes.windll.kernel32.IsProcessorFeaturePresent  # type: ignore[attr-defined]
+    except (ImportError, AttributeError, OSError):
+        return set()
+    names = {13: "pni", 36: "ssse3", 37: "sse4_1", 38: "sse4_2", 39: "avx", 40: "avx2",
+             41: "avx512f"}
+    return {n for code, n in names.items() if present(code)}
+
+
+def _flags_numpy() -> set[str]:
+    """numpy's runtime dispatch table, if numpy is already importable (it ships with 'cpu')."""
+    try:
+        try:
+            from numpy._core._multiarray_umath import __cpu_features__ as feats
+        except ImportError:
+            from numpy.core._multiarray_umath import __cpu_features__ as feats
+    except ImportError:
+        return set()
+    m = {"SSSE3": "ssse3", "SSE41": "sse4_1", "SSE42": "sse4_2", "AVX": "avx", "AVX2": "avx2",
+         "FMA3": "fma", "F16C": "f16c", "AVX512F": "avx512f"}
+    return {v for k, v in m.items() if feats.get(k)}
+
+
+def cpu_flags() -> set[str]:
+    """x86 SIMD flags in /proc/cpuinfo spelling (avx2, sse4_2, ...). Empty set means unknown.
+
+    Linux: /proc/cpuinfo. macOS (Intel): sysctl. Windows: IsProcessorFeaturePresent. Any other
+    platform, or when those give nothing: numpy's CPU feature table if numpy is installed.
+    """
+    if sys.platform.startswith("linux"):
+        flags = _flags_linux()
+    elif sys.platform == "darwin":
+        flags = _flags_macos()
+    elif sys.platform == "win32":
+        flags = _flags_windows()
+    else:
+        flags = set()
+    return flags or _flags_numpy()
 
 
 def ram_gb() -> float:
@@ -51,6 +109,8 @@ def pick_tier(machine: str | None = None, flags: set[str] | None = None,
 
     Apple Silicon: mini on MLX. AVX2 or 64-bit ARM: mini at Q8_0 with >= 4 GB RAM, else nano Q8_0.
     SSE-only x86 (old Celerons): nano at Q4_0, the tier that can meet the 1-second goal there.
+    x86 whose flags could not be detected (empty set) is treated as AVX2: Q8_0 still runs on an
+    SSE-only CPU, only slower, while wrongly picking Q4_0 would cost quality on most machines.
     """
     machine = (machine or platform.machine()).lower()
     plat = plat or sys.platform
@@ -58,7 +118,7 @@ def pick_tier(machine: str | None = None, flags: set[str] | None = None,
     ram = ram_gb() if ram is None else ram
     if plat == "darwin" and machine in {"arm64", "aarch64"}:
         return "ojas-gate-mini", "mlx", "-"
-    if machine in {"aarch64", "arm64"} or "avx2" in flags or plat == "darwin":
+    if machine in {"aarch64", "arm64"} or "avx2" in flags or not flags or plat == "darwin":
         return ("ojas-gate-mini" if ram >= 4 else "ojas-gate-nano"), "llamacpp", "Q8_0"
     return "ojas-gate-nano", "llamacpp", "Q4_0"
 

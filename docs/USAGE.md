@@ -130,31 +130,44 @@ Environment: `OJAS_MODEL`, `OJAS_HOME`, `OJAS_QUANT` (force `Q8_0`/`Q4_0`), `OJA
 | x86 with AVX2, or 64-bit ARM, under 4 GB | ojas-gate-nano | llama.cpp | Q8_0 |
 | SSE-only x86 (old Celerons, Atoms) | ojas-gate-nano | llama.cpp | Q4_0 |
 
+CPU features come from `/proc/cpuinfo` on Linux, `sysctl` on Intel Macs and
+`IsProcessorFeaturePresent` on Windows (AVX2 detection needs Windows 10 21H1 or later), with
+numpy's CPU feature table as a fallback. When nothing can be detected, an x86 machine is
+treated as AVX2 (Q8_0): Q8_0 still runs on an SSE-only CPU, only slower. `ojas --tier` says
+"unknown, assumed AVX2" in that case, and `OJAS_QUANT=Q4_0` forces the SSE-only quant.
+
 Q4_0 is the only common quant with a fast SSSE3 kernel in ggml, so it is the SSE-only choice;
 everywhere else Q8_0 keeps quality (4-bit hurts 135M/360M models). The input-size study
 (docs/INPUT_SIZE.md) sets how much text fits in the 1-second goal per tier. The tier is the
 recommended model and quant for the machine; the engine's default model is `ojas-gate-nano`, so
-pass `--model ojas-gate-mini` (or set `OJAS_MODEL`) to run the larger one. `OJAS_QUANT`
+pass `--model ojas-gate-mini` (or set `OJAS_MODEL`) to run the larger one; `ojas --tier` prints
+that hint as a second line whenever the recommended model differs from the default. `OJAS_QUANT`
 overrides the quant.
 
 ## Measured (2026-11-18, base SmolLM2 models, not yet trained)
 
 Backend agreement, same probe set (gate, both packs, multi-word labels, up to ~1k tokens;
 `scripts/export/score_dump.py`), MLX float32 versus llama.cpp, worst difference in any option's
-probability:
+probability (the normalized probabilities over the options, which decide the answer):
 
 | Model | F16 GGUF | Q8_0 | Q4_0 |
 |---|---|---|---|
 | SmolLM2-135M | 0.001 (0 top flips) | 0.25 (0 flips) | 0.73 (2 of 9 flips) |
 | SmolLM2-360M | n/a | 0.03 (0 flips) | 0.31 (1 flip) |
 
-The llama.cpp scorer itself is exact (F16 matches MLX to 0.001; cached scoring equals scoring
-from an empty cache). The drift is quantization, and the 135M model is the sensitive one. The
+The llama.cpp scorer itself is exact (F16 matches MLX to 0.001 in probability; cached scoring
+equals scoring from an empty cache). The raw summed log-probabilities can differ more: on 135M F16
+the worst |d logprob| is 0.36, on one gate probe where both options moved by the same amount
+(yes -5.663 vs -6.024, no -6.189 vs -6.551). A shift shared by every option cancels when the
+options are normalized, so that probe's probabilities still agree to 0.0001; the other eight
+probes differ by at most 0.014 in log-probability. The drift is quantization, and the 135M model is the sensitive one. The
 eval (docs/EVAL.md) must measure the trained models at the quant each tier ships; if Q8_0 hurts
 nano's calibration, ship nano as F16 on AVX2 machines (270 MB).
 
 Indicative latency, one gate decision of about 80 tokens with the system prompt already cached,
 on the shared 4-vCPU EC2 box while other jobs ran (p50): AVX-512 build 135M Q8_0 130 ms,
 Q4_0 110 ms, 360M Q8_0 310 ms; SSE-only build 135M Q4_0 830 ms, 360M Q4_0 1.4 s. Under
-`qemu-x86_64 -cpu Westmere` (emulated, so only proof that it runs) a decision takes about 30 s.
+`qemu-x86_64 -cpu Westmere` (emulated, so only proof that it runs) one CLI call takes 55 to 80 s
+wall clock, of which about 26 s is the decision itself and the rest is Python start-up and
+model load under emulation.
 docs/INPUT_SIZE.md has the real latency study.

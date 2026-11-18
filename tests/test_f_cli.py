@@ -206,6 +206,43 @@ def test_tiers():
     assert pick_tier("x86_64", {"avx2"}, 2, "linux") == ("ojas-gate-nano", "llamacpp", "Q8_0")
     assert pick_tier("x86_64", {"sse4_2", "ssse3"}, 8, "linux") == ("ojas-gate-nano", "llamacpp", "Q4_0")
     assert pick_tier("aarch64", set(), 4, "linux")[2] == "Q8_0"
+    # undetectable flags on x86 (e.g. Windows without numpy) -> AVX2 tier, never Q4_0 by default
+    assert pick_tier("AMD64", set(), 16, "win32") == ("ojas-gate-mini", "llamacpp", "Q8_0")
+
+
+def test_cpu_flags_sources(monkeypatch):
+    from ojas.backends import llamacpp_backend as lb
+
+    monkeypatch.setattr(lb.sys, "platform", "win32")
+    monkeypatch.setattr(lb, "_flags_windows", lambda: {"sse4_2", "avx", "avx2"})
+    assert "avx2" in lb.cpu_flags()
+    monkeypatch.setattr(lb, "_flags_windows", lambda: set())
+    monkeypatch.setattr(lb, "_flags_numpy", lambda: {"sse4_2"})
+    assert lb.cpu_flags() == {"sse4_2"}  # numpy fallback
+    monkeypatch.setattr(lb.sys, "platform", "darwin")
+    monkeypatch.setattr(lb, "_flags_macos", lambda: {"avx2", "sse4_2"})
+    assert "avx2" in lb.cpu_flags()
+
+
+def test_cpu_flags_real_machine():
+    from ojas.backends.llamacpp_backend import cpu_flags
+
+    flags = cpu_flags()  # must not raise on any platform
+    assert isinstance(flags, set)
+
+
+def test_tier_line_default_hint(monkeypatch):
+    from ojas import cli
+    from ojas.backends import llamacpp_backend as lb
+
+    monkeypatch.delenv("OJAS_MODEL", raising=False)
+    monkeypatch.setattr(lb, "pick_tier", lambda: ("ojas-gate-mini", "llamacpp", "Q8_0"))
+    monkeypatch.setattr(lb, "cpu_flags", lambda: set())
+    out = cli.tier_line()
+    assert "unknown, assumed AVX2" in out and "--model ojas-gate-mini" in out
+    monkeypatch.setattr(lb, "pick_tier", lambda: ("ojas-gate-nano", "llamacpp", "Q4_0"))
+    monkeypatch.setattr(lb, "cpu_flags", lambda: {"sse4_2"})
+    assert "\n" not in cli.tier_line()
 
 
 def test_find_gguf_layout(tmp_path, monkeypatch):
