@@ -1,0 +1,10 @@
+{
+  "name": "risk-level",
+  "description": "How risky a change is to ship: chance and cost of breaking something.",
+  "license": "CC0-1.0",
+  "labels": [
+    {"label": "low", "description": "Unlikely to break anything; easy to undo."},
+    {"label": "medium", "description": "Could break a feature or need care to roll back."},
+    {"label": "high", "description": "Could cause an outage, data loss or a security hole, or is hard to undo."}
+  ]
+}
