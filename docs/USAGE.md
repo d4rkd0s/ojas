@@ -136,3 +136,25 @@ everywhere else Q8_0 keeps quality (4-bit hurts 135M/360M models). The input-siz
 recommended model and quant for the machine; the engine's default model is `ojas-gate-nano`, so
 pass `--model ojas-gate-mini` (or set `OJAS_MODEL`) to run the larger one. `OJAS_QUANT`
 overrides the quant.
+
+## Measured (2026-11-18, base SmolLM2 models, not yet trained)
+
+Backend agreement, same probe set (gate, both packs, multi-word labels, up to ~1k tokens;
+`scripts/export/score_dump.py`), MLX float32 versus llama.cpp, worst difference in any option's
+probability:
+
+| Model | F16 GGUF | Q8_0 | Q4_0 |
+|---|---|---|---|
+| SmolLM2-135M | 0.001 (0 top flips) | 0.25 (0 flips) | 0.73 (2 of 9 flips) |
+| SmolLM2-360M | n/a | 0.03 (0 flips) | 0.31 (1 flip) |
+
+The llama.cpp scorer itself is exact (F16 matches MLX to 0.001; cached scoring equals scoring
+from an empty cache). The drift is quantization, and the 135M model is the sensitive one. The
+eval (docs/EVAL.md) must measure the trained models at the quant each tier ships; if Q8_0 hurts
+nano's calibration, ship nano as F16 on AVX2 machines (270 MB).
+
+Indicative latency, one gate decision of about 80 tokens with the system prompt already cached,
+on the shared 4-vCPU EC2 box while other jobs ran (p50): AVX-512 build 135M Q8_0 130 ms,
+Q4_0 110 ms, 360M Q8_0 310 ms; SSE-only build 135M Q4_0 830 ms, 360M Q4_0 1.4 s. Under
+`qemu-x86_64 -cpu Westmere` (emulated, so only proof that it runs) a decision takes about 30 s.
+docs/INPUT_SIZE.md has the real latency study.
