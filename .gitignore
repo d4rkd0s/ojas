@@ -11,3 +11,5 @@ models/
 .DS_Store
 data/*.log
 data/logs/
+data/v1/
+data/pilot-v1/
