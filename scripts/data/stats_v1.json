@@ -1,0 +1,252 @@
+{
+  "version": "v1",
+  "candidates": 41265,
+  "kept": 21494,
+  "teachers": {
+    "qcoder": "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ",
+    "olmo3": "allenai/Olmo-3-7B-Instruct",
+    "granite4": "ibm-granite/granite-4.0-micro"
+  },
+  "split_conf": 0.75,
+  "drop_reasons": {
+    "teachers disagree with each other or the writer": 13951,
+    "designed ambiguous but teachers agreed": 2166,
+    "too long": 35,
+    "exact duplicate": 1,
+    "near-duplicate artifact (group dropped)": 3,
+    "ambiguous above cap": 400,
+    "gate yes/no balancing": 3215
+  },
+  "teacher_vs_writer_on_clear_items": {
+    "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ": 0.7696,
+    "allenai/Olmo-3-7B-Instruct": 0.7361,
+    "ibm-granite/granite-4.0-micro": 0.7283
+  },
+  "pairwise_teacher_agreement": {
+    "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ~allenai/Olmo-3-7B-Instruct": 0.8118,
+    "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ~ibm-granite/granite-4.0-micro": 0.867,
+    "allenai/Olmo-3-7B-Instruct~ibm-granite/granite-4.0-micro": 0.785
+  },
+  "retention": {
+    "change-type / bugfix": {
+      "n": 253,
+      "kept": 137
+    },
+    "change-type / build": {
+      "n": 211,
+      "kept": 179
+    },
+    "change-type / chore": {
+      "n": 205,
+      "kept": 168
+    },
+    "change-type / designed ambiguous": {
+      "n": 372,
+      "kept": 280
+    },
+    "change-type / docs": {
+      "n": 275,
+      "kept": 9
+    },
+    "change-type / feature": {
+      "n": 239,
+      "kept": 130
+    },
+    "change-type / perf": {
+      "n": 237,
+      "kept": 117
+    },
+    "change-type / refactor": {
+      "n": 264,
+      "kept": 23
+    },
+    "change-type / security": {
+      "n": 239,
+      "kept": 120
+    },
+    "change-type / test": {
+      "n": 258,
+      "kept": 164
+    },
+    "gate / designed ambiguous": {
+      "n": 3554,
+      "kept": 1519
+    },
+    "gate / no": {
+      "n": 17057,
+      "kept": 9067
+    },
+    "gate / yes": {
+      "n": 15256,
+      "kept": 12292
+    },
+    "risk-level / designed ambiguous": {
+      "n": 437,
+      "kept": 398
+    },
+    "risk-level / high": {
+      "n": 789,
+      "kept": 160
+    },
+    "risk-level / low": {
+      "n": 824,
+      "kept": 156
+    },
+    "risk-level / medium": {
+      "n": 795,
+      "kept": 229
+    }
+  },
+  "splits": {
+    "train": {
+      "gate": {
+        "n": 17012,
+        "answers": {
+          "no": 7857,
+          "yes": 7857,
+          "Ambiguous Input": 1298
+        },
+        "ambiguous_frac": 0.0763,
+        "groups": 4700
+      },
+      "change-type": {
+        "n": 1063,
+        "answers": {
+          "Ambiguous Input": 159,
+          "chore": 155,
+          "build": 154,
+          "test": 151,
+          "bugfix": 124,
+          "feature": 104,
+          "security": 97,
+          "perf": 90,
+          "refactor": 21,
+          "docs": 8
+        },
+        "ambiguous_frac": 0.1496,
+        "groups": 1063
+      },
+      "risk-level": {
+        "n": 600,
+        "answers": {
+          "medium": 225,
+          "high": 146,
+          "low": 139,
+          "Ambiguous Input": 90
+        },
+        "ambiguous_frac": 0.15,
+        "groups": 600
+      }
+    },
+    "val": {
+      "gate": {
+        "n": 917,
+        "answers": {
+          "yes": 417,
+          "no": 417,
+          "Ambiguous Input": 83
+        },
+        "ambiguous_frac": 0.0905,
+        "groups": 250
+      },
+      "change-type": {
+        "n": 51,
+        "answers": {
+          "feature": 11,
+          "bugfix": 10,
+          "test": 9,
+          "Ambiguous Input": 7,
+          "perf": 6,
+          "security": 6,
+          "chore": 1,
+          "refactor": 1
+        },
+        "ambiguous_frac": 0.1373,
+        "groups": 51
+      },
+      "risk-level": {
+        "n": 25,
+        "answers": {
+          "low": 17,
+          "high": 5,
+          "Ambiguous Input": 3
+        },
+        "ambiguous_frac": 0.12,
+        "groups": 25
+      }
+    },
+    "test": {
+      "gate": {
+        "n": 1695,
+        "answers": {
+          "yes": 780,
+          "no": 780,
+          "Ambiguous Input": 135
+        },
+        "ambiguous_frac": 0.0796,
+        "groups": 465
+      },
+      "change-type": {
+        "n": 116,
+        "answers": {
+          "build": 25,
+          "perf": 21,
+          "Ambiguous Input": 17,
+          "security": 17,
+          "feature": 15,
+          "chore": 12,
+          "test": 4,
+          "bugfix": 3,
+          "docs": 1,
+          "refactor": 1
+        },
+        "ambiguous_frac": 0.1466,
+        "groups": 116
+      },
+      "risk-level": {
+        "n": 15,
+        "answers": {
+          "high": 9,
+          "medium": 4,
+          "Ambiguous Input": 2
+        },
+        "ambiguous_frac": 0.1333,
+        "groups": 15
+      }
+    }
+  },
+  "length_tokens_smollm2": {
+    "<100": 511,
+    "100-199": 3824,
+    "200-399": 9580,
+    "400-799": 6006,
+    "800-1199": 1121,
+    "1200-1599": 309,
+    "1600-1999": 98,
+    "2000+": 45
+  },
+  "domains": 40,
+  "kinds": {
+    "pull request description with a short diff": 1198,
+    "Kubernetes manifest or Helm values": 1124,
+    "license file or license headers with a dependency list": 1084,
+    "CI job output": 1078,
+    "API request and response, or an API spec excerpt": 1045,
+    "Terraform configuration or terraform plan output": 1028,
+    "test run output": 1021,
+    "configuration file": 1021,
+    "Dockerfile or docker compose file": 1010,
+    "profiler or benchmark output": 1003,
+    "unified diff": 987,
+    "security scanner or linter report": 975,
+    "issue or bug report body": 938,
+    "cron, systemd or scheduler configuration": 929,
+    "SQL migration": 920,
+    "source code snippet": 918,
+    "application log excerpt": 904,
+    "terminal session output": 861,
+    "stack trace with surrounding log lines": 800,
+    "dependency manifest (package.json, requirements.txt, go.mod, Cargo.toml, pom.xml or similar)": 780
+  },
+  "mean_tokens": 391.2
+}

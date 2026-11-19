@@ -12,3 +12,5 @@ models/
 data/*.log
 data/logs/
 data/eval/
+data/v1/
+data/pilot-v1/
