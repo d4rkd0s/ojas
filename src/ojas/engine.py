@@ -243,8 +243,16 @@ class Engine:
             self.ref = B.resolve_model(model)
             self.backend = B.load(self.ref.path, backend)
         self.config = self.ref.config
+        # Per-task temperature fitted on val by scripts/train (ojas.json "temperature"); when a model
+        # has one, its thresholds were tuned on the tempered scores ("threshold_calibrated").
+        self.temperature = {
+            k: float(v) for k, v in (self.config.get("temperature") or {}).items() if float(v) > 0
+        }
+        model_thr = self.config.get("threshold")
+        if self.temperature and self.config.get("threshold_calibrated") is not None:
+            model_thr = self.config["threshold_calibrated"]
         self.thresholds = dict(DEFAULT_THRESHOLDS)
-        for src in (self.config.get("threshold"), threshold):
+        for src in (model_thr, threshold):
             if isinstance(src, dict):
                 self.thresholds.update({k: float(v) for k, v in src.items()})
             elif src is not None:
@@ -355,7 +363,21 @@ class Engine:
         scores = self._raw(fitted, options, pack, mode)
         if self.calibrate:
             scores = [s - p for s, p in zip(scores, self._prior(options, pack, mode))]
+        temp = self._temperature(options, pack)
+        if temp != 1.0:
+            scores = [s / temp for s in scores]
+            meta = {**meta, "temperature": temp}
         return scores, meta
+
+    def _temperature(self, options: list[str], pack: str | None) -> float:
+        """Fitted temperature for the gate or a built-in pack; caller labels are left as they are."""
+        if not self.temperature:
+            return 1.0
+        if pack is not None:
+            return self.temperature.get(pack, 1.0)
+        if options == list(GATE_OPTIONS):
+            return self.temperature.get("gate", 1.0)
+        return 1.0
 
     def _decide(self, text, options, pack, threshold, task, auto_mode) -> Decision:
         t0 = time.perf_counter()
