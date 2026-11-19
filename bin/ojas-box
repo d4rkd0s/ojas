@@ -4,8 +4,11 @@
 #
 # Auto-off, three layers (the box is never left running):
 #   1. EventBridge Scheduler "ojas-test-nightly-stop": stops it at 02:00 America/Chicago daily.
-#   2. CloudWatch alarm "ojas-test-idle-stop": stops it after 30 min under 5 % CPU.
-#   3. systemd timer "ojas-boot-cap" on the box: powers off 4 h after every boot.
+#   2. On-box "ojas-idle-guard" timer: powers off after 30 min with the GPU AND CPU idle
+#      (a CPU-only alarm stopped GPU jobs mid-run twice on 2026-11-18, so it was removed).
+#      CloudWatch alarm "ojas-test-hung-stop" stops it if status checks fail for 15 min.
+#   3. systemd timer "ojas-boot-cap" on the box: powers off 4 h after every boot
+#      (a longer one-off cap can replace it for one boot: systemd-run --on-boot=<h>).
 # Stopped, it costs only its 75 GB disk (~$6/month). Running, ~$1/hour.
 #
 # Usage: ojas-box status|start|stop|ssh [cmd]|push|pull|ip
