@@ -434,3 +434,23 @@ index 1234567..89abcdef 100644
 ## Licence
 CC0-1.0 (public domain dedication) for every row, the statistics and the pipeline code. Teacher
 models keep their own Apache-2.0 licences; their weights are not part of this dataset.
+
+## Known issues in v1 (independent verification, 2026-11-19)
+
+An independent verifier read 64 rows and checked every split. Schema, splits and leakage pass (0 shared
+cells or groups across splits, 0 duplicate texts). Observed label error: gate and change-type about 2 %
+(1 of 49), risk-level about 20 % (3 of 15).
+
+- **risk-level is experimental in v1.** The writer planted rubric wording ("outage", "data loss",
+  "thousands of users" in many high rows; "easily reverted" in low rows), so a model can learn the cue
+  words instead of reading the change. Its val split has no "medium" and its test split no "low" (the
+  pack split is by domain x label), so per-class metrics are not meaningful. Fix in v1.1: strip
+  self-describing sentences, re-filter, split packs by domain and stratify by label.
+- **change-type is imbalanced:** docs 8 and refactor 21 train rows (unanimity kept 3 % and 9 % of those
+  candidates); a first-line keyword rule scores about 75 %, so the commit message is a shortcut. Fix in
+  v1.1: more docs/refactor items, messages that do not name the change type.
+- **Gate items lean easy:** many "no" answers are near-miss value mismatches; expect test accuracy to
+  overstate real-world ability. Gate ambiguous share is 7.6-9 % (target 10-15 %).
+- **Long inputs:** about 23 % of gate rows exceed the 470-token text cap; the engine keeps the question
+  plus the head and tail of the context, so evidence in the middle can be cut.
+- Licence-file items share MIT/Apache boilerplate across splits (no question overlap).
