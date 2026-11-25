@@ -153,3 +153,13 @@ Design for the decision engine:
 
 ## Open questions for Logan
 1. GPU budget for larger dataset runs and from-scratch Ojas-pico (EC2 box exists; ~$1/h).
+
+## v1 results (2026-11-25)
+Dataset v1: 21,494 items kept of 41,265 (four open models agree), test split 1,826. Training on the box
+(MLX CUDA): nano 3 epochs on a T4 (~14 h), mini 2 epochs on an A10G (~6 h; about 4x faster than the T4).
+Held-out gate accuracy when answering: mini 91.6 % (coverage 91 %), nano 91.0 % (coverage 77 %); base
+models about 50 %. Calibration error 0.015-0.019 (GPU), about 0.06 for Q8_0 on CPU. CPU Q8_0 keeps accuracy.
+Speed per decision on full-length input: GPU 34-42 ms, 4-vCPU CPU about 1.0 s (nano) and 2.6 s (mini).
+Hand tests found the models do not reason about what a diff changes; v1.1 adds code-labelled data
+(NEXT.md). GPU cost for v0.1 to v1: about $21.55 (T4 25.3 h, A10G 6.6 h, disk), under the $50 cap.
+Process lesson: post-training steps waited five days for this session; box-side jobs now run to the report.

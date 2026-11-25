@@ -15,9 +15,11 @@ Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical ques
 **yes** or **no**, or picks a **label**, and tells you how sure it is. When it isn't sure, it says
 **Ambiguous Input** instead of guessing. It runs on your own computer and never writes essays.
 
-> **Status: early.** v0.1 is being built and trained right now. Until the trained models ship, Ojas
-> runs on an untrained base model on Apple Silicon Macs (answers close to a coin flip), and Windows and
-> Linux need the v0.1.0 release for their model download. See [SETUP.md](SETUP.md).
+> **Status: v1 trained, not public yet (2026-11-25).** Both models are right 91-92 % of the time they
+> answer on our held-out test set ([docs/EVAL.md](docs/EVAL.md)), but hand tests show they do not yet
+> reason about what a code change does; v1.1 fixes that before release. The trained models are not
+> downloadable yet, so a fresh install runs the untrained base model on Macs and Windows and Linux wait
+> for the release. See [SETUP.md](SETUP.md).
 
 ## What it does
 
@@ -33,18 +35,19 @@ The number is the confidence, from 0 to 1. (These outputs are examples of the fo
 ## How fast is it?
 
 <p align="center">
-  <img src="assets/ojas-speed.svg" width="760" alt="Rough time per decision: about 0.07 seconds on an NVIDIA GPU or Apple Silicon Mac, about 0.12 seconds on an everyday Intel or AMD laptop, about 1 second on an old pre-2011 Celeron-class PC.">
+  <img src="assets/ojas-speed.svg" width="760" alt="Measured time per decision for a typical question: 0.03 seconds on an NVIDIA GPU, 0.2 seconds on an Apple Silicon Mac, 1 second on an everyday 4-core Intel or AMD computer, 4.6 seconds on an old pre-2011 PC without AVX.">
 </p>
 
-| Computer | Rough time per decision |
-|---|---|
-| Gaming PC or cloud GPU (NVIDIA) | about 0.07 s |
-| Apple Silicon Mac | about 0.07 s |
-| Everyday Intel or AMD laptop or desktop | about 0.12 s |
-| Old PC, pre-2011, no AVX (Celeron-class) | about 1 s |
+| Computer | Typical question (~400 tokens) | Short question (~100 tokens) |
+|---|---|---|
+| Gaming PC or cloud GPU (NVIDIA) | 0.03 s | 0.03 s |
+| Apple Silicon Mac | 0.2 s | 0.07 s |
+| Everyday Intel or AMD computer, 4 cores | 1 s | 0.12 s |
+| Old PC, pre-2011, no AVX (Celeron-class) | 4.6 s | about 1 s |
 
-Rough estimates for one short question with the small model. Your speed will vary, and longer
-inputs take longer. Ojas works best with inputs up to about 500 tokens (roughly 350 words).
+Measured with the small model on stand-in machines (see [docs/EVAL.md](docs/EVAL.md) and
+[docs/INPUT_SIZE.md](docs/INPUT_SIZE.md)). Your speed will vary. Ojas reads up to about 470 tokens of
+your text (roughly 350 words); longer input is trimmed. A speed update for CPUs is planned.
 
 ## Quick start
 

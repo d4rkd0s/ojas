@@ -62,3 +62,14 @@ ojas gate "Is this migration reversible? <sql>"                 -> Ambiguous Inp
    full-option scoring against a cached prefix so multi-word labels work.
 6. **Ship the tool.** `ojas gate`, `ojas label`, Python API, MCP server; GGUF on weak CPUs, MLX on Macs.
 7. **Go public** when the bar in Targets is met.
+
+## Status (2026-11-25)
+
+Steps 1-6 are built and merged. v1 models: ojas-gate-nano (135M) and ojas-gate-mini (360M), trained on
+dataset v1 (21,494 items). On the held-out test set both are inside the 90-95 % answered-accuracy band
+(mini 91.6 %, nano 91.0 %) with calibration error under 0.02 on the GPU; see docs/EVAL.md. Hand tests show
+they do not yet reason about what a change does (a real signature change was answered "no"), because the
+dataset's "no" items are mostly easy value mismatches. So step 7 waits for v1.1: code-labelled
+change-reasoning data plus a real-world probe set that joins the release bar. Speed: under 1 s for short
+input everywhere measured except old no-AVX PCs; full 470-token input takes about 1 s (nano) on a 4-core
+CPU.

@@ -36,24 +36,33 @@ Prompts come from `python scripts/collect_prompts.py --out data/prompts.oasst2.j
 ## v0.1.0 release checklist (go public)
 Releases go out slowly, in small versions, each with a CHANGELOG entry, a versioned dataset and a
 before/after docs/EVAL.md (Logan, 2026-11-18).
-1. The gate meets the data-driven bar in docs/MISSION.md (docs/EVAL.md shows it).
+1. The gate meets the data-driven bar in docs/MISSION.md (docs/EVAL.md shows it), including the v1.1
+   real-world probe set. v1 meets it on its own test set only.
 2. Publish trained models (MLX dir + Q8_0/Q4_0 GGUF + serving tokenizer + Apache NOTICE) and make the
    first run download them automatically on every platform. Today only Apple Silicon works out of the
    box, on the untrained base model; Windows/Linux stop with "no GGUF" (SETUP.md says so).
-3. Regenerate assets/ojas-speed.svg from measured numbers (`python scripts/make_speed_chart.py`).
+3. Speed chart is regenerated from measured numbers (done for v1); redo it after the CPU speed update.
 4. Intro clip: assets/ojas-intro.mp4, source in media/intro/ (landscape draft 2 done; swap in real CLI outputs and facts,
    Logan records the voiceover, vertical cut only after he approves the final landscape draft).
 5. Claim the PyPI name, then publish; make the repo public only on Logan's word.
 
-## Resume v0.1 (state at 2026-11-18 15:25 CT)
-Merged to main and verified: A input-size study, D eval harness, E engine + label packs, F CLI/API/MCP/
-llama.cpp/SSE-only path. Still open: B dataset (branch ws-b, worktree .claude/worktrees/ws-b) and C training.
-1. Box: the dataset run `ojas-overnight` (systemd --user on the box) finishes by 01:45 CT and writes
-   `~/ojas-data/.chain-done`. If it was cut short: `bin/ojas-box start`, then on the box
-   `systemd-run --user --unit=ojas-overnight -p RuntimeMaxSec=<s> ~/ws-b/scripts/data/overnight.sh` (resumes).
-2. On the Mac: `.claude/worktrees/ws-b/scripts/data/finalize.sh` pulls data/v1 + stats and fills docs/DATASET.md;
-   commit on ws-b, run an independent verifier (schema, test cells absent from train, 50/50 balance,
-   ambiguous <= 15 %, read 30 rows), merge.
-3. Workstream C (train ojas-gate-nano/mini on the box, calibrate, tune the Ambiguous Input threshold on val),
-   then `make eval` on data/v1/test, input-size pass 2, GGUF export of the trained models, MISSION/PLAN/NEXT update.
-Box safety: ojas-idle-guard (GPU-aware, 30 min), 4 h boot cap (tonight 11 h), 02:00 CT nightly stop, 3 h CPU backstop.
+## State 2026-11-25 and the v1.1 plan
+v1 is trained, evaluated and merged; the GPU box is stopped. Models are on Logan's Mac only
+(`models/ojas-gate-{nano,mini}` MLX dirs plus Q8_0/Q4_0 GGUFs and serving tokenizers, gitignored) and on
+the box under `~/ws-c/models`. Results: docs/EVAL.md. Why not public yet: the models miss simple
+change-reasoning questions (MISSION.md status).
+
+v1.1, in order (estimate about 6 A10G box-hours, about $8):
+1. Code-labelled change-reasoning items: generate real code, apply a program-made edit (add/remove/rename a
+   parameter, drop/add a column, bump a dependency, flip a config value, add a test), render a unified diff,
+   and compute the yes/no answer in code ("does this change the signature of X?", "is this backward
+   compatible?"). No teacher needed, labels exact, CC0. Mix with v1 items; keep v1's test split.
+2. A real-world probe set built the same way, never trained on, reported in docs/EVAL.md and added to the
+   release bar next to the v1 test set.
+3. Dataset fixes from docs/DATASET.md known issues: risk-level cue words, pack splits, docs/refactor counts.
+4. Retrain nano and mini on the A10G (`bin/ojas-box start`, pick g5.xlarge), then eval, GGUF export and CPU
+   eval in ONE box-side job that ends with the report, so nothing waits on the Mac (see the finish
+   scripts used on 2026-11-25: GPU eval, portable AVX2 llama.cpp rebuild, export, CPU eval).
+Box notes: llama.cpp tools must be built portable (AVX2, no AVX-512) because the instance type changes;
+the safety layers are the GPU-aware idle guard, the 4 h boot cap, the 02:00 nightly stop and the
+hung-instance alarm.
