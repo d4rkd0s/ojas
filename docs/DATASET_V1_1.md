@@ -217,7 +217,7 @@ All text is at most 469 tokens; longer draws are regenerated with less context.
 |---|---|---|---|---|---|---|---|
 | train | 16,502 | 21 | 196 | 216.8 | 396 | 469 | 94.6 % |
 | val | 857 | 51 | 199 | 225.9 | 414 | 467 | 94.6 % |
-| test | 1,714 | 49 | 202 | 222.0 | 405 | 466 | 95.4 % |
+| test | 1,714 | 49 | 201 | 221.8 | 405 | 469 | 95.7 % |
 | probe | 608 | 35 | 242 | 255.0 | 439 | 468 | 94.4 % |
 
 The short tail comes from short migrations, small manifests (`pin_exact`) and `git status` listings.

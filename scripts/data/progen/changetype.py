@@ -278,6 +278,7 @@ TEST_SRC = {
 
 
 def mk_test(rng, n, s, lang, sub):
+    s["fn"] = {"py": s["fn"], "js": s["fnc"], "go": s["FN"]}[lang]  # the message names the tested function
     parts = []
     for _ in range(rng.randint(1, 2)):
         if lang == "py":

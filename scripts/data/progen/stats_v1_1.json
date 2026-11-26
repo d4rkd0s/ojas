@@ -775,12 +775,12 @@
    },
    "change-type": {
     "n": 306,
-    "min": 74,
-    "mean": 188.7,
-    "median": 175,
-    "p95": 302,
-    "max": 458,
-    "share_80_450": 0.958
+    "min": 76,
+    "mean": 187.5,
+    "median": 174,
+    "p95": 297,
+    "max": 469,
+    "share_80_450": 0.971
    }
   },
   "probe": {
@@ -881,11 +881,11 @@
   "test": {
    "n": 1714,
    "min": 49,
-   "mean": 222.0,
-   "median": 202,
+   "mean": 221.8,
+   "median": 201,
    "p95": 405,
-   "max": 466,
-   "share_80_450": 0.954
+   "max": 469,
+   "share_80_450": 0.957
   },
   "probe": {
    "n": 608,
@@ -994,7 +994,7 @@
   "too long, retried smaller": 778,
   "answer differs from wanted": 3,
   "ct make returned None": 52,
-  "ct too long": 46
+  "ct too long": 45
  },
  "dedupe_rejects": {},
  "variants": {
