@@ -468,6 +468,9 @@ def finalize(a) -> dict:
     from ojas.engine import Engine
 
     eng = Engine(str(out), backend="mlx", warmup=False)
+    # Compare raw scores: the engine divides by the fitted per-task temperature at serving time
+    # (ojas.json "temperature"), which training scores do not include.
+    eng.temperature = {}
     rows = tdata.read_jsonl(a.data / "val.jsonl")[: a.verify_n]
     maxdiff = 0.0
     for r, s in zip(rows, scores):
