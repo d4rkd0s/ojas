@@ -1,0 +1,1050 @@
+{
+ "version": "v1.1 (progen 1.1.0)",
+ "seed": 1101,
+ "files": {
+  "train": {
+   "n": 26053,
+   "by_task_answer": {
+    "change-type": {
+     "Ambiguous Input": 159,
+     "bugfix": 329,
+     "build": 341,
+     "chore": 342,
+     "docs": 281,
+     "feature": 321,
+     "perf": 315,
+     "refactor": 287,
+     "security": 318,
+     "test": 339
+    },
+    "gate": {
+     "Ambiguous Input": 1298,
+     "no": 10586,
+     "yes": 10586
+    },
+    "risk-level": {
+     "Ambiguous Input": 90,
+     "high": 121,
+     "low": 129,
+     "medium": 211
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 875,
+     "yes": 875
+    },
+    "change-type": {
+     "bugfix": 278,
+     "build": 278,
+     "chore": 278,
+     "docs": 278,
+     "feature": 278,
+     "perf": 278,
+     "refactor": 278,
+     "security": 278,
+     "test": 278
+    },
+    "config": {
+     "no": 875,
+     "yes": 875
+    },
+    "deps": {
+     "no": 875,
+     "yes": 875
+    },
+    "files": {
+     "no": 875,
+     "yes": 875
+    },
+    "sig": {
+     "no": 875,
+     "yes": 875
+    },
+    "sql": {
+     "no": 875,
+     "yes": 875
+    },
+    "tests": {
+     "no": 875,
+     "yes": 875
+    },
+    "trace": {
+     "no": 875,
+     "yes": 875
+    },
+    "v1-replay": {
+     "Ambiguous Input": 1457,
+     "bugfix": 51,
+     "build": 63,
+     "chore": 64,
+     "docs": 3,
+     "feature": 43,
+     "no": 3586,
+     "perf": 37,
+     "refactor": 9,
+     "security": 40,
+     "test": 61,
+     "yes": 3586
+    },
+    "v1-risk-cleaned": {
+     "Ambiguous Input": 90,
+     "high": 121,
+     "low": 129,
+     "medium": 211
+    }
+   }
+  },
+  "val": {
+   "n": 1531,
+   "by_task_answer": {
+    "change-type": {
+     "Ambiguous Input": 7,
+     "bugfix": 27,
+     "build": 17,
+     "chore": 18,
+     "docs": 17,
+     "feature": 28,
+     "perf": 23,
+     "refactor": 18,
+     "security": 23,
+     "test": 26
+    },
+    "gate": {
+     "Ambiguous Input": 54,
+     "no": 625,
+     "yes": 625
+    },
+    "risk-level": {
+     "Ambiguous Input": 3,
+     "high": 3,
+     "low": 17
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 44,
+     "yes": 44
+    },
+    "change-type": {
+     "bugfix": 17,
+     "build": 17,
+     "chore": 17,
+     "docs": 17,
+     "feature": 17,
+     "perf": 17,
+     "refactor": 17,
+     "security": 17,
+     "test": 17
+    },
+    "config": {
+     "no": 44,
+     "yes": 44
+    },
+    "deps": {
+     "no": 44,
+     "yes": 44
+    },
+    "files": {
+     "no": 44,
+     "yes": 44
+    },
+    "sig": {
+     "no": 44,
+     "yes": 44
+    },
+    "sql": {
+     "no": 44,
+     "yes": 44
+    },
+    "tests": {
+     "no": 44,
+     "yes": 44
+    },
+    "trace": {
+     "no": 44,
+     "yes": 44
+    },
+    "v1-risk-cleaned": {
+     "Ambiguous Input": 3,
+     "high": 3,
+     "low": 17
+    },
+    "v1-val": {
+     "Ambiguous Input": 61,
+     "bugfix": 10,
+     "chore": 1,
+     "feature": 11,
+     "no": 273,
+     "perf": 6,
+     "refactor": 1,
+     "security": 6,
+     "test": 9,
+     "yes": 273
+    }
+   }
+  },
+  "test": {
+   "n": 1714,
+   "by_task_answer": {
+    "change-type": {
+     "bugfix": 34,
+     "build": 34,
+     "chore": 34,
+     "docs": 34,
+     "feature": 34,
+     "perf": 34,
+     "refactor": 34,
+     "security": 34,
+     "test": 34
+    },
+    "gate": {
+     "no": 704,
+     "yes": 704
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 88,
+     "yes": 88
+    },
+    "change-type": {
+     "bugfix": 34,
+     "build": 34,
+     "chore": 34,
+     "docs": 34,
+     "feature": 34,
+     "perf": 34,
+     "refactor": 34,
+     "security": 34,
+     "test": 34
+    },
+    "config": {
+     "no": 88,
+     "yes": 88
+    },
+    "deps": {
+     "no": 88,
+     "yes": 88
+    },
+    "files": {
+     "no": 88,
+     "yes": 88
+    },
+    "sig": {
+     "no": 88,
+     "yes": 88
+    },
+    "sql": {
+     "no": 88,
+     "yes": 88
+    },
+    "tests": {
+     "no": 88,
+     "yes": 88
+    },
+    "trace": {
+     "no": 88,
+     "yes": 88
+    }
+   }
+  },
+  "probe": {
+   "n": 608,
+   "by_task_answer": {
+    "gate": {
+     "no": 304,
+     "yes": 304
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 38,
+     "yes": 38
+    },
+    "config": {
+     "no": 38,
+     "yes": 38
+    },
+    "deps": {
+     "no": 38,
+     "yes": 38
+    },
+    "files": {
+     "no": 38,
+     "yes": 38
+    },
+    "sig": {
+     "no": 38,
+     "yes": 38
+    },
+    "sql": {
+     "no": 38,
+     "yes": 38
+    },
+    "tests": {
+     "no": 38,
+     "yes": 38
+    },
+    "trace": {
+     "no": 38,
+     "yes": 38
+    }
+   }
+  }
+ },
+ "program_items": {
+  "train": {
+   "n": 16502,
+   "by_task_answer": {
+    "change-type": {
+     "bugfix": 278,
+     "build": 278,
+     "chore": 278,
+     "docs": 278,
+     "feature": 278,
+     "perf": 278,
+     "refactor": 278,
+     "security": 278,
+     "test": 278
+    },
+    "gate": {
+     "no": 7000,
+     "yes": 7000
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 875,
+     "yes": 875
+    },
+    "change-type": {
+     "bugfix": 278,
+     "build": 278,
+     "chore": 278,
+     "docs": 278,
+     "feature": 278,
+     "perf": 278,
+     "refactor": 278,
+     "security": 278,
+     "test": 278
+    },
+    "config": {
+     "no": 875,
+     "yes": 875
+    },
+    "deps": {
+     "no": 875,
+     "yes": 875
+    },
+    "files": {
+     "no": 875,
+     "yes": 875
+    },
+    "sig": {
+     "no": 875,
+     "yes": 875
+    },
+    "sql": {
+     "no": 875,
+     "yes": 875
+    },
+    "tests": {
+     "no": 875,
+     "yes": 875
+    },
+    "trace": {
+     "no": 875,
+     "yes": 875
+    }
+   }
+  },
+  "val": {
+   "n": 857,
+   "by_task_answer": {
+    "change-type": {
+     "bugfix": 17,
+     "build": 17,
+     "chore": 17,
+     "docs": 17,
+     "feature": 17,
+     "perf": 17,
+     "refactor": 17,
+     "security": 17,
+     "test": 17
+    },
+    "gate": {
+     "no": 352,
+     "yes": 352
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 44,
+     "yes": 44
+    },
+    "change-type": {
+     "bugfix": 17,
+     "build": 17,
+     "chore": 17,
+     "docs": 17,
+     "feature": 17,
+     "perf": 17,
+     "refactor": 17,
+     "security": 17,
+     "test": 17
+    },
+    "config": {
+     "no": 44,
+     "yes": 44
+    },
+    "deps": {
+     "no": 44,
+     "yes": 44
+    },
+    "files": {
+     "no": 44,
+     "yes": 44
+    },
+    "sig": {
+     "no": 44,
+     "yes": 44
+    },
+    "sql": {
+     "no": 44,
+     "yes": 44
+    },
+    "tests": {
+     "no": 44,
+     "yes": 44
+    },
+    "trace": {
+     "no": 44,
+     "yes": 44
+    }
+   }
+  },
+  "test": {
+   "n": 1714,
+   "by_task_answer": {
+    "change-type": {
+     "bugfix": 34,
+     "build": 34,
+     "chore": 34,
+     "docs": 34,
+     "feature": 34,
+     "perf": 34,
+     "refactor": 34,
+     "security": 34,
+     "test": 34
+    },
+    "gate": {
+     "no": 704,
+     "yes": 704
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 88,
+     "yes": 88
+    },
+    "change-type": {
+     "bugfix": 34,
+     "build": 34,
+     "chore": 34,
+     "docs": 34,
+     "feature": 34,
+     "perf": 34,
+     "refactor": 34,
+     "security": 34,
+     "test": 34
+    },
+    "config": {
+     "no": 88,
+     "yes": 88
+    },
+    "deps": {
+     "no": 88,
+     "yes": 88
+    },
+    "files": {
+     "no": 88,
+     "yes": 88
+    },
+    "sig": {
+     "no": 88,
+     "yes": 88
+    },
+    "sql": {
+     "no": 88,
+     "yes": 88
+    },
+    "tests": {
+     "no": 88,
+     "yes": 88
+    },
+    "trace": {
+     "no": 88,
+     "yes": 88
+    }
+   }
+  },
+  "probe": {
+   "n": 608,
+   "by_task_answer": {
+    "gate": {
+     "no": 304,
+     "yes": 304
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 38,
+     "yes": 38
+    },
+    "config": {
+     "no": 38,
+     "yes": 38
+    },
+    "deps": {
+     "no": 38,
+     "yes": 38
+    },
+    "files": {
+     "no": 38,
+     "yes": 38
+    },
+    "sig": {
+     "no": 38,
+     "yes": 38
+    },
+    "sql": {
+     "no": 38,
+     "yes": 38
+    },
+    "tests": {
+     "no": 38,
+     "yes": 38
+    },
+    "trace": {
+     "no": 38,
+     "yes": 38
+    }
+   }
+  }
+ },
+ "tokens_program_items": {
+  "train": {
+   "sig": {
+    "n": 1750,
+    "min": 123,
+    "mean": 254.5,
+    "median": 222,
+    "p95": 403,
+    "max": 469,
+    "share_80_450": 0.989
+   },
+   "tests": {
+    "n": 1750,
+    "min": 69,
+    "mean": 278.6,
+    "median": 280,
+    "p95": 432,
+    "max": 469,
+    "share_80_450": 0.967
+   },
+   "files": {
+    "n": 1750,
+    "min": 53,
+    "mean": 171.4,
+    "median": 147,
+    "p95": 351,
+    "max": 469,
+    "share_80_450": 0.924
+   },
+   "sql": {
+    "n": 1750,
+    "min": 44,
+    "mean": 136.6,
+    "median": 118,
+    "p95": 263,
+    "max": 357,
+    "share_80_450": 0.782
+   },
+   "deps": {
+    "n": 1750,
+    "min": 21,
+    "mean": 142.5,
+    "median": 144,
+    "p95": 213,
+    "max": 303,
+    "share_80_450": 0.903
+   },
+   "config": {
+    "n": 1750,
+    "min": 140,
+    "mean": 280.2,
+    "median": 276,
+    "p95": 396,
+    "max": 466,
+    "share_80_450": 0.995
+   },
+   "api": {
+    "n": 1750,
+    "min": 132,
+    "mean": 254.7,
+    "median": 230,
+    "p95": 408,
+    "max": 469,
+    "share_80_450": 0.987
+   },
+   "trace": {
+    "n": 1750,
+    "min": 70,
+    "mean": 255.1,
+    "median": 244,
+    "p95": 425,
+    "max": 469,
+    "share_80_450": 0.971
+   },
+   "change-type": {
+    "n": 2502,
+    "min": 70,
+    "mean": 189.6,
+    "median": 174,
+    "p95": 352,
+    "max": 468,
+    "share_80_450": 0.98
+   }
+  },
+  "val": {
+   "sig": {
+    "n": 88,
+    "min": 139,
+    "mean": 271.9,
+    "median": 259,
+    "p95": 414,
+    "max": 467,
+    "share_80_450": 0.977
+   },
+   "tests": {
+    "n": 88,
+    "min": 70,
+    "mean": 288.3,
+    "median": 290,
+    "p95": 443,
+    "max": 457,
+    "share_80_450": 0.932
+   },
+   "files": {
+    "n": 88,
+    "min": 59,
+    "mean": 198.2,
+    "median": 164,
+    "p95": 424,
+    "max": 467,
+    "share_80_450": 0.898
+   },
+   "sql": {
+    "n": 88,
+    "min": 51,
+    "mean": 132.4,
+    "median": 122,
+    "p95": 240,
+    "max": 269,
+    "share_80_450": 0.75
+   },
+   "deps": {
+    "n": 88,
+    "min": 75,
+    "mean": 152.0,
+    "median": 146,
+    "p95": 211,
+    "max": 297,
+    "share_80_450": 0.989
+   },
+   "config": {
+    "n": 88,
+    "min": 161,
+    "mean": 282.4,
+    "median": 285,
+    "p95": 390,
+    "max": 436,
+    "share_80_450": 1.0
+   },
+   "api": {
+    "n": 88,
+    "min": 114,
+    "mean": 252.8,
+    "median": 221,
+    "p95": 398,
+    "max": 451,
+    "share_80_450": 0.989
+   },
+   "trace": {
+    "n": 88,
+    "min": 100,
+    "mean": 276.4,
+    "median": 288,
+    "p95": 420,
+    "max": 463,
+    "share_80_450": 0.989
+   },
+   "change-type": {
+    "n": 153,
+    "min": 76,
+    "mean": 198.6,
+    "median": 176,
+    "p95": 372,
+    "max": 418,
+    "share_80_450": 0.974
+   }
+  },
+  "test": {
+   "sig": {
+    "n": 176,
+    "min": 139,
+    "mean": 249.7,
+    "median": 215,
+    "p95": 402,
+    "max": 465,
+    "share_80_450": 0.994
+   },
+   "tests": {
+    "n": 176,
+    "min": 81,
+    "mean": 289.3,
+    "median": 286,
+    "p95": 450,
+    "max": 465,
+    "share_80_450": 0.949
+   },
+   "files": {
+    "n": 176,
+    "min": 60,
+    "mean": 187.0,
+    "median": 155,
+    "p95": 373,
+    "max": 466,
+    "share_80_450": 0.915
+   },
+   "sql": {
+    "n": 176,
+    "min": 49,
+    "mean": 148.0,
+    "median": 153,
+    "p95": 258,
+    "max": 331,
+    "share_80_450": 0.79
+   },
+   "deps": {
+    "n": 176,
+    "min": 76,
+    "mean": 150.6,
+    "median": 146,
+    "p95": 214,
+    "max": 269,
+    "share_80_450": 0.994
+   },
+   "config": {
+    "n": 176,
+    "min": 176,
+    "mean": 302.2,
+    "median": 299,
+    "p95": 416,
+    "max": 453,
+    "share_80_450": 0.994
+   },
+   "api": {
+    "n": 176,
+    "min": 162,
+    "mean": 262.9,
+    "median": 244,
+    "p95": 406,
+    "max": 462,
+    "share_80_450": 0.994
+   },
+   "trace": {
+    "n": 176,
+    "min": 95,
+    "mean": 243.8,
+    "median": 234,
+    "p95": 393,
+    "max": 447,
+    "share_80_450": 1.0
+   },
+   "change-type": {
+    "n": 306,
+    "min": 76,
+    "mean": 187.5,
+    "median": 174,
+    "p95": 297,
+    "max": 469,
+    "share_80_450": 0.971
+   }
+  },
+  "probe": {
+   "sig": {
+    "n": 76,
+    "min": 167,
+    "mean": 304.3,
+    "median": 304,
+    "p95": 439,
+    "max": 466,
+    "share_80_450": 0.974
+   },
+   "tests": {
+    "n": 76,
+    "min": 55,
+    "mean": 281.7,
+    "median": 283,
+    "p95": 454,
+    "max": 465,
+    "share_80_450": 0.895
+   },
+   "files": {
+    "n": 76,
+    "min": 35,
+    "mean": 191.6,
+    "median": 172,
+    "p95": 357,
+    "max": 444,
+    "share_80_450": 0.934
+   },
+   "sql": {
+    "n": 76,
+    "min": 49,
+    "mean": 152.5,
+    "median": 143,
+    "p95": 270,
+    "max": 323,
+    "share_80_450": 0.895
+   },
+   "deps": {
+    "n": 76,
+    "min": 63,
+    "mean": 163.1,
+    "median": 161,
+    "p95": 227,
+    "max": 284,
+    "share_80_450": 0.987
+   },
+   "config": {
+    "n": 76,
+    "min": 235,
+    "mean": 354.2,
+    "median": 353,
+    "p95": 446,
+    "max": 461,
+    "share_80_450": 0.961
+   },
+   "api": {
+    "n": 76,
+    "min": 150,
+    "mean": 298.9,
+    "median": 281,
+    "p95": 452,
+    "max": 468,
+    "share_80_450": 0.934
+   },
+   "trace": {
+    "n": 76,
+    "min": 125,
+    "mean": 293.8,
+    "median": 297,
+    "p95": 430,
+    "max": 468,
+    "share_80_450": 0.974
+   },
+   "change-type": {}
+  }
+ },
+ "tokens_program_all": {
+  "train": {
+   "n": 16502,
+   "min": 21,
+   "mean": 216.8,
+   "median": 196,
+   "p95": 396,
+   "max": 469,
+   "share_80_450": 0.946
+  },
+  "val": {
+   "n": 857,
+   "min": 51,
+   "mean": 225.9,
+   "median": 199,
+   "p95": 414,
+   "max": 467,
+   "share_80_450": 0.946
+  },
+  "test": {
+   "n": 1714,
+   "min": 49,
+   "mean": 221.8,
+   "median": 201,
+   "p95": 405,
+   "max": 469,
+   "share_80_450": 0.957
+  },
+  "probe": {
+   "n": 608,
+   "min": 35,
+   "mean": 255.0,
+   "median": 242,
+   "p95": 439,
+   "max": 468,
+   "share_80_450": 0.944
+  }
+ },
+ "risk_level_fix": {
+  "train": {
+   "before": 600,
+   "after": 551,
+   "outcomes": {
+    "clean": 316,
+    "rewritten": 235,
+    "dropped": 49,
+    "dropped:cue inside code or unsplittable": 47,
+    "dropped:too little left": 2
+   },
+   "labels_before": {
+    "medium": 225,
+    "high": 146,
+    "low": 139,
+    "Ambiguous Input": 90
+   },
+   "labels_after": {
+    "medium": 211,
+    "high": 121,
+    "low": 129,
+    "Ambiguous Input": 90
+   }
+  },
+  "val": {
+   "before": 25,
+   "after": 23,
+   "outcomes": {
+    "rewritten": 16,
+    "dropped": 2,
+    "dropped:cue inside code or unsplittable": 2,
+    "clean": 7
+   },
+   "labels_before": {
+    "low": 17,
+    "high": 5,
+    "Ambiguous Input": 3
+   },
+   "labels_after": {
+    "low": 17,
+    "Ambiguous Input": 3,
+    "high": 3
+   }
+  }
+ },
+ "replay": {
+  "n": 9000,
+  "by_task_answer": {
+   "change-type": {
+    "Ambiguous Input": 159,
+    "bugfix": 51,
+    "build": 63,
+    "chore": 64,
+    "docs": 3,
+    "feature": 43,
+    "perf": 37,
+    "refactor": 9,
+    "security": 40,
+    "test": 61
+   },
+   "gate": {
+    "Ambiguous Input": 1298,
+    "no": 3586,
+    "yes": 3586
+   }
+  }
+ },
+ "v1_val_rows": {
+  "n": 674,
+  "by_task_answer": {
+   "change-type": {
+    "Ambiguous Input": 7,
+    "bugfix": 10,
+    "chore": 1,
+    "feature": 11,
+    "perf": 6,
+    "refactor": 1,
+    "security": 6,
+    "test": 9
+   },
+   "gate": {
+    "Ambiguous Input": 54,
+    "no": 273,
+    "yes": 273
+   },
+   "risk-level": {
+    "Ambiguous Input": 3,
+    "high": 3,
+    "low": 17
+   }
+  }
+ },
+ "generation": {
+  "make returned None": 154,
+  "too long, retried smaller": 778,
+  "answer differs from wanted": 3,
+  "ct make returned None": 52,
+  "ct too long": 45
+ },
+ "dedupe_rejects": {},
+ "variants": {
+  "sig": {
+   "train": 28,
+   "val": 3,
+   "test": 5,
+   "probe": 30
+  },
+  "tests": {
+   "train": 41,
+   "val": 4,
+   "test": 7,
+   "probe": 36
+  },
+  "files": {
+   "train": 30,
+   "val": 4,
+   "test": 5,
+   "probe": 32
+  },
+  "sql": {
+   "train": 20,
+   "val": 3,
+   "test": 4,
+   "probe": 28
+  },
+  "deps": {
+   "train": 34,
+   "val": 4,
+   "test": 7,
+   "probe": 44
+  },
+  "config": {
+   "train": 40,
+   "val": 4,
+   "test": 8,
+   "probe": 48
+  },
+  "api": {
+   "train": 22,
+   "val": 2,
+   "test": 4,
+   "probe": 24
+  },
+  "trace": {
+   "train": 32,
+   "val": 4,
+   "test": 6,
+   "probe": 40
+  }
+ }
+}
