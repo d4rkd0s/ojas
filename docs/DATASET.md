@@ -437,6 +437,9 @@ models keep their own Apache-2.0 licences; their weights are not part of this da
 
 ## Known issues in v1 (independent verification, 2026-11-19)
 
+v1.1 (2026-11-26) addresses the gate, change-type and risk-level issues below with program-labelled
+items, a held-out probe set and a risk-level cue strip: see docs/DATASET_V1_1.md.
+
 An independent verifier read 64 rows and checked every split. Schema, splits and leakage pass (0 shared
 cells or groups across splits, 0 duplicate texts). Observed label error: gate and change-type about 2 %
 (1 of 49), risk-level about 20 % (3 of 15).
