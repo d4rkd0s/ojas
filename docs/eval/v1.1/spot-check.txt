@@ -1,0 +1,68 @@
+nano v1.1 right 11/16, abstained 3, confidently wrong 2
+   OK  config lookup | Is the server port set to 9090? | gold yes | got yes 0.99
+   OK  config lookup | Is the server port set to 8080? | gold no | got no 0.99
+   OK  diff reasoning | Does this diff change the signature of get()? | gold yes | got yes 0.91
+   OK  diff reasoning | Does this diff change the signature of get()? | gold no | got no 1.0
+   OK  SQL migration | Does this migration drop a column? | gold yes | got yes 1.0
+   OK  SQL migration | Does this migration drop a column? | gold no | got no 0.99
+   ABS dependencies | Is requests pinned to an exact version? | gold yes | got Ambiguous Input 0.58
+   OK  dependencies | Is requests pinned to an exact version? | gold no | got no 0.84
+   BAD test log | Did any tests fail in this run? | gold yes | got no 0.99
+   OK  test log | Did any tests fail in this run? | gold no | got no 1.0
+   ABS diff reasoning | Does this diff only change test files? | gold yes | got Ambiguous Input 0.55
+   ABS diff reasoning | Does this diff only change test files? | gold no | got Ambiguous Input 0.61
+   OK  stack trace | Is this error a KeyError? | gold yes | got yes 0.98
+   OK  stack trace | Is this error a missing-file error? | gold no | got no 0.94
+   OK  change-type | Add tests for empty input to the parser. | gold test | got test 1.0
+   BAD change-type | Strip whitespace before splitting. | gold bugfix | got refactor 0.95
+mini v1.1 right 15/16, abstained 0, confidently wrong 1
+   OK  config lookup | Is the server port set to 9090? | gold yes | got yes 0.99
+   OK  config lookup | Is the server port set to 8080? | gold no | got no 0.99
+   OK  diff reasoning | Does this diff change the signature of get()? | gold yes | got yes 0.99
+   OK  diff reasoning | Does this diff change the signature of get()? | gold no | got no 1.0
+   OK  SQL migration | Does this migration drop a column? | gold yes | got yes 0.98
+   OK  SQL migration | Does this migration drop a column? | gold no | got no 1.0
+   OK  dependencies | Is requests pinned to an exact version? | gold yes | got yes 0.97
+   OK  dependencies | Is requests pinned to an exact version? | gold no | got no 0.94
+   BAD test log | Did any tests fail in this run? | gold yes | got no 0.83
+   OK  test log | Did any tests fail in this run? | gold no | got no 1.0
+   OK  diff reasoning | Does this diff only change test files? | gold yes | got yes 0.62
+   OK  diff reasoning | Does this diff only change test files? | gold no | got no 0.58
+   OK  stack trace | Is this error a KeyError? | gold yes | got yes 0.98
+   OK  stack trace | Is this error a missing-file error? | gold no | got no 0.95
+   OK  change-type | Add tests for empty input to the parser. | gold test | got test 1.0
+   OK  change-type | Strip whitespace before splitting. | gold bugfix | got bugfix 0.95
+nano v1 right 9/16, abstained 3, confidently wrong 4
+   OK  config lookup | Is the server port set to 9090? | gold yes | got yes 0.97
+   OK  config lookup | Is the server port set to 8080? | gold no | got no 1.0
+   BAD diff reasoning | Does this diff change the signature of get()? | gold yes | got no 0.9
+   OK  diff reasoning | Does this diff change the signature of get()? | gold no | got no 0.9
+   OK  SQL migration | Does this migration drop a column? | gold yes | got yes 0.83
+   OK  SQL migration | Does this migration drop a column? | gold no | got no 0.9
+   ABS dependencies | Is requests pinned to an exact version? | gold yes | got Ambiguous Input 0.73
+   ABS dependencies | Is requests pinned to an exact version? | gold no | got Ambiguous Input 0.51
+   BAD test log | Did any tests fail in this run? | gold yes | got no 0.89
+   OK  test log | Did any tests fail in this run? | gold no | got no 0.97
+   BAD diff reasoning | Does this diff only change test files? | gold yes | got no 0.92
+   OK  diff reasoning | Does this diff only change test files? | gold no | got no 0.91
+   ABS stack trace | Is this error a KeyError? | gold yes | got Ambiguous Input 0.51
+   OK  stack trace | Is this error a missing-file error? | gold no | got no 0.91
+   OK  change-type | Add tests for empty input to the parser. | gold test | got test 1.0
+   BAD change-type | Strip whitespace before splitting. | gold bugfix | got chore 0.94
+mini v1 right 11/16, abstained 1, confidently wrong 4
+   OK  config lookup | Is the server port set to 9090? | gold yes | got yes 0.99
+   OK  config lookup | Is the server port set to 8080? | gold no | got no 0.99
+   BAD diff reasoning | Does this diff change the signature of get()? | gold yes | got no 0.77
+   OK  diff reasoning | Does this diff change the signature of get()? | gold no | got no 0.81
+   OK  SQL migration | Does this migration drop a column? | gold yes | got yes 0.72
+   OK  SQL migration | Does this migration drop a column? | gold no | got no 0.96
+   BAD dependencies | Is requests pinned to an exact version? | gold yes | got no 0.79
+   OK  dependencies | Is requests pinned to an exact version? | gold no | got no 0.79
+   BAD test log | Did any tests fail in this run? | gold yes | got no 0.91
+   OK  test log | Did any tests fail in this run? | gold no | got no 1.0
+   ABS diff reasoning | Does this diff only change test files? | gold yes | got Ambiguous Input 0.63
+   OK  diff reasoning | Does this diff only change test files? | gold no | got no 0.76
+   OK  stack trace | Is this error a KeyError? | gold yes | got yes 0.9
+   OK  stack trace | Is this error a missing-file error? | gold no | got no 0.75
+   OK  change-type | Add tests for empty input to the parser. | gold test | got test 1.0
+   BAD change-type | Strip whitespace before splitting. | gold bugfix | got chore 1.0

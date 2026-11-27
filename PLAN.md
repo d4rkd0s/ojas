@@ -163,3 +163,12 @@ Speed per decision on full-length input: GPU 34-42 ms, 4-vCPU CPU about 1.0 s (n
 Hand tests found the models do not reason about what a diff changes; v1.1 adds code-labelled data
 (NEXT.md). GPU cost for v0.1 to v1: about $21.55 (T4 25.3 h, A10G 6.6 h, disk), under the $50 cap.
 Process lesson: post-training steps waited five days for this session; box-side jobs now run to the report.
+
+## v1.1 results (2026-11-26)
+Continued training from v1 on dataset v1.1 (26,053 rows: 14,000 program-labelled gate items, 2,502 program
+change-type items, 9,000 v1 replay), lr 2e-5, A10G; mini 1 epoch (3.7 h), nano 2 epochs (2.8 h), run one after
+the other (side by side ran out of GPU memory under MLX). Probe (held-out formats): mini 90.8 %, nano 87.7 %
+answered; v1 test held (90.8 % both). GPU cost for v1.1 about $7.85; total about $29.40 of the $50 cap.
+Lessons: the idle guard powered the box off mid-download (file copies look idle), so pull results inside the
+box job's lifetime or pause the guard; the trainer's serving check now compares raw scores (4808d66).
+

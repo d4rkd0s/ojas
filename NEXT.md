@@ -46,6 +46,12 @@ before/after docs/EVAL.md (Logan, 2026-11-18).
    Logan records the voiceover, vertical cut only after he approves the final landscape draft).
 5. Claim the PyPI name, then publish; make the repo public only on Logan's word.
 
+## State 2026-11-26 (v1.1 done)
+v1.1 models are on Logan's Mac (`models/ojas-gate-{nano,mini}` + GGUFs; v1 kept in `models/v1/`, all
+gitignored) and on the stopped box under `~/ws-v11/models`. Results: docs/EVAL.md (v1.1 section) and
+docs/eval/v1.1/. Release candidate: mini v1.1. Next, on Logan's go: release plumbing (checklist above) and a
+v1.2 data pass for the files-touched family, pytest-style failure lines and more ambiguous items.
+
 ## State 2026-11-25 and the v1.1 plan
 v1 is trained, evaluated and merged; the GPU box is stopped. Models are on Logan's Mac only
 (`models/ojas-gate-{nano,mini}` MLX dirs plus Q8_0/Q4_0 GGUFs and serving tokenizers, gitignored) and on

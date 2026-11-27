@@ -73,3 +73,12 @@ dataset's "no" items are mostly easy value mismatches. So step 7 waits for v1.1:
 change-reasoning data plus a real-world probe set that joins the release bar. Speed: under 1 s for short
 input everywhere measured except old no-AVX PCs; full 470-token input takes about 1 s (nano) on a 4-core
 CPU.
+
+## Status (2026-11-26, v1.1)
+
+v1.1 fixed the v1 blind spot: on a held-out probe of unseen formats mini v1.1 is right 90.8 % of the time it
+answers (v1: 58.5 %), and 15 of 16 hand spot-checks (v1: 11). nano v1.1 reaches 87.7 % on the probe, just under
+the band. Per the sizes decision, mini is the release candidate for every machine where it is fast enough;
+nano follows when it passes the probe. Remaining go-public work is release plumbing (model hosting and
+download, PyPI, repo clean-up), listed in NEXT.md.
+

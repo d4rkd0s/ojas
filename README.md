@@ -15,9 +15,9 @@ Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical ques
 **yes** or **no**, or picks a **label**, and tells you how sure it is. When it isn't sure, it says
 **Ambiguous Input** instead of guessing. It runs on your own computer and never writes essays.
 
-> **Status: v1 trained, not public yet (2026-11-25).** Both models are right 91-92 % of the time they
-> answer on our held-out test set ([docs/EVAL.md](docs/EVAL.md)), but hand tests show they do not yet
-> reason about what a code change does; v1.1 fixes that before release. The trained models are not
+> **Status: v1.1 trained, not public yet (2026-11-26).** The larger model is right about 91 % of the time it
+> answers on a held-out set of unseen formats, and 96 % on code-change questions
+> ([docs/EVAL.md](docs/EVAL.md)). Release plumbing is next. The trained models are not
 > downloadable yet, so a fresh install runs the untrained base model on Macs and Windows and Linux wait
 > for the release. See [SETUP.md](SETUP.md).
 

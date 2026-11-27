@@ -7,6 +7,31 @@ Generated 2026-11-25 22:00 UTC by `scripts/eval/run_eval.py --merge data/eval/gp
 - Hosts: Linux x86_64, AMD EPYC 7R32, NVIDIA A10G; Linux x86_64, AMD EPYC 7R32, NVIDIA A10G
 - Thresholds: each model's own (its `ojas.json`, tuned on validation data by workstream C; engine defaults for base models). Never tuned on this gold set.
 
+## v1.1 (2026-11-26): what changed
+
+v1.1 continues training from the v1 weights on dataset v1.1 (docs/DATASET_V1_1.md): 14,000 yes/no items
+whose answers a program computes from a real artifact (signatures, test logs, files touched, SQL, dependencies,
+config, public API, stack traces), 2,502 program-labelled change-type items and a 9,000-row v1 replay. The
+probe set (608 items) uses held-out languages, formats, wording and vocabulary and is never trained on.
+Per-gold-set reports: docs/eval/v1.1/ (EVAL.v1test.md, EVAL.v11test.md, EVAL.probe.md, EVAL.cpu.md,
+spot-check.txt).
+
+Gate, right when it answers (coverage in brackets):
+
+| Gold set | mini v1 | mini v1.1 | nano v1 | nano v1.1 |
+|---|---|---|---|---|
+| v1 test (1,695, teacher-agreed) | 91.6 % (91 %) | 90.8 % (96 %) | 91.0 % (77 %) | 90.8 % (75 %) |
+| v1.1 test (1,408, program-labelled) | 60.8 % (82 %) | 95.7 % (98 %) | 53.8 % (77 %) | 96.8 % (79 %) |
+| **probe (608, held-out formats)** | 58.5 % (69 %) | **90.8 % (93 %)** | 55.5 % (55 %) | **87.7 % (68 %)** |
+| hand spot-check (16, written by hand) | 11 right, 4 confidently wrong | **15 right, 1 confidently wrong** | 9 right, 4 confidently wrong | 11 right, 2 confidently wrong |
+
+- Confidently wrong answers (confidence 0.8 or more) on the probe: mini 80 to 12, nano 115 to 17.
+- Calibration error on the probe: mini 0.034, nano 0.036 (GPU); on CPU Q8_0, mini 0.041, nano 0.080.
+- Change-type on the v1 test: mini 97.0 %, nano 94.9 %; on the v1.1 test: 99.7 % for both.
+- CPU (4-vCPU EPYC, Q8_0, probe-length input of ~255 tokens): nano p50 0.54 s, mini p50 1.4 s.
+- Still wrong: "Did any tests fail?" on a pytest log with `..F.F..F` and "3 failed, 39 passed" (mini no 0.83, nano no 0.99), although both score 73 of 75 and 64 of 67 on the probe's test-log family. Weakest probe family: files touched (mini 52 of 63 right).
+- Reading: mini v1.1 meets the 90-95 % band on every set including the probe; nano v1.1 is just under on the probe (87.7 %) and abstains more.
+
 ## In plain words (v1, 2026-11-25)
 
 - **Both trained models clear the accuracy band on the held-out test set.** On 1,695 yes/no questions:
