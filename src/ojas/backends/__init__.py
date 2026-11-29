@@ -5,11 +5,12 @@ Nothing here imports MLX or llama.cpp at module import; `load` imports the chose
 
 Model lookup order (`resolve_model`):
 1. an explicit path (a model directory, or a `.gguf` file for llama.cpp);
-2. `$OJAS_MODEL` (used when no model is given);
+2. `$OJAS_MODEL` (used when no model is given; a path or a name);
 3. `$OJAS_HOME/models/<name>` (default `~/.cache/ojas/models/<name>`);
 4. the repo's `models/<name>`;
-5. development only: a Hugging Face repo id (`org/name`), or, for the two release names, the base
-   instruct model they are trained from (until workstream C ships trained weights).
+5. for a released name (`ojas-gate-mini`), download the files the backend needs into
+   `$OJAS_HOME/models` (ojas.download); a held name (`ojas-gate-nano`) gets a clear error;
+6. development only: a Hugging Face repo id (`org/name`).
 """
 
 from __future__ import annotations
@@ -22,12 +23,7 @@ import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_MODEL = "ojas-gate-nano"
-# Release name -> base model, used only while no trained model is installed (development).
-BASE_MODELS = {
-    "ojas-gate-nano": "HuggingFaceTB/SmolLM2-135M-Instruct",
-    "ojas-gate-mini": "HuggingFaceTB/SmolLM2-360M-Instruct",
-}
+DEFAULT_MODEL = "ojas-gate-mini"
 BACKENDS = ("auto", "mlx", "llamacpp")
 REPO_MODELS = Path(__file__).resolve().parents[3] / "models"
 
@@ -38,7 +34,7 @@ class ModelRef:
 
     name: str
     path: str
-    source: str  # "path" | "env" | "ojas_home" | "repo" | "hf" | "base-fallback"
+    source: str  # "path" | "env" | "ojas_home" | "repo" | "download" | "hf"
     config: dict = field(default_factory=dict)  # ojas.json, if present
 
 
@@ -61,8 +57,26 @@ def _local(name: str, path: Path, source: str) -> ModelRef:
     return ModelRef(name=cfg.get("name") or name, path=str(path), source=source, config=cfg)
 
 
-def resolve_model(model: str | Path | None = None, *, allow_fallback: bool = True) -> ModelRef:
-    """Find a model by the contract's lookup order. Raises FileNotFoundError when nothing fits."""
+def _wanted(backend: str | None, quant: str | None) -> tuple[str, str]:
+    """(backend, quant) whose files a name lookup must find: 'auto' becomes this machine's."""
+    b = backend or "auto"
+    if b == "auto":
+        b = auto_backend()
+    q = quant
+    if b == "llamacpp" and not q:
+        from ojas.backends.llamacpp_backend import default_quant
+
+        q = default_quant()
+    return b, q or "Q8_0"
+
+
+def resolve_model(model: str | Path | None = None, *, allow_fallback: bool = True,
+                  backend: str | None = None, quant: str | None = None) -> ModelRef:
+    """Find a model by the contract's lookup order. Raises FileNotFoundError when nothing fits.
+
+    allow_fallback: may download a released model that is not installed (False: local only).
+    backend/quant: which files a released name needs (default: this machine's backend).
+    """
     source = "path"
     if model is None:
         env = os.environ.get("OJAS_MODEL")
@@ -75,19 +89,29 @@ def resolve_model(model: str | Path | None = None, *, allow_fallback: bool = Tru
     name = str(model)
     looks_like_name = "/" not in name and "\\" not in name and not name.startswith(".")
     if looks_like_name:
-        for root, src in ((ojas_home() / "models", "ojas_home"), (REPO_MODELS, "repo")):
+        from ojas import download as D
+
+        entry = D.model_entry(name)
+        home = ojas_home() / "models"
+        for root, src in ((home, "ojas_home"), (REPO_MODELS, "repo")):
             cand = root / name
-            if cand.exists():
+            if not cand.exists():
+                continue
+            if entry is None or entry.get("status") != "released":
                 return _local(name, cand, src)
-        if allow_fallback and name in BASE_MODELS:
-            warnings.warn(
-                f"no trained model '{name}' installed; using base model {BASE_MODELS[name]} "
-                "(development fallback, accuracy near chance)",
-                stacklevel=3,
-            )
-            return ModelRef(name=name, path=BASE_MODELS[name], source="base-fallback")
+            b, q = _wanted(backend, quant)
+            if not D.missing(name, b, q, root):
+                return _local(name, cand, src)
+            if root == home and allow_fallback:
+                break  # partly installed in $OJAS_HOME: complete it below
+        if entry is not None and entry.get("status") != "released":
+            raise D.ModelHeld(D.held_message(name, entry))
+        if entry is not None and allow_fallback:
+            b, q = _wanted(backend, quant)
+            path = D.ensure(name, b, q, home)
+            return _local(name, path, "download")
         raise FileNotFoundError(
-            f"model '{name}' not found: tried {ojas_home() / 'models' / name} and {REPO_MODELS / name}"
+            f"model '{name}' not found: tried {home / name} and {REPO_MODELS / name}"
         )
     if name.count("/") == 1 and not name.startswith(("/", ".", "~")):
         return ModelRef(name=name.split("/")[1], path=name, source="hf")  # dev: HF repo id

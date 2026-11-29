@@ -249,24 +249,30 @@ def test_resolve_explicit_path_env_home_repo(tmp_path, monkeypatch):
     assert B.resolve_model(None).source == "env"
     monkeypatch.delenv("OJAS_MODEL")
     home = tmp_path / "home"
-    (home / "models" / "ojas-gate-mini").mkdir(parents=True)
+    # (a released name must also have its backend's files; tests/test_release_download.py)
+    (home / "models" / "my-gate").mkdir(parents=True)
     monkeypatch.setenv("OJAS_HOME", str(home))
-    ref = B.resolve_model("ojas-gate-mini")
-    assert ref.source == "ojas_home" and ref.path.endswith("ojas-gate-mini")
+    ref = B.resolve_model("my-gate")
+    assert ref.source == "ojas_home" and ref.path.endswith("my-gate")
     monkeypatch.setattr(B, "REPO_MODELS", tmp_path / "repo-models")
     (tmp_path / "repo-models" / "custom").mkdir(parents=True)
     assert B.resolve_model("custom").source == "repo"
 
 
-def test_resolve_fallback_and_hf_id(tmp_path, monkeypatch):
+def test_resolve_no_base_fallback_and_hf_id(tmp_path, monkeypatch):
+    from ojas import download as D
+
     monkeypatch.setenv("OJAS_HOME", str(tmp_path))
+    monkeypatch.setenv("OJAS_OFFLINE", "1")
     monkeypatch.delenv("OJAS_MODEL", raising=False)
     monkeypatch.setattr(B, "REPO_MODELS", tmp_path / "none")
-    with pytest.warns(UserWarning):
-        ref = B.resolve_model(None)
-    assert ref.source == "base-fallback" and ref.path == "HuggingFaceTB/SmolLM2-135M-Instruct"
+    # the default (mini) is downloadable, never replaced by an untrained base model
+    with pytest.raises(D.DownloadError, match="OJAS_OFFLINE"):
+        B.resolve_model(None, backend="llamacpp", quant="Q8_0")
     with pytest.raises(FileNotFoundError):
-        B.resolve_model("ojas-gate-mini", allow_fallback=False)
+        B.resolve_model("ojas-gate-mini", allow_fallback=False, backend="llamacpp")
+    with pytest.raises(D.ModelHeld, match="held until v1.2"):
+        B.resolve_model("ojas-gate-nano", backend="llamacpp")
     with pytest.raises(FileNotFoundError):
         B.resolve_model("no-such-model")
     assert B.resolve_model("org/some-model").source == "hf"

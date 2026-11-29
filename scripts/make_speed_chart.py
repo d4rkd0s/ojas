@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: CC0-1.0
 """Draw assets/ojas-speed.svg: rough time per Ojas decision on common computers.
 
-Numbers come from measurements in docs/INPUT_SIZE.md and the v1 eval (typical question,
-~400 tokens, small model). Edit ROWS when new measurements land, then rerun:
+Numbers come from measurements in docs/INPUT_SIZE.md and the input-size study and v1 eval (short question,
+~130 tokens, mini model). Edit ROWS when new measurements land, then rerun:
     python scripts/make_speed_chart.py
 """
 
@@ -12,10 +12,10 @@ from pathlib import Path
 
 # (setup, detail, seconds, value label)
 ROWS = [
-    ("Gaming PC or cloud GPU", "NVIDIA graphics card", 0.034, "0.03 s"),
-    ("Apple Silicon Mac", "M-series or A-series chip", 0.22, "0.2 s"),
-    ("Everyday laptop or desktop", "Intel or AMD, 4 cores", 1.0, "1 s"),
-    ("Old PC", "pre-2011 Celeron-class, no AVX", 4.6, "4.6 s"),
+    ("Gaming PC or cloud GPU", "NVIDIA graphics card", 0.07, "0.07 s"),
+    ("Apple Silicon Mac", "M-series or A-series chip", 0.12, "0.12 s"),
+    ("Everyday laptop or desktop", "Intel or AMD, 4 cores", 0.89, "0.9 s"),
+    ("Old PC", "pre-2011 Celeron-class, no AVX", 3.9, "3.9 s"),
 ]
 W, H = 960, 440
 SAND, CARD, INK, MUTED, BAR, GRID = "#E7D6B6", "#F4EAD6", "#3A2413", "#7A6248", "#8A5A2B", "#D9C6A3"
@@ -32,7 +32,7 @@ def main() -> None:
          '<desc id="d">' + "; ".join(f"{a}: {v}" for a, _, _, v in ROWS) + '</desc>',
          f'<rect width="{W}" height="{H}" rx="18" fill="{CARD}"/>',
          f'<text x="40" y="58" font-family="{SERIF}" font-size="30" fill="{INK}">How fast is one Ojas decision?</text>',
-         f'<text x="40" y="88" font-family="{SANS}" font-size="16" fill="{MUTED}">Typical question (~400 tokens), small model. Shorter bar = faster.</text>']
+         f'<text x="40" y="88" font-family="{SANS}" font-size="16" fill="{MUTED}">Short question (~130 tokens), mini model (v1.1). Shorter bar = faster.</text>']
     top, step = 132, 62
     # grid + axis labels
     for s in (0, 1, 2, 3, 4, 5):
@@ -59,10 +59,10 @@ def main() -> None:
         else:
             o.append(f'<text x="{x(sec) + 10:.1f}" y="{y + 9}" font-family="{SANS}" font-size="15" fill="{INK}" paint-order="stroke" stroke="{CARD}" stroke-width="7" stroke-linejoin="round">{val}</text>')
     o.append(f'<text x="40" y="{H - 30}" font-family="{SANS}" font-size="13" fill="{MUTED}">'
-             'Measured on stand-ins: AWS A10G GPU, MacBook Neo, 4-core cloud CPU, no-AVX build (2 threads). '
+             'Measured on stand-ins: NVIDIA T4 GPU, MacBook Neo, 4-core cloud CPU, no-AVX build (2 threads). '
              '</text>')
     o.append(f'<text x="40" y="{H - 12}" font-family="{SANS}" font-size="13" fill="{MUTED}">'
-             'Short questions (~100 tokens) run about 5x faster. A speed update is planned.</text>')
+             'Typical ~400-token questions take about 3x longer on CPUs. A speed update is planned.</text>')
     o.append('</svg>')
     out = Path(__file__).resolve().parent.parent / "assets" / "ojas-speed.svg"
     out.write_text("\n".join(o) + "\n", encoding="utf-8")

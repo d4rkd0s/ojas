@@ -14,8 +14,8 @@ backend tokenizes with the serving tokenizer that scripts/export/export_gguf.py 
 GGUFs as `<name>-tokenizer.json` (the training tokenizer, serialized) and feeds token ids. Without
 that file it falls back to llama.cpp's tokenizer and warns.
 
-Tier logic lives here too because the backend picks the quant: Q8_0 wherever AVX2 or ARM exists,
-Q4_0 on SSE-only x86 (the only common quant with a fast SSSE3 kernel in ggml).
+Tier logic lives here too because the backend picks the quant: every machine runs ojas-gate-mini,
+at Q8_0 wherever AVX2 or ARM exists and Q4_0 on SSE-only x86 (the only common quant with a fast SSSE3 kernel in ggml).
 """
 
 from __future__ import annotations
@@ -115,20 +115,21 @@ def pick_tier(machine: str | None = None, flags: set[str] | None = None,
               ram: float | None = None, plat: str | None = None) -> tuple[str, str, str]:
     """(model name, backend, quant) this machine should run. Arguments override detection (tests).
 
-    Apple Silicon: mini on MLX. AVX2 or 64-bit ARM: mini at Q8_0 with >= 4 GB RAM, else nano Q8_0.
-    SSE-only x86 (old Celerons): nano at Q4_0, the tier that can meet the 1-second goal there.
-    x86 whose flags could not be detected (empty set) is treated as AVX2: Q8_0 still runs on an
-    SSE-only CPU, only slower, while wrongly picking Q4_0 would cost quality on most machines.
+    Every machine runs ojas-gate-mini (v1.1; nano is held until v1.2). Apple Silicon: MLX.
+    Everywhere else llama.cpp at Q8_0, except SSE-only x86 (old Celerons), which gets Q4_0, the
+    only common quant with a fast SSSE3 kernel in ggml. x86 whose flags could not be detected
+    (empty set) is treated as AVX2: Q8_0 still runs on an SSE-only CPU, only slower, while
+    wrongly picking Q4_0 would cost quality on most machines. `ram` is kept for callers; mini
+    needs well under 1 GB.
     """
     machine = (machine or platform.machine()).lower()
     plat = plat or sys.platform
     flags = cpu_flags() if flags is None else flags
-    ram = ram_gb() if ram is None else ram
     if plat == "darwin" and machine in {"arm64", "aarch64"}:
         return "ojas-gate-mini", "mlx", "-"
     if machine in {"aarch64", "arm64"} or "avx2" in flags or not flags or plat == "darwin":
-        return ("ojas-gate-mini" if ram >= 4 else "ojas-gate-nano"), "llamacpp", "Q8_0"
-    return "ojas-gate-nano", "llamacpp", "Q4_0"
+        return "ojas-gate-mini", "llamacpp", "Q8_0"
+    return "ojas-gate-mini", "llamacpp", "Q4_0"
 
 
 def default_quant() -> str:
@@ -179,7 +180,8 @@ def find_gguf(model: str | Path, quant: str | None = None) -> Path:
                         return cand
     raise FileNotFoundError(
         f"no GGUF for {p} (looked for {name}-{{{','.join(order)}}}.gguf inside and beside it); "
-        "export one with scripts/export/export_gguf.py"
+        "fetch the released one with `ojas download --backend llamacpp`, or export one with "
+        "scripts/export/export_gguf.py"
     )
 
 

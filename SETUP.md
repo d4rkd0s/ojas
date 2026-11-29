@@ -35,7 +35,11 @@ Pick one line:
 
 Not sure? Run `uname -m` (Mac/Linux). `arm64` on a Mac means Apple Silicon.
 
-Check: `ojas --version` prints a version, and `ojas --tier` prints the model this machine will use.
+No clone needed if you only want the tool: `pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"`
+(Apple Silicon) or `pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"` (everything else).
+
+Check: `ojas --version` prints `ojas 1.1.0`, and `ojas --tier` prints the model this machine will use
+(always `ojas-gate-mini`; MLX on Apple Silicon, llama.cpp elsewhere).
 
 ## 4. First decision
 
@@ -44,15 +48,24 @@ ojas gate "Is water wet?"
 echo "exit code: $?"
 ```
 
-The first run downloads the model, about 100 to 300 MB, once. Then you get one line such as
-`yes 0.81` or `Ambiguous Input (yes 0.55, no 0.45)`. Exit code 0 means it decided, 3 means it abstained.
+The first run downloads the model once, with progress on the screen, from the v1.1.0 GitHub release:
 
-**Early development (v0.1) notes:**
-- On an Apple Silicon Mac you will see a warning that Ojas is using the untrained base model. That is
-  expected; its answers are close to chance until the trained models ship.
-- On Windows, Linux and Intel Macs, step 4 stops with `no GGUF for ...` until the v0.1.0 release
-  publishes the trained models for automatic download. To try it before then, build a GGUF yourself
-  with `scripts/export/export_gguf.py` (see [docs/USAGE.md](docs/USAGE.md)), or use an Apple Silicon Mac.
+| Machine | Download | Disk |
+|---|---|---|
+| Apple Silicon Mac (MLX) | 1.3 GB | 1.5 GB |
+| Everything else (llama.cpp Q8_0) | 390 MB | 390 MB |
+| Old PC without AVX (llama.cpp Q4_0) | 230 MB | 230 MB |
+
+Files go to `~/.cache/ojas/models` (set `OJAS_HOME` to move it) and are checked against their sha256
+before use. An interrupted download resumes where it stopped. To fetch ahead of time, run `ojas download`.
+Then you get one line such as `yes 0.81` or `Ambiguous Input (yes 0.55, no 0.45)`. Exit code 0 means it
+decided, 3 means it abstained.
+
+v1.1 ships one model, `ojas-gate-mini`. The smaller `ojas-gate-nano` is held until v1.2 and does not
+download; asking for it says so.
+
+Offline machine: run `ojas download` on a connected one and copy `~/.cache/ojas/models` across, then
+set `OJAS_OFFLINE=1` so Ojas never tries the network.
 
 ## 5. Try the three kinds of decision
 
@@ -63,6 +76,14 @@ ojas label --labels "bug,feature request,question" "The app crashes when I click
 ```
 
 Check: each prints one answer with a confidence.
+
+The usual way to pass a diff, log or file is to pipe it in and give the question as the argument. Ojas
+reads the question, then a blank line, then what came through the pipe:
+
+```
+git diff | ojas gate "Does this change touch the database?"
+ojas label --pack change-type "Fix login bug" < patch.diff
+```
 
 ## 6. Give your AI agent the tools (optional)
 
@@ -98,6 +119,7 @@ Check: restart the agent; it now lists the tools `gate` and `label`.
 | `ojas: command not found` | Activate the venv again: `. .venv/bin/activate` |
 | `pip` cannot build `llama-cpp-python` | Install a C compiler (Xcode Command Line Tools, build-essential, or Visual Studio Build Tools) and retry |
 | `Illegal instruction` on an old PC | The CPU lacks AVX; follow "Old CPUs" in [docs/USAGE.md](docs/USAGE.md) |
+| `could not download ...` or `failed its checksum` | Run the command again (it resumes); behind a firewall, fetch the URL the message prints into `~/.cache/ojas/models` by hand |
 | Very slow | Use shorter input, or check `ojas --tier`; old PCs take about a second per decision |
 
 More options and details: [docs/USAGE.md](docs/USAGE.md).
