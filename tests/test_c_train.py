@@ -60,6 +60,55 @@ def test_validate_row_accepts_packs_and_ambiguous():
     tdata.validate_row(row("risk-level", AMBIGUOUS))
 
 
+def label_row(answer="feature request", options=("bug report", "feature request", "question"), text="Could we add X?"):
+    return {"id": "l1", "task": "label", "text": text, "options": list(options), "answer": answer,
+            "ambiguous": answer == AMBIGUOUS}
+
+
+def test_label_task_uses_the_rows_own_caller_labels():
+    """task "label" = Engine.label(text, labels=[...]): pack None, options from the row."""
+    assert "label" in tdata.TASKS
+    assert tdata.pack_of("label") is None
+    tdata.validate_row(label_row())
+    tdata.validate_row(label_row(AMBIGUOUS, ("bug", "feature", "question", "docs")))
+    assert tdata.target(label_row(AMBIGUOUS, ("a", "b", "c", "d"))) == [0.25] * 4
+    assert tdata.target(label_row("question")) == [0.0, 0.0, 1.0]
+    with pytest.raises(ValueError):
+        tdata.task_options("label")
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"options": ["bug", "Bug"]},  # duplicate (case-insensitive), the engine refuses it
+        {"options": ["bug", "Ambiguous Input"]},  # reserved
+        {"options": ["only one"]},
+        {"options": [" bug", "feature"]},  # the engine strips labels, so the prompt would differ
+        {"answer": "docs"},  # not among the row's labels
+    ],
+)
+def test_label_task_rejects_what_the_engine_would_not_serve(bad):
+    r = label_row()
+    r.update(bad)
+    if bad.get("answer") is None:
+        r["answer"] = r["options"][0]
+    with pytest.raises(ValueError):
+        tdata.validate_row(r)
+
+
+def test_encode_label_row_matches_engine_prompt():
+    from ojas.engine import fit_input
+    from ojas.prompt import build_prompt, continuation
+
+    enc = lambda s: [ord(c) for c in s]
+    tok = type("T", (), {"bos_token_id": None})()
+    r = label_row()
+    e = tdata.encode_row(r, enc, tok, 256)
+    fitted, _ = fit_input(r["text"], lambda s: len(enc(s)), 256)
+    assert e.prefix == enc(build_prompt(fitted, r["options"], None))
+    assert e.conts == [enc(continuation(o)) for o in r["options"]]
+
+
 def test_make_batches_deterministic_complete_and_capped():
     lengths = [10 + (i * 37) % 200 for i in range(103)]
     a = tdata.make_batches(lengths, 8, seed=3, epoch=1, max_tokens=600)

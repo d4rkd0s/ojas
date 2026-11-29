@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from . import VERSION
+from . import V11_VERSION
 
 GATE_OPTIONS = ["yes", "no"]
 MAX_TOKENS = 469  # text must stay under 470 SmolLM2 tokens
@@ -268,7 +268,7 @@ def gate_row(fam: Family, v: str, split: str, n: int, question: str, artifact: s
         "teachers": {},
         "agree": 1.0,
         "kind": f"probe:{fam.name}" if probe else f"progen:{fam.name}",
-        "source": f"progen:{fam.name}@{VERSION} CC0",
+        "source": f"progen:{fam.name}@{V11_VERSION} CC0",
         "label_source": "program",
         "family": fam.name,
         "variant": v,

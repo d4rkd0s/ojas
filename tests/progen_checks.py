@@ -523,3 +523,354 @@ def is_extract_const(rem, add) -> bool:
     name, lit = decl[0].group(1), decl[0].group(2)
     rest = [x for x in add if x.strip() and not re.match(r"^(?:const )?\w+ = \d+;?$", x)]
     return bool(rem) and [re.sub(rf"\b{lit}\b", name, x) for x in rem if x.strip()] == rest
+
+
+# ==================================================================================== v1.2 checks
+# Independent re-derivations for the v1.2 families (tlog, touch, effect) and the caller-label issue
+# items. Like the v1.1 checks above, they read only the rendered text and the question's slots.
+
+AMBIG = "Ambiguous Input"
+
+
+def _yn(b: bool) -> str:
+    return "yes" if b else "no"
+
+
+# ------------------------------------------------------------------------------------ tlog
+PYT_PART = re.compile(r"(\d+) (failed|passed|skipped|xfailed|errors?)")
+
+
+def _pytest_totals(text: str) -> dict:
+    tot = {"failed": 0, "passed": 0, "skipped": 0, "xfailed": 0, "error": 0}
+    for ln in text.splitlines():
+        core = ln.strip().strip("=").strip()
+        m = re.fullmatch(r"(.+) in \d+\.\d+s", core)
+        if not m:
+            continue
+        parts = [p.strip() for p in m.group(1).split(",")]
+        if not all(re.fullmatch(r"\d+ (failed|passed|skipped|xfailed|errors?)", p) for p in parts):
+            continue
+        for k, w in PYT_PART.findall(m.group(1)):
+            tot["error" if w.startswith("error") else w] += int(k)
+    return tot
+
+
+def _tlog_counts(fmt: str, text: str) -> tuple[int, int, int, int]:
+    """-> (failures, errors, skips, xfails) as the log reports them."""
+    if fmt in ("pytest_tbno", "pytest_q", "xdist", "tox", "nox"):
+        t = _pytest_totals(text)
+        return t["failed"], t["error"], t["skipped"], t["xfailed"]
+    if fmt == "unittest":
+        last = [ln for ln in text.splitlines() if re.match(r"^(OK|FAILED)\b", ln)][-1]
+        g = lambda k: int((re.search(rf"{k}=(\d+)", last) or [0, 0])[1])
+        return g("failures"), g("errors"), g("skipped"), 0
+    if fmt == "mocha":
+        g = lambda w: int((re.search(rf"(?m)^\s+(\d+) {w}\b", text) or [0, 0])[1])
+        return g("failing"), 0, g("pending"), 0
+    if fmt == "vitest":
+        ln = re.search(r"(?m)^\s+Tests\s+(.+) \(\d+\)$", text).group(1)
+        g = lambda w: int((re.search(rf"(\d+) {w}", ln) or [0, 0])[1])
+        return g("failed"), 0, g("skipped"), 0
+    if fmt == "ci_summary":
+        m = [x for x in re.finditer(r"(\d+) passed\W+(?:\w+ )?(\d+) failed\W+(?:and )?(\d+) skipped", text)][-1]
+        return int(m.group(2)), 0, int(m.group(3)), 0
+    if fmt == "rspec_doc":
+        m = re.search(r"(\d+) examples?, (\d+) failures?(?:, (\d+) pending)?", text)
+        return int(m.group(2)), 0, int(m.group(3) or 0), 0
+    if fmt == "surefire":
+        m = [x for x in re.finditer(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)$", text, re.MULTILINE)][-1]
+        return int(m.group(2)), int(m.group(3)), int(m.group(4)), 0
+    if fmt == "gradle":
+        ev = re.findall(r"(?m)^\S+ > \S+\(\) (PASSED|FAILED|SKIPPED)$", text)
+        return ev.count("FAILED"), 0, ev.count("SKIPPED"), 0
+    raise ValueError(fmt)
+
+
+def check_tlog(fmt: str, qid: str, slots: dict, text: str) -> str:
+    if qid == "named_pass":
+        t = slots["T"]
+        if t not in text:
+            return AMBIG
+        res = set()
+        for ln in text.splitlines():
+            if re.search(rf"::{re.escape(t)}(?=\s|$)", ln):
+                for w in ("PASSED", "FAILED", "ERROR"):
+                    if re.search(rf"\b{w}\b", ln):
+                        res.add(w)
+        assert res, f"{t} shown without a result"
+        return "no" if res & {"FAILED", "ERROR"} else "yes"
+    if qid == "env_pass":
+        v = slots["V"]
+        env = "py" + v.replace(".", "")
+        if fmt == "tox":
+            ok = re.search(rf"(?m)^\s+{env}: (OK|commands succeeded)\b", text)
+            bad = re.search(rf"(?m)^(\s+{env}: FAIL\b|ERROR:\s+{env}: commands failed)", text)
+        else:
+            ok = re.search(rf"(\* tests-{re.escape(v)}: success|Session tests-{re.escape(v)} was successful)", text)
+            bad = re.search(rf"(\* tests-{re.escape(v)}: failed|Session tests-{re.escape(v)} failed)", text)
+        if not ok and not bad:
+            return AMBIG
+        assert not (ok and bad)
+        return _yn(bool(ok))
+    f, e, s, x = _tlog_counts(fmt, text)
+    if qid == "any_fail":
+        return _yn(f + e > 0)
+    if qid == "all_pass":
+        assert not s and not x, "all_pass items must not contain skips"
+        return _yn(f + e == 0)
+    if qid == "any_error":
+        return _yn(e > 0)
+    raise ValueError(qid)
+
+
+# ------------------------------------------------------------------------------------ touch
+LOCKFILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "cargo.lock", "go.sum", "pipfile.lock",
+             "uv.lock", "gemfile.lock", "composer.lock"}
+
+
+def touch_kind(p: str) -> str:
+    low = p.lower()
+    parts = low.split("/")
+    name, dirs = parts[-1], set(parts[:-1])
+    if name in LOCKFILES:
+        return "lock"
+    if dirs & {"vendor", "third_party", "node_modules", "generated", "__generated__", "dist"} or \
+            re.search(r"(_pb2(_grpc)?\.py|\.pb\.go|\.min\.js|\.generated\.ts)$", name) or name.startswith("zz_generated"):
+        return "gen"
+    if re.match(r"(\.github/(workflows|actions)|\.circleci|\.buildkite)/", low) or name in {
+            ".gitlab-ci.yml", "jenkinsfile", "azure-pipelines.yml", ".travis.yml", "bitbucket-pipelines.yml", ".drone.yml", ".woodpecker.yml"}:
+        return "ci"
+    if dirs & {"migrations", "migration"} or "/db/migrate/" in "/" + low or "/alembic/versions/" in "/" + low:
+        return "mig"
+    if dirs & {"tests", "test", "spec", "__tests__"} or re.search(r"(_test\.(go|rb)|\.test\.[jt]sx?|\.spec\.[jt]s|_spec\.rb)$", name) \
+            or re.match(r"test_.*\.py$", name):
+        return "test"
+    if re.search(r"\.(md|rst|adoc)$", name):
+        return "docs"
+    if name in {"dockerfile", "makefile", "package.json", "pyproject.toml", "go.mod", "cargo.toml", "tsconfig.json", ".gitignore",
+                ".editorconfig", "docker-compose.yml", "codeowners", "setup.cfg", "gemfile", "build.gradle"} or \
+            (parts[0] == "config" and re.search(r"\.(ya?ml|json|toml)$", name)):
+        return "cfg"
+    if re.search(r"\.(py|tsx?|js|go|rs|java|rb|kt)$", name):
+        return "src"
+    return "other"
+
+
+def _tree_entries(lines):
+    """[(path, (add, del) | None)] from a PR file tree."""
+    out, stack = [], []
+    for ln in lines:
+        m = re.match(r"^((?:│   |    )*)(?:├── |└── )(.+)$", ln)
+        if not m:
+            continue
+        depth = len(m.group(1)) // 4
+        name = m.group(2)
+        cm = re.search(r" \(\+(\d+) -(\d+)\)$", name)
+        if cm:
+            name = name[:cm.start()]
+        stack = stack[:depth] + [name]
+        if not name.endswith("/"):
+            out.append(("".join(stack[:-1]) + name, (int(cm.group(1)), int(cm.group(2))) if cm else None))
+    return out
+
+
+def touch_listing(fmt: str, text: str):
+    """-> (paths, total changed lines or None when the rendering shows no counts)."""
+    if fmt == "diff":
+        ps = []
+        for a, b in re.findall(r"(?m)^diff --git a/(\S+) b/(\S+)$", text):
+            ps += [a] if a == b else [a, b]
+        return ps, None
+    lines = text.splitlines()
+    if fmt == "stat":
+        ps = [m.group(1) for m in re.finditer(r"(?m)^ (\S+)\s+\|\s+\d+", text)]
+        m = re.search(r"(?m)^ \d+ files? changed, (\d+) insertions?\(\+\), (\d+) deletions?\(-\)$", text)
+        return ps, int(m.group(1)) + int(m.group(2))
+    if fmt == "nameonly":
+        return [ln.strip() for ln in lines if ln.strip() and not ln.startswith("$ ")], None
+    if fmt == "namestatus":
+        ps = []
+        for ln in lines:
+            m = re.match(r"^[MAD]\t(\S+)$", ln)
+            r = re.match(r"^R\d+\t(\S+)\t(\S+)$", ln)
+            if m:
+                ps.append(m.group(1))
+            elif r:
+                ps += [r.group(1), r.group(2)]
+        return ps, None
+    if fmt == "ghfiles":
+        hits = re.findall(r"(?m)^(\S+) \+(\d+) -(\d+)$", text)
+        return [p for p, _, _ in hits], sum(int(a) + int(d) for _, a, d in hits)
+    if fmt == "tree":
+        ent = _tree_entries(lines)
+        cnt = [c for _, c in ent]
+        return [p for p, _ in ent], (sum(a + d for a, d in cnt) if all(cnt) else None)
+    if fmt == "numstat":
+        hits = re.findall(r"(?m)^(\d+)\t(\d+)\t(\S+)$", text)
+        return [p for _, _, p in hits], sum(int(a) + int(d) for a, d, _ in hits)
+    if fmt == "hgstatus":
+        return re.findall(r"(?m)^[MAR] (\S+)$", text), None
+    raise ValueError(fmt)
+
+
+def _sniff_listing(text: str) -> str:
+    """The rendering of a file listing, read from its shape (ambiguous halves may use another one)."""
+    if re.search(r"(?m)^diff --git ", text):
+        return "diff"
+    if re.search(r"(?m)^ \d+ files? changed, ", text):
+        return "stat"
+    if re.search(r"(?m)^Showing \d+ changed files? with ", text):
+        return "ghfiles"
+    if re.search(r"(?m)^(├── |└── )", text):
+        return "tree"
+    if re.search(r"(?m)^\d+\t\d+\t\S+$", text):
+        return "numstat"
+    if re.search(r"(?m)^([MAD]|R\d+)\t", text):
+        return "namestatus"
+    if re.search(r"(?m)^[MAR] \S+$", text):
+        return "hgstatus"
+    return "nameonly"
+
+
+def check_touch(fmt: str, qid: str, slots: dict, text: str) -> str:
+    rules = None
+    if text.startswith("$ cat .github/CODEOWNERS\n"):
+        block, text = text.split("\n\n", 1)
+        rules = [tuple(ln.split()) for ln in block.splitlines()[1:]]
+    paths, total = touch_listing(_sniff_listing(text), text)
+    assert paths
+    kinds = [touch_kind(p) for p in paths]
+    if qid == "big":
+        if total is None:
+            return AMBIG
+        return _yn(total > int(slots["N"]))
+    if qid == "owner":
+        if rules is None:
+            return AMBIG
+
+        def owner(p):
+            o = None
+            for pat, team in rules:
+                if pat == "*" or (pat.startswith("*.") and p.endswith(pat[1:])) or (pat.endswith("/") and ("/" + p).startswith(pat)):
+                    o = team
+            return o
+        return _yn(any(owner(p) == slots["TEAM"] for p in paths))
+    if qid == "only_docs":
+        return _yn(all(k == "docs" for k in kinds))
+    if qid == "only_gen":
+        return _yn(all(k == "gen" for k in kinds))
+    if qid == "any_prod":
+        assert "mig" not in kinds and "gen" not in kinds
+        return _yn("src" in kinds)
+    return _yn({"ci": "ci", "mig": "mig", "lock": "lock", "any_tests": "test"}[qid] in kinds)
+
+
+# ------------------------------------------------------------------------------------ effect
+def _added(text: str) -> str:
+    return "\n".join(ln[1:] for ln in text.splitlines() if ln.startswith("+") and not ln.startswith("+++"))
+
+
+def check_effect(fmt: str, qid: str, slots: dict, text: str) -> str:
+    if qid == "report":
+        mig = text.split("\n$ cat reports/")[0]
+        body = _added(mig).split("def downgrade")[0]
+        m = re.search(r"ALTER TABLE `?(\w+)`? (?:RENAME COLUMN `?(\w+)`? TO|DROP COLUMN `?(\w+)`?)", body) or \
+            re.search(r'op\.(?:alter_column|drop_column)\("(\w+)", "(\w+)"()', body) or \
+            re.search(r"(?:rename_column|remove_column) :(\w+), :(\w+)()", body)
+        table, col = m.group(1), m.group(2) or m.group(3)
+        if "\n$ cat reports/" not in text:
+            return AMBIG
+        rep = text.split("\n$ cat reports/", 1)[1]
+        sql = "\n".join(ln for ln in rep.splitlines()[1:] if not ln.strip().startswith("--"))
+        src = re.search(r"\bFROM (\w+)", sql).group(1)
+        return _yn(src == table and re.search(rf"\b{col}\b", sql) is not None)
+    if qid in ("callers", "envvar"):
+        if "\n$ git grep " not in text:
+            return AMBIG
+        hits = text.split("\n$ git grep ", 1)[1].splitlines()[1:]
+        name = slots["F"] if qid == "callers" else slots["V"]
+        found = False
+        for h in hits:
+            m = re.match(r"^(\S+?):(\d+):(.*)$", h)
+            if not m:
+                continue
+            path, code = m.group(1), m.group(3).strip()
+            if not re.search(r"\.(py|ts|js|go|java)$", path) or code.startswith(("#", "//")):
+                continue
+            pat = rf"\b{re.escape(name)}\(" if qid == "callers" else rf"\b{re.escape(name)}\b"
+            found |= re.search(pat, code) is not None
+        return _yn(found)
+    if qid == "flag":
+        blocks = re.split(r"(?m)^\$ cat ", text)
+        prod = [b for b in blocks if b and re.search(r"(^|[/.\-])(prod|production)([.\-]|$)", b.splitlines()[0])]
+        if not prod:
+            return AMBIG
+        assert len(prod) == 1
+        f = slots["F"]
+        m = re.search(rf'(?m)^\s*"?{re.escape(f)}"?\s*[:=]\s*(\w+),?\s*$', prod[0])
+        return _yn(m.group(1) in ("true", "1"))
+    if qid == "peak":
+        sql = text.split("\n\n")[0]
+        blocking = []
+        for ln in sql.splitlines():
+            m = re.match(r"CREATE INDEX (?!CONCURRENTLY)\w+ ON (\w+)", ln) or re.match(r"ALTER TABLE (\w+) ALTER COLUMN \w+ TYPE ", ln) or \
+                re.match(r"ALTER TABLE (\w+) ADD CONSTRAINT \w+ FOREIGN KEY .*\)\s*;$", ln) or re.match(r"VACUUM FULL (\w+)", ln)
+            if m and "NOT VALID" not in ln:
+                blocking.append(m.group(1))
+        if not blocking:
+            return "yes"
+        big = {}
+        for t, n, unit in re.findall(r"(?m)^ public \| (\w+)\s+\| table \| \w+\s+\|\s+(\d+) (GB|MB|kB)", text):
+            big[t] = unit == "GB" and int(n) >= 5
+            assert unit == "GB" or (unit == "MB" and int(n) <= 50) or unit == "kB"
+        for t, n in re.findall(r"(?m)^ (\w+)\s+\|\s+(\d+)$", text):
+            big[t] = int(n) >= 2_000_000
+        for t, n in re.findall(r"(?m)^- (\w+): ([\d,]+) rows$", text):
+            big[t] = int(n.replace(",", "")) >= 2_000_000
+        if any(big.get(t) for t in blocking):
+            return "no"
+        if any(t not in big for t in blocking):
+            return AMBIG
+        return "yes"
+    raise ValueError(qid)
+
+
+def check12(family: str, fmt: str, qid: str, slots: dict, artifact: str) -> str:
+    if family == "tlog":
+        return check_tlog(fmt, qid, slots, artifact)
+    if family == "touch":
+        return check_touch(fmt, qid, slots, artifact)
+    if family == "effect":
+        return check_effect(fmt, qid, slots, artifact)
+    raise ValueError(family)
+
+
+# ------------------------------------------------------------------------------------ issue labels
+ISSUE_CUES = [  # checked in this order; the first intent with a cue wins
+    ("docs", r"\b(docs?|documentation|guide|readme|tutorial|typo|reference page)\b"),
+    ("bug", (r"(does nothing|do nothing|crash|error|regression|broken|blank page|returns 500|steps to reproduce|repro:|"
+             r"expected:|what happened|stopped responding|freeze|fails in|can't |since upgrading|supposed to)")),
+    ("feature", (r"(could we add|it would be nice|please add|please support|support for|^feature:|^title: feature:|^## feature:|"
+                 r"bulk option|proposal|wish:|request:|i'd love|suggestion|would you consider|would use this)")),
+    ("question", (r"(how do i|is it possible|recommended way|question about|can i |where in the|where do i|which setting|"
+                  r"best practice|any tips|is there an example)")),
+]
+LABEL_WORDS = {"bug": r"bug|defect|broken|problem|regression", "feature": r"feature|enhancement|idea|capability",
+               "question": r"question|support|help", "docs": r"doc"}
+
+
+def issue_intent(text: str) -> str | None:
+    low = text.lower()
+    for intent, pat in ISSUE_CUES:
+        if re.search(pat, low, re.MULTILINE):
+            return intent
+    return None
+
+
+def check_issue(text: str, options: list[str]) -> str:
+    intent = issue_intent(text)
+    if intent is None:
+        return AMBIG
+    hits = [o for o in options if re.search(LABEL_WORDS[intent], o.lower())]
+    assert len(hits) == 1, (intent, options)
+    return hits[0]

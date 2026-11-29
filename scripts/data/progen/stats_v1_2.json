@@ -1,0 +1,947 @@
+{
+ "version": "v1.2 (progen 1.2.0)",
+ "seed": 1201,
+ "files": {
+  "train": {
+   "n": 29999,
+   "by_task_answer": {
+    "change-type": {
+     "Ambiguous Input": 159,
+     "bugfix": 251,
+     "build": 263,
+     "chore": 264,
+     "docs": 203,
+     "feature": 243,
+     "perf": 237,
+     "refactor": 209,
+     "security": 240,
+     "test": 261
+    },
+    "gate": {
+     "Ambiguous Input": 2378,
+     "no": 11370,
+     "yes": 11370
+    },
+    "label": {
+     "Ambiguous Input": 200,
+     "broken": 62,
+     "bug": 152,
+     "bug report": 158,
+     "defect": 78,
+     "documentation": 147,
+     "documentation request": 153,
+     "enhancement": 80,
+     "feature": 66,
+     "feature request": 157,
+     "how-to question": 70,
+     "idea": 70,
+     "question": 150,
+     "support": 77,
+     "support question": 78,
+     "type: docs": 150,
+     "type: feature": 77,
+     "type: question": 75
+    },
+    "risk-level": {
+     "Ambiguous Input": 90,
+     "high": 121,
+     "low": 129,
+     "medium": 211
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 600,
+     "yes": 600
+    },
+    "change-type": {
+     "bugfix": 200,
+     "build": 200,
+     "chore": 200,
+     "docs": 200,
+     "feature": 200,
+     "perf": 200,
+     "refactor": 200,
+     "security": 200,
+     "test": 200
+    },
+    "config": {
+     "no": 600,
+     "yes": 600
+    },
+    "deps": {
+     "no": 600,
+     "yes": 600
+    },
+    "effect": {
+     "Ambiguous Input": 560,
+     "no": 1120,
+     "yes": 1120
+    },
+    "files": {
+     "no": 600,
+     "yes": 600
+    },
+    "issue": {
+     "Ambiguous Input": 200,
+     "broken": 62,
+     "bug": 152,
+     "bug report": 158,
+     "defect": 78,
+     "documentation": 147,
+     "documentation request": 153,
+     "enhancement": 80,
+     "feature": 66,
+     "feature request": 157,
+     "how-to question": 70,
+     "idea": 70,
+     "question": 150,
+     "support": 77,
+     "support question": 78,
+     "type: docs": 150,
+     "type: feature": 77,
+     "type: question": 75
+    },
+    "sig": {
+     "no": 600,
+     "yes": 600
+    },
+    "sql": {
+     "no": 600,
+     "yes": 600
+    },
+    "tests": {
+     "no": 600,
+     "yes": 600
+    },
+    "tlog": {
+     "Ambiguous Input": 240,
+     "no": 1080,
+     "yes": 1080
+    },
+    "touch": {
+     "Ambiguous Input": 280,
+     "no": 1260,
+     "yes": 1260
+    },
+    "trace": {
+     "no": 600,
+     "yes": 600
+    },
+    "v1.1-replay": {
+     "Ambiguous Input": 1547,
+     "bugfix": 51,
+     "build": 63,
+     "chore": 64,
+     "docs": 3,
+     "feature": 43,
+     "high": 121,
+     "low": 129,
+     "medium": 211,
+     "no": 3110,
+     "perf": 37,
+     "refactor": 9,
+     "security": 40,
+     "test": 61,
+     "yes": 3110
+    }
+   }
+  },
+  "val": {
+   "n": 2371,
+   "by_task_answer": {
+    "change-type": {
+     "Ambiguous Input": 7,
+     "bugfix": 27,
+     "build": 17,
+     "chore": 18,
+     "docs": 17,
+     "feature": 28,
+     "perf": 23,
+     "refactor": 18,
+     "security": 23,
+     "test": 26
+    },
+    "gate": {
+     "Ambiguous Input": 146,
+     "no": 919,
+     "yes": 919
+    },
+    "label": {
+     "Ambiguous Input": 16,
+     "bug": 36,
+     "docs": 36,
+     "new feature": 36,
+     "question": 36
+    },
+    "risk-level": {
+     "Ambiguous Input": 3,
+     "high": 3,
+     "low": 17
+    }
+   },
+   "by_family_answer": {
+    "api": {
+     "no": 44,
+     "yes": 44
+    },
+    "change-type": {
+     "bugfix": 17,
+     "build": 17,
+     "chore": 17,
+     "docs": 17,
+     "feature": 17,
+     "perf": 17,
+     "refactor": 17,
+     "security": 17,
+     "test": 17
+    },
+    "config": {
+     "no": 44,
+     "yes": 44
+    },
+    "deps": {
+     "no": 44,
+     "yes": 44
+    },
+    "effect": {
+     "Ambiguous Input": 48,
+     "no": 96,
+     "yes": 96
+    },
+    "files": {
+     "no": 44,
+     "yes": 44
+    },
+    "issue": {
+     "Ambiguous Input": 16,
+     "bug": 36,
+     "docs": 36,
+     "new feature": 36,
+     "question": 36
+    },
+    "sig": {
+     "no": 44,
+     "yes": 44
+    },
+    "sql": {
+     "no": 44,
+     "yes": 44
+    },
+    "tests": {
+     "no": 44,
+     "yes": 44
+    },
+    "tlog": {
+     "Ambiguous Input": 20,
+     "no": 90,
+     "yes": 90
+    },
+    "touch": {
+     "Ambiguous Input": 24,
+     "no": 108,
+     "yes": 108
+    },
+    "trace": {
+     "no": 44,
+     "yes": 44
+    },
+    "v1.1-val": {
+     "Ambiguous Input": 64,
+     "bugfix": 10,
+     "chore": 1,
+     "feature": 11,
+     "high": 3,
+     "low": 17,
+     "no": 273,
+     "perf": 6,
+     "refactor": 1,
+     "security": 6,
+     "test": 9,
+     "yes": 273
+    }
+   }
+  },
+  "test": {
+   "n": 1400,
+   "by_task_answer": {
+    "gate": {
+     "Ambiguous Input": 154,
+     "no": 493,
+     "yes": 493
+    },
+    "label": {
+     "Ambiguous Input": 26,
+     "docs": 59,
+     "feature request": 58,
+     "question": 58,
+     "type: bug": 59
+    }
+   },
+   "by_family_answer": {
+    "effect": {
+     "Ambiguous Input": 80,
+     "no": 160,
+     "yes": 160
+    },
+    "issue": {
+     "Ambiguous Input": 26,
+     "docs": 59,
+     "feature request": 58,
+     "question": 58,
+     "type: bug": 59
+    },
+    "tlog": {
+     "Ambiguous Input": 34,
+     "no": 153,
+     "yes": 153
+    },
+    "touch": {
+     "Ambiguous Input": 40,
+     "no": 180,
+     "yes": 180
+    }
+   }
+  },
+  "probe": {
+   "n": 512,
+   "by_task_answer": {
+    "gate": {
+     "Ambiguous Input": 56,
+     "no": 188,
+     "yes": 188
+    },
+    "label": {
+     "Ambiguous Input": 8,
+     "Bug": 3,
+     "Feature": 6,
+     "Support": 5,
+     "docs fix": 7,
+     "feature idea": 6,
+     "kind/bug": 7,
+     "kind/documentation": 11,
+     "kind/feature": 1,
+     "kind/support": 6,
+     "new capability": 5,
+     "problem report": 4,
+     "regression or defect": 4,
+     "usage help": 4,
+     "user question": 3
+    }
+   },
+   "by_family_answer": {
+    "effect": {
+     "Ambiguous Input": 24,
+     "no": 48,
+     "yes": 48
+    },
+    "issue": {
+     "Ambiguous Input": 8,
+     "Bug": 3,
+     "Feature": 6,
+     "Support": 5,
+     "docs fix": 7,
+     "feature idea": 6,
+     "kind/bug": 7,
+     "kind/documentation": 11,
+     "kind/feature": 1,
+     "kind/support": 6,
+     "new capability": 5,
+     "problem report": 4,
+     "regression or defect": 4,
+     "usage help": 4,
+     "user question": 3
+    },
+    "tlog": {
+     "Ambiguous Input": 16,
+     "no": 68,
+     "yes": 68
+    },
+    "touch": {
+     "Ambiguous Input": 16,
+     "no": 72,
+     "yes": 72
+    }
+   }
+  }
+ },
+ "new_items": {
+  "train": {
+   "n": 10000,
+   "by_task_answer": {
+    "gate": {
+     "Ambiguous Input": 1080,
+     "no": 3460,
+     "yes": 3460
+    },
+    "label": {
+     "Ambiguous Input": 200,
+     "broken": 62,
+     "bug": 152,
+     "bug report": 158,
+     "defect": 78,
+     "documentation": 147,
+     "documentation request": 153,
+     "enhancement": 80,
+     "feature": 66,
+     "feature request": 157,
+     "how-to question": 70,
+     "idea": 70,
+     "question": 150,
+     "support": 77,
+     "support question": 78,
+     "type: docs": 150,
+     "type: feature": 77,
+     "type: question": 75
+    }
+   },
+   "by_family_answer": {
+    "effect": {
+     "Ambiguous Input": 560,
+     "no": 1120,
+     "yes": 1120
+    },
+    "issue": {
+     "Ambiguous Input": 200,
+     "broken": 62,
+     "bug": 152,
+     "bug report": 158,
+     "defect": 78,
+     "documentation": 147,
+     "documentation request": 153,
+     "enhancement": 80,
+     "feature": 66,
+     "feature request": 157,
+     "how-to question": 70,
+     "idea": 70,
+     "question": 150,
+     "support": 77,
+     "support question": 78,
+     "type: docs": 150,
+     "type: feature": 77,
+     "type: question": 75
+    },
+    "tlog": {
+     "Ambiguous Input": 240,
+     "no": 1080,
+     "yes": 1080
+    },
+    "touch": {
+     "Ambiguous Input": 280,
+     "no": 1260,
+     "yes": 1260
+    }
+   }
+  },
+  "val": {
+   "n": 840,
+   "by_task_answer": {
+    "gate": {
+     "Ambiguous Input": 92,
+     "no": 294,
+     "yes": 294
+    },
+    "label": {
+     "Ambiguous Input": 16,
+     "bug": 36,
+     "docs": 36,
+     "new feature": 36,
+     "question": 36
+    }
+   },
+   "by_family_answer": {
+    "effect": {
+     "Ambiguous Input": 48,
+     "no": 96,
+     "yes": 96
+    },
+    "issue": {
+     "Ambiguous Input": 16,
+     "bug": 36,
+     "docs": 36,
+     "new feature": 36,
+     "question": 36
+    },
+    "tlog": {
+     "Ambiguous Input": 20,
+     "no": 90,
+     "yes": 90
+    },
+    "touch": {
+     "Ambiguous Input": 24,
+     "no": 108,
+     "yes": 108
+    }
+   }
+  },
+  "test": {
+   "n": 1400,
+   "by_task_answer": {
+    "gate": {
+     "Ambiguous Input": 154,
+     "no": 493,
+     "yes": 493
+    },
+    "label": {
+     "Ambiguous Input": 26,
+     "docs": 59,
+     "feature request": 58,
+     "question": 58,
+     "type: bug": 59
+    }
+   },
+   "by_family_answer": {
+    "effect": {
+     "Ambiguous Input": 80,
+     "no": 160,
+     "yes": 160
+    },
+    "issue": {
+     "Ambiguous Input": 26,
+     "docs": 59,
+     "feature request": 58,
+     "question": 58,
+     "type: bug": 59
+    },
+    "tlog": {
+     "Ambiguous Input": 34,
+     "no": 153,
+     "yes": 153
+    },
+    "touch": {
+     "Ambiguous Input": 40,
+     "no": 180,
+     "yes": 180
+    }
+   }
+  },
+  "probe": {
+   "n": 512,
+   "by_task_answer": {
+    "gate": {
+     "Ambiguous Input": 56,
+     "no": 188,
+     "yes": 188
+    },
+    "label": {
+     "Ambiguous Input": 8,
+     "Bug": 3,
+     "Feature": 6,
+     "Support": 5,
+     "docs fix": 7,
+     "feature idea": 6,
+     "kind/bug": 7,
+     "kind/documentation": 11,
+     "kind/feature": 1,
+     "kind/support": 6,
+     "new capability": 5,
+     "problem report": 4,
+     "regression or defect": 4,
+     "usage help": 4,
+     "user question": 3
+    }
+   },
+   "by_family_answer": {
+    "effect": {
+     "Ambiguous Input": 24,
+     "no": 48,
+     "yes": 48
+    },
+    "issue": {
+     "Ambiguous Input": 8,
+     "Bug": 3,
+     "Feature": 6,
+     "Support": 5,
+     "docs fix": 7,
+     "feature idea": 6,
+     "kind/bug": 7,
+     "kind/documentation": 11,
+     "kind/feature": 1,
+     "kind/support": 6,
+     "new capability": 5,
+     "problem report": 4,
+     "regression or defect": 4,
+     "usage help": 4,
+     "user question": 3
+    },
+    "tlog": {
+     "Ambiguous Input": 16,
+     "no": 68,
+     "yes": 68
+    },
+    "touch": {
+     "Ambiguous Input": 16,
+     "no": 72,
+     "yes": 72
+    }
+   }
+  }
+ },
+ "new_items_ambiguous": {
+  "train": {
+   "n": 10000,
+   "ambiguous": 1280,
+   "share": 0.128,
+   "tlog": {
+    "n": 2400,
+    "ambiguous": 240,
+    "share": 0.1
+   },
+   "touch": {
+    "n": 2800,
+    "ambiguous": 280,
+    "share": 0.1
+   },
+   "effect": {
+    "n": 2800,
+    "ambiguous": 560,
+    "share": 0.2
+   },
+   "issue": {
+    "n": 2000,
+    "ambiguous": 200,
+    "share": 0.1
+   }
+  },
+  "val": {
+   "n": 840,
+   "ambiguous": 108,
+   "share": 0.1286,
+   "tlog": {
+    "n": 200,
+    "ambiguous": 20,
+    "share": 0.1
+   },
+   "touch": {
+    "n": 240,
+    "ambiguous": 24,
+    "share": 0.1
+   },
+   "effect": {
+    "n": 240,
+    "ambiguous": 48,
+    "share": 0.2
+   },
+   "issue": {
+    "n": 160,
+    "ambiguous": 16,
+    "share": 0.1
+   }
+  },
+  "test": {
+   "n": 1400,
+   "ambiguous": 180,
+   "share": 0.1286,
+   "tlog": {
+    "n": 340,
+    "ambiguous": 34,
+    "share": 0.1
+   },
+   "touch": {
+    "n": 400,
+    "ambiguous": 40,
+    "share": 0.1
+   },
+   "effect": {
+    "n": 400,
+    "ambiguous": 80,
+    "share": 0.2
+   },
+   "issue": {
+    "n": 260,
+    "ambiguous": 26,
+    "share": 0.1
+   }
+  },
+  "probe": {
+   "n": 512,
+   "ambiguous": 64,
+   "share": 0.125,
+   "tlog": {
+    "n": 152,
+    "ambiguous": 16,
+    "share": 0.1053
+   },
+   "touch": {
+    "n": 160,
+    "ambiguous": 16,
+    "share": 0.1
+   },
+   "effect": {
+    "n": 120,
+    "ambiguous": 24,
+    "share": 0.2
+   },
+   "issue": {
+    "n": 80,
+    "ambiguous": 8,
+    "share": 0.1
+   }
+  }
+ },
+ "tokens_new_items": {
+  "train": {
+   "tlog": {
+    "n": 2400,
+    "min": 30,
+    "mean": 204.5,
+    "median": 176,
+    "p95": 400,
+    "max": 468,
+    "share_80_450": 0.889
+   },
+   "touch": {
+    "n": 2800,
+    "min": 16,
+    "mean": 148.2,
+    "median": 125,
+    "p95": 325,
+    "max": 466,
+    "share_80_450": 0.768
+   },
+   "effect": {
+    "n": 2800,
+    "min": 39,
+    "mean": 229.5,
+    "median": 224,
+    "p95": 409,
+    "max": 469,
+    "share_80_450": 0.93
+   },
+   "issue": {
+    "n": 2000,
+    "min": 2,
+    "mean": 46.7,
+    "median": 47,
+    "p95": 81,
+    "max": 115,
+    "share_80_450": 0.059
+   }
+  },
+  "val": {
+   "tlog": {
+    "n": 200,
+    "min": 29,
+    "mean": 172.2,
+    "median": 147,
+    "p95": 373,
+    "max": 466,
+    "share_80_450": 0.86
+   },
+   "touch": {
+    "n": 240,
+    "min": 28,
+    "mean": 133.8,
+    "median": 116,
+    "p95": 282,
+    "max": 380,
+    "share_80_450": 0.742
+   },
+   "effect": {
+    "n": 240,
+    "min": 40,
+    "mean": 220.5,
+    "median": 227,
+    "p95": 403,
+    "max": 465,
+    "share_80_450": 0.912
+   },
+   "issue": {
+    "n": 160,
+    "min": 7,
+    "mean": 46.3,
+    "median": 46,
+    "p95": 80,
+    "max": 112,
+    "share_80_450": 0.056
+   }
+  },
+  "test": {
+   "tlog": {
+    "n": 340,
+    "min": 33,
+    "mean": 211.3,
+    "median": 192,
+    "p95": 404,
+    "max": 459,
+    "share_80_450": 0.856
+   },
+   "touch": {
+    "n": 400,
+    "min": 25,
+    "mean": 147.5,
+    "median": 126,
+    "p95": 306,
+    "max": 460,
+    "share_80_450": 0.807
+   },
+   "effect": {
+    "n": 400,
+    "min": 40,
+    "mean": 243.2,
+    "median": 233,
+    "p95": 406,
+    "max": 459,
+    "share_80_450": 0.922
+   },
+   "issue": {
+    "n": 260,
+    "min": 5,
+    "mean": 47.2,
+    "median": 47,
+    "p95": 83,
+    "max": 102,
+    "share_80_450": 0.065
+   }
+  },
+  "probe": {
+   "tlog": {
+    "n": 152,
+    "min": 32,
+    "mean": 223.1,
+    "median": 206,
+    "p95": 400,
+    "max": 466,
+    "share_80_450": 0.868
+   },
+   "touch": {
+    "n": 160,
+    "min": 23,
+    "mean": 156.6,
+    "median": 133,
+    "p95": 352,
+    "max": 444,
+    "share_80_450": 0.781
+   },
+   "effect": {
+    "n": 120,
+    "min": 53,
+    "mean": 235.9,
+    "median": 235,
+    "p95": 443,
+    "max": 469,
+    "share_80_450": 0.917
+   },
+   "issue": {
+    "n": 80,
+    "min": 4,
+    "mean": 43.5,
+    "median": 39,
+    "p95": 81,
+    "max": 99,
+    "share_80_450": 0.075
+   }
+  }
+ },
+ "tokens_new_all": {
+  "train": {
+   "n": 10000,
+   "min": 2,
+   "mean": 164.2,
+   "median": 139,
+   "p95": 377,
+   "max": 469,
+   "share_80_450": 0.7
+  },
+  "val": {
+   "n": 840,
+   "min": 7,
+   "mean": 151.0,
+   "median": 128,
+   "p95": 346,
+   "max": 466,
+   "share_80_450": 0.688
+  },
+  "test": {
+   "n": 1400,
+   "min": 5,
+   "mean": 171.7,
+   "median": 143,
+   "p95": 388,
+   "max": 460,
+   "share_80_450": 0.714
+  },
+  "probe": {
+   "n": 512,
+   "min": 4,
+   "mean": 177.2,
+   "median": 149,
+   "p95": 396,
+   "max": 469,
+   "share_80_450": 0.729
+  }
+ },
+ "replay": {
+  "n": 19999,
+  "by_origin": {
+   "v1.1-progen": 11400,
+   "v1-replay": 8048,
+   "v1-risk-cleaned": 551
+  },
+  "by_task_answer": {
+   "change-type": {
+    "Ambiguous Input": 159,
+    "bugfix": 251,
+    "build": 263,
+    "chore": 264,
+    "docs": 203,
+    "feature": 243,
+    "perf": 237,
+    "refactor": 209,
+    "security": 240,
+    "test": 261
+   },
+   "gate": {
+    "Ambiguous Input": 1298,
+    "no": 7910,
+    "yes": 7910
+   },
+   "risk-level": {
+    "Ambiguous Input": 90,
+    "high": 121,
+    "low": 129,
+    "medium": 211
+   }
+  }
+ },
+ "v11_val_rows": 1531,
+ "generation": {
+  "tlog: pair not drawn": 16,
+  "tlog: item not drawn": 12,
+  "touch: item not drawn": 5,
+  "effect: pair not drawn": 41,
+  "effect: item not drawn": 70
+ },
+ "dedupe_rejects": {
+  "train: exact duplicate": 81,
+  "val: exact duplicate": 5,
+  "test: exact duplicate": 16,
+  "test: near-duplicate of a train row": 6
+ },
+ "variants": {
+  "tlog": {
+   "train": 88,
+   "val": 10,
+   "test": 16,
+   "probe": 72
+  },
+  "touch": {
+   "train": 117,
+   "val": 9,
+   "test": 24,
+   "probe": 134
+  },
+  "effect": {
+   "train": 32,
+   "val": 5,
+   "test": 5,
+   "probe": 40
+  },
+  "issue": {
+   "train": 27,
+   "val": 5,
+   "test": 5,
+   "probe": 18
+  }
+ }
+}
