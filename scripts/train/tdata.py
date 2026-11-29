@@ -20,18 +20,26 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from ojas.core import AMBIGUOUS
-from ojas.engine import fit_input, load_pack
+from ojas.engine import fit_input, load_pack, validate_labels
 from ojas.prompt import GATE_OPTIONS, build_prompt, continuation
 
-TASKS = ("gate", "change-type", "risk-level")
+TASKS = ("gate", "change-type", "risk-level", "label")
+# "label": caller-supplied labels (Engine.label(text, labels=[...])). The row carries its own
+# options; the prompt is build_prompt(text, options, pack=None), exactly as the engine serves it.
 
 
 def pack_of(task: str) -> str | None:
     """The `pack` argument the engine passes to build_prompt for this task."""
-    return None if task == "gate" else task
+    return None if task in ("gate", "label") else task
 
 
-def task_options(task: str) -> list[str]:
+def task_options(task: str, row: dict | None = None) -> list[str]:
+    """Options the engine serves for this task; for "label" they are the row's own caller labels,
+    normalised by the engine's own validate_labels."""
+    if task == "label":
+        if row is None:
+            raise ValueError("task 'label' takes its options from the row")
+        return validate_labels(list(row["options"]))
     return list(GATE_OPTIONS) if task == "gate" else load_pack(task)["options"]
 
 
@@ -56,10 +64,14 @@ def validate_row(row: dict) -> None:
     task = row["task"]
     if task not in TASKS:
         raise ValueError(f"row {row['id']!r}: unknown task {task!r}")
-    if list(row["options"]) != task_options(task):
+    try:
+        served = task_options(task, row)
+    except ValueError as e:
+        raise ValueError(f"row {row['id']!r}: {e}") from None
+    if list(row["options"]) != served:
         raise ValueError(
             f"row {row['id']!r}: options {row['options']} differ from what the engine serves for "
-            f"{task!r} ({task_options(task)}); the prompt would not match serving"
+            f"{task!r} ({served}); the prompt would not match serving"
         )
     amb = row["answer"] == AMBIGUOUS
     if not amb and row["answer"] not in row["options"]:
@@ -106,7 +118,7 @@ def split_ids(encode: Callable[[str], list[int]], tokenizer, prefix: str, conts:
 
 
 def encode_row(row: dict, encode, tokenizer, max_input_tokens: int) -> Encoded:
-    """Row -> token ids, cut and prompted exactly as Engine.gate / Engine.label(pack=) serve it."""
+    """Row -> token ids, cut and prompted exactly as Engine.gate / Engine.label serve it."""
     validate_row(row)
     count = lambda t: len(encode(t))
     fitted, meta = fit_input(row["text"], count, max_input_tokens)

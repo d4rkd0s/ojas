@@ -18,7 +18,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import VERSION
+from . import V11_VERSION as VERSION
 from .base import MAX_TOKENS, Names, count_tokens, gate_row, h, parse_variant, question_text
 from .changetype import LABELS, make_ct, subkinds
 from .dedupe import NearDupIndex, norm, prepare
