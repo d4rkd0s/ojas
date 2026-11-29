@@ -2,7 +2,7 @@
 """The Ojas decision engine: gate (yes/no) and label decisions with calibrated abstention.
 
     from ojas.engine import Engine
-    e = Engine()                                   # ojas-gate-nano, MLX on Apple Silicon
+    e = Engine()                                   # ojas-gate-mini, MLX on Apple Silicon
     e.gate("Does this diff change a public API? <diff>")          -> Decision(answer="yes", ...)
     e.label("<commit message and diff>", pack="change-type")      -> Decision(answer="refactor", ...)
     e.label("<issue text>", labels=["bug", "feature request", "docs"])
@@ -240,7 +240,7 @@ class Engine:
             self.ref = B.ModelRef(name=getattr(_backend, "name", "custom"), path="", source="given")
             self.backend = _backend
         else:
-            self.ref = B.resolve_model(model)
+            self.ref = B.resolve_model(model, backend=backend)
             self.backend = B.load(self.ref.path, backend)
         self.config = self.ref.config
         # Per-task temperature fitted on val by scripts/train (ojas.json "temperature"); when a model

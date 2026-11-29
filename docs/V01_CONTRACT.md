@@ -39,7 +39,8 @@ Written by the orchestrator on 2026-11-18. Every worker and verifier reads this 
   plus `ojas.json`: `{"name", "base", "threshold", "packs", "trained_on", "license"}`.
   GGUF files sit beside it: `<name>-Q8_0.gguf`, `<name>-Q4_0.gguf`.
 - Lookup order: explicit path, `$OJAS_MODEL`, `$OJAS_HOME/models/<name>`
-  (default `~/.cache/ojas/models`), then the repo's `models/`.
+  (default `~/.cache/ojas/models`), then the repo's `models/`, then (v1.1) download of a released
+  name into `$OJAS_HOME/models` (`src/ojas/download.py`, manifest `src/ojas/models.json`).
 - Names: `ojas-gate-nano` (SmolLM2-135M-Instruct base), `ojas-gate-mini` (SmolLM2-360M-Instruct).
   Until C ships, use the base instruct models from the Hugging Face cache for development.
 - Built-in packs (E defines labels and short descriptions in `src/ojas/packs/*.json`):

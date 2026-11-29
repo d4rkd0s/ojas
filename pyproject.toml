@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ojas"
-version = "0.0.1.dev0"
+version = "1.1.0"
 description = "A local decision engine: a fast, honest yes, no, or label, with its confidence, on any machine."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -12,7 +12,7 @@ license = "CC0-1.0"
 authors = [{ name = "Logan Schmidt" }]
 keywords = ["llm", "local", "gguf", "small-language-model"]
 classifiers = [
-  "Development Status :: 1 - Planning",
+  "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3",
   "Operating System :: OS Independent",
 ]
@@ -32,9 +32,10 @@ ojas = "ojas.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
-# Built-in label packs (src/ojas/packs/*.json) must ship in non-editable installs.
+# Built-in label packs (src/ojas/packs/*.json) and the model manifest (src/ojas/models.json) must
+# ship in non-editable installs.
 [tool.setuptools.package-data]
-ojas = ["packs/*.json"]
+ojas = ["packs/*.json", "models.json"]
 
 [tool.ruff]
 line-length = 100

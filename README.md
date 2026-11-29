@@ -15,11 +15,7 @@ Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical ques
 **yes** or **no**, or picks a **label**, and tells you how sure it is. When it isn't sure, it says
 **Ambiguous Input** instead of guessing. It runs on your own computer and never writes essays.
 
-> **Status: v1.1 trained, not public yet (2026-11-26).** The larger model is right about 91 % of the time it
-> answers on a held-out set of unseen formats, and 96 % on code-change questions
-> ([docs/EVAL.md](docs/EVAL.md)). Release plumbing is next. The trained models are not
-> downloadable yet, so a fresh install runs the untrained base model on Macs and Windows and Linux wait
-> for the release. See [SETUP.md](SETUP.md).
+> **Status: v1.1 released: mini model, downloads on first use.** See [SETUP.md](SETUP.md).
 
 ## What it does
 
@@ -60,11 +56,10 @@ clone d4rkd0s/ojas and read SETUP.md
 **Or do it yourself** (Python 3.10 or newer):
 
 ```
-git clone https://github.com/d4rkd0s/ojas && cd ojas
 python3 -m venv .venv && . .venv/bin/activate
-pip install -e '.[mlx]'     # Apple Silicon Mac
-pip install -e '.[cpu]'     # Windows, Linux or Intel Mac
-ojas gate "Is the sky blue?"
+pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"   # Apple Silicon Mac
+pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"   # Windows, Linux or Intel Mac
+ojas gate "Is the sky blue?"     # the first run downloads the model (390 MB, or 1.3 GB on a Mac)
 ```
 
 ## Use it
