@@ -2,9 +2,9 @@
 
 > Quick sample: at most 100 items per task.
 
-Generated 2026-11-26 22:31 UTC by `scripts/eval/run_eval.py --gold /home/ubuntu/ojas-data/v1.1/probe.jsonl --no-haiku --limit 100 --run 'label=nano v1.1 Q8_0 cpu,model=/home/ubuntu/ws-v11/models/ojas-gate-nano,backend=llamacpp,role=trained,size=nano' --run 'label=mini v1.1 Q8_0 cpu,model=/home/ubuntu/ws-v11/models/ojas-gate-mini,backend=llamacpp,role=trained,size=mini' --out-json data/eval/cpu.json --out-md data/eval/EVAL.cpu.md` (commit ?).
+Generated 2026-11-26 22:31 UTC by `scripts/eval/run_eval.py --gold data/v1.1/probe.jsonl --no-haiku --limit 100 --run 'label=nano v1.1 Q8_0 cpu,model=models/ojas-gate-nano,backend=llamacpp,role=trained,size=nano' --run 'label=mini v1.1 Q8_0 cpu,model=models/ojas-gate-mini,backend=llamacpp,role=trained,size=mini' --out-json data/eval/cpu.json --out-md data/eval/EVAL.cpu.md` (commit ?).
 
-- Gold set: `/home/ubuntu/ojas-data/v1.1/probe.jsonl`, 100 items, sha256 `a994313fd70fe110...`
+- Gold set: `data/v1.1/probe.jsonl`, 100 items, sha256 `a994313fd70fe110...`
 - Items per task: gate 100 (0 ambiguous)
 - Hosts: Linux x86_64, AMD EPYC 7R32, NVIDIA A10G
 - Thresholds: each model's own (its `ojas.json`, tuned on validation data by workstream C; engine defaults for base models). Never tuned on this gold set.

@@ -1,0 +1,27 @@
+# Changelog
+
+Ojas is released slowly, in small versions. Each release lists what changed and its measured before and
+after (docs/EVAL.md).
+
+## v1.1.0 (2026-11-29)
+
+First public release.
+
+- **Model:** `ojas-gate-mini` v1.1 (360M parameters, fine-tuned from SmolLM2-360M-Instruct). Continued
+  from v1 on dataset v1.1: 14,000 yes/no questions whose answers a program computes from a real artifact
+  (signatures, test logs, files touched, SQL, dependencies, config, public API, stack traces), 2,502
+  program-labelled change-type items and a replay of v1 data.
+- **Measured:** on a 608-question probe of unseen languages, formats and wording, right 90.8 % of the time
+  it answers (v1: 58.5 %), answering 93 %; v1 test held at 90.8 %; 15 of 16 hand spot-checks.
+- **Download on first use** from this release, sha256-verified; `ojas download` fetches ahead of time;
+  `OJAS_OFFLINE=1` keeps Ojas off the network.
+- **Piped context:** `git diff | ojas gate "Does this diff change a public API?"`.
+- **Default model is mini on every machine.** The smaller `ojas-gate-nano` is held until v1.2.
+- **Known limits:** labels you supply yourself for issue text; one pytest log layout ("3 failed" without a
+  FAILURES section); "files touched" questions are the weakest family (83 % on the probe); CPU speed on
+  long input (a speed update is planned).
+
+## v1 (2026-11-20, not released)
+
+First trained models (nano and mini) on dataset v1. Passed its own test set but failed real-world change
+questions; see docs/EVAL.md and the v1.1 notes above.

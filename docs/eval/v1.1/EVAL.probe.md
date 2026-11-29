@@ -1,8 +1,8 @@
 # Ojas evaluation
 
-Generated 2026-11-26 22:26 UTC by `scripts/eval/run_eval.py --gold /home/ubuntu/ojas-data/v1.1/probe.jsonl --no-haiku --run 'label=mini v1.1,model=/home/ubuntu/ws-v11/models/ojas-gate-mini,backend=mlx,role=trained,size=mini' --run 'label=nano v1.1,model=/home/ubuntu/ws-v11/models/ojas-gate-nano,backend=mlx,role=trained,size=nano' --run 'label=mini v1,model=/home/ubuntu/ws-c/models/ojas-gate-mini,backend=mlx,role=base,size=mini' --run 'label=nano v1,model=/home/ubuntu/ws-c/models/ojas-gate-nano,backend=mlx,role=base,size=nano' --out-json data/eval/probe.json --out-md data/eval/EVAL.probe.md --preds-dir data/eval/preds-probe` (commit ?).
+Generated 2026-11-26 22:26 UTC by `scripts/eval/run_eval.py --gold data/v1.1/probe.jsonl --no-haiku --run 'label=mini v1.1,model=models/ojas-gate-mini,backend=mlx,role=trained,size=mini' --run 'label=nano v1.1,model=models/ojas-gate-nano,backend=mlx,role=trained,size=nano' --run 'label=mini v1,model=models/ojas-gate-mini,backend=mlx,role=base,size=mini' --run 'label=nano v1,model=models/ojas-gate-nano,backend=mlx,role=base,size=nano' --out-json data/eval/probe.json --out-md data/eval/EVAL.probe.md --preds-dir data/eval/preds-probe` (commit ?).
 
-- Gold set: `/home/ubuntu/ojas-data/v1.1/probe.jsonl`, 608 items, sha256 `a994313fd70fe110...`
+- Gold set: `data/v1.1/probe.jsonl`, 608 items, sha256 `a994313fd70fe110...`
 - Items per task: gate 608 (0 ambiguous)
 - Hosts: Linux x86_64, AMD EPYC 7R32, NVIDIA A10G
 - Thresholds: each model's own (its `ojas.json`, tuned on validation data by workstream C; engine defaults for base models). Never tuned on this gold set.

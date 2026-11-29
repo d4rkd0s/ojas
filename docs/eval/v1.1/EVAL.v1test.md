@@ -1,6 +1,6 @@
 # Ojas evaluation
 
-Generated 2026-11-26 22:20 UTC by `scripts/eval/run_eval.py --gold data/v1/test.jsonl --no-haiku --run 'label=mini v1.1,model=/home/ubuntu/ws-v11/models/ojas-gate-mini,backend=mlx,role=trained,size=mini' --run 'label=nano v1.1,model=/home/ubuntu/ws-v11/models/ojas-gate-nano,backend=mlx,role=trained,size=nano' --run 'label=mini v1,model=/home/ubuntu/ws-c/models/ojas-gate-mini,backend=mlx,role=base,size=mini' --run 'label=nano v1,model=/home/ubuntu/ws-c/models/ojas-gate-nano,backend=mlx,role=base,size=nano' --out-json data/eval/v1test.json --out-md data/eval/EVAL.v1test.md --preds-dir data/eval/preds-v1test` (commit ?).
+Generated 2026-11-26 22:20 UTC by `scripts/eval/run_eval.py --gold data/v1/test.jsonl --no-haiku --run 'label=mini v1.1,model=models/ojas-gate-mini,backend=mlx,role=trained,size=mini' --run 'label=nano v1.1,model=models/ojas-gate-nano,backend=mlx,role=trained,size=nano' --run 'label=mini v1,model=models/ojas-gate-mini,backend=mlx,role=base,size=mini' --run 'label=nano v1,model=models/ojas-gate-nano,backend=mlx,role=base,size=nano' --out-json data/eval/v1test.json --out-md data/eval/EVAL.v1test.md --preds-dir data/eval/preds-v1test` (commit ?).
 
 - Gold set: `data/v1/test.jsonl`, 1826 items, sha256 `b3a6b377efa95891...`
 - Items per task: gate 1695 (135 ambiguous), change-type 116 (17 ambiguous), risk-level 15 (2 ambiguous)
