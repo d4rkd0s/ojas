@@ -36,6 +36,15 @@ allow_my_ip() {
     --protocol tcp --port 22 --cidr "$me" >/dev/null 2>&1 || true
 }
 
+# The nightly resume start (02:10 Chicago) is enabled only while a chain is queued.
+resume_schedule() {
+  local role; role="$(aws scheduler get-schedule --region $REGION --name ojas-test-nightly-resume --query Target.RoleArn --output text)"
+  aws scheduler update-schedule --region $REGION --name ojas-test-nightly-resume --state "$1" \
+    --schedule-expression "cron(10 2 * * ? *)" --schedule-expression-timezone America/Chicago \
+    --flexible-time-window Mode=OFF \
+    --target "{\"Arn\":\"arn:aws:scheduler:::aws-sdk:ec2:startInstances\",\"RoleArn\":\"$role\",\"Input\":\"{\\\"InstanceIds\\\":[\\\"$ID\\\"]}\"}" >/dev/null
+}
+
 case "${1:-status}" in
   status) echo "$(state) $(ip)" ;;
   ip) ip ;;
@@ -44,7 +53,20 @@ case "${1:-status}" in
     aws ec2 start-instances --region $REGION --instance-ids $ID >/dev/null
     aws ec2 wait instance-running --region $REGION --instance-ids $ID
     until sshx true 2>/dev/null; do sleep 5; done
-    echo "running $(ip) (powers itself off 4 h after boot)" ;;
+    sshx 'touch ~/.ojas-stay'   # claim the box so ojas-resume does not power it off
+    echo "running $(ip) (powers itself off 4 h after boot, or 30 min after GPU and CPU go idle)" ;;
+  queue)  # queue <chain script on the box>: resumable job that survives power-offs and the Mac sleeping
+    chain="${2:?usage: ojas-box queue ~/chains/<name>.sh}"
+    sshx "test -x $chain && echo $chain > ~/ojas-pending && sudo systemctl stop ojas-boot-cap.timer; \
+      sudo systemd-run --unit=ojas-chain-cap --on-active=16h --timer-property=AccuracySec=1min /usr/bin/systemctl poweroff >/dev/null 2>&1; \
+      sudo systemd-run --unit=ojas-chain -p User=ubuntu -p RuntimeMaxSec=57600 -p WorkingDirectory=/home/ubuntu \
+        -E HOME=/home/ubuntu -E PATH=/usr/local/bin:/usr/bin:/bin $chain && systemctl is-active ojas-chain"
+    resume_schedule ENABLED
+    echo "queued $chain; nightly resume enabled" ;;
+  unqueue)
+    sshx 'rm -f ~/ojas-pending' 2>/dev/null || echo "(box off: pending file stays until next boot; resume will find nothing if you also delete it later)"
+    resume_schedule DISABLED
+    echo "unqueued; nightly resume disabled" ;;
   stop)
     aws ec2 stop-instances --region $REGION --instance-ids $ID >/dev/null
     aws ec2 wait instance-stopped --region $REGION --instance-ids $ID
@@ -57,5 +79,5 @@ case "${1:-status}" in
     mkdir -p "$ROOT/data/eval" "$ROOT/models"
     rsync -az -e "ssh -i $KEY" "ubuntu@$(ip):ojas/data/eval/" "$ROOT/data/eval/"
     rsync -az -e "ssh -i $KEY" "ubuntu@$(ip):ojas/models/" "$ROOT/models/" ;;
-  *) echo "usage: ojas-box status|start|stop|ssh [cmd]|push|pull|ip" >&2; exit 2 ;;
+  *) echo "usage: ojas-box status|start|stop|ssh [cmd]|push|pull|ip|queue <chain>|unqueue" >&2; exit 2 ;;
 esac

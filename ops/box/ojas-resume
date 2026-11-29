@@ -1,0 +1,38 @@
+#!/bin/bash
+# SPDX-License-Identifier: CC0-1.0
+# ojas-resume: runs once on every boot of the Ojas GPU box (systemd ojas-resume.service).
+#
+# If work is pending (~ubuntu/ojas-pending holds the path of a resumable chain script), it starts that
+# chain as the system unit ojas-chain with a hard time cap, and replaces the 4 h boot cap with the
+# chain's own cap. A chain ends by calling ojas-chain-done, which pushes results to GitHub, clears
+# the pending file and powers the box off.
+#
+# If nothing is pending, the box powers itself off after STAY_WAIT minutes unless someone claimed it
+# by creating ~ubuntu/.ojas-stay (bin/ojas-box start does this). This is what makes a scheduled
+# nightly start harmless when there is no work.
+set -u
+H=/home/ubuntu
+PENDING=$H/ojas-pending
+STAY=$H/.ojas-stay
+STAY_WAIT=${STAY_WAIT:-4}
+CHAIN_CAP=${CHAIN_CAP:-16h}
+log(){ logger -t ojas-resume "$*"; echo "$(date -u +%FT%TZ) $*" >> $H/ojas-resume.log; }
+
+rm -f "$STAY"
+sleep 45
+if [ -s "$PENDING" ]; then
+  chain="$(head -1 "$PENDING")"
+  if [ ! -x "$chain" ]; then log "pending chain $chain is missing or not executable; powering off"; systemctl poweroff; exit 0; fi
+  systemctl stop ojas-boot-cap.timer 2>/dev/null
+  systemd-run --unit=ojas-chain-cap --on-active="$CHAIN_CAP" --timer-property=AccuracySec=1min /usr/bin/systemctl poweroff >/dev/null 2>&1
+  systemd-run --unit=ojas-chain -p User=ubuntu -p RuntimeMaxSec=57600 -p WorkingDirectory=$H \
+    -E HOME=$H -E PATH=/usr/local/bin:/usr/bin:/bin "$chain" >/dev/null 2>&1
+  log "resumed chain $chain (cap $CHAIN_CAP)"
+  exit 0
+fi
+for _ in $(seq 1 "$STAY_WAIT"); do
+  [ -f "$STAY" ] && { log "no pending work; box claimed by a session, staying up (idle guard still applies)"; exit 0; }
+  sleep 60
+done
+log "no pending work and nobody claimed the box; powering off"
+systemctl poweroff

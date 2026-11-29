@@ -1,0 +1,37 @@
+#!/bin/bash
+# SPDX-License-Identifier: CC0-1.0
+# ojas-chain-done <results-dir> <branch> "<commit message>"
+#
+# Last step of every chain on the Ojas GPU box. Copies <results-dir> into the repo checkout at
+# ~/ojas-git/results/<branch-name>/, commits it to <branch> (never main) and pushes with the repo's
+# write deploy key, then clears ~/ojas-pending and powers the box off. If the push fails, the results
+# stay on the box disk, the failure is logged, and the box still powers off (nothing is lost; the
+# next session pulls them over ssh).
+set -u
+SRC="$1"; BRANCH="$2"; MSG="${3:-results}"
+H=/home/ubuntu; REPO=$H/ojas-git; L=$H/ojas-chain-done.log
+log(){ logger -t ojas-chain-done "$*"; echo "$(date -u +%FT%TZ) $*" >> "$L"; }
+case "$BRANCH" in main|master) log "refusing to push to $BRANCH"; BRANCH="results/unnamed";; esac
+export GIT_SSH_COMMAND="ssh -i $H/.ssh/ojas-deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+ok=0
+(
+  set -e
+  [ -d "$REPO/.git" ] || git clone -q git@github.com:d4rkd0s/ojas.git "$REPO"
+  cd "$REPO"
+  git fetch -q origin
+  if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+    git checkout -q -B "$BRANCH" "origin/$BRANCH"
+  else
+    git checkout -q -B "$BRANCH" origin/main
+  fi
+  dest="results/${BRANCH##*/}"
+  mkdir -p "$dest"
+  rsync -a --exclude 'preds*' --exclude '*.safetensors' --exclude '*.gguf' --exclude '*.tar.gz' "$SRC"/ "$dest"/
+  git add "$dest"
+  git -c user.name="ojas-box" -c user.email="ojas-box@users.noreply.github.com" commit -q -m "$MSG" || true
+  git push -q origin "$BRANCH"
+) >> "$L" 2>&1 && ok=1
+if [ $ok -eq 1 ]; then log "pushed $SRC to $BRANCH"; else log "push FAILED for $SRC; results remain on the box"; fi
+rm -f $H/ojas-pending
+log "chain finished; powering off"
+sudo systemctl poweroff
