@@ -14,10 +14,14 @@
 # Usage: ojas-box status|start|stop|ssh [cmd]|push|pull|ip
 set -euo pipefail
 
-ID=i-05f2b80545ebd7ccd
-REGION=us-east-1
-KEY="$HOME/.ssh/ojas-ec2"
-SG=sg-0a2291c144711f619
+# Box identity lives outside the repo: ~/.config/ojas/box.env (or environment variables) with
+#   OJAS_BOX_ID=i-...   OJAS_BOX_SG=sg-...   OJAS_BOX_REGION=us-east-1   OJAS_BOX_KEY=~/.ssh/ojas-ec2
+CONF="${OJAS_BOX_CONF:-$HOME/.config/ojas/box.env}"
+[ -f "$CONF" ] && . "$CONF"
+ID="${OJAS_BOX_ID:?set OJAS_BOX_ID in $CONF}"
+REGION="${OJAS_BOX_REGION:-us-east-1}"
+KEY="${OJAS_BOX_KEY:-$HOME/.ssh/ojas-ec2}"
+SG="${OJAS_BOX_SG:?set OJAS_BOX_SG in $CONF}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 ip() { aws ec2 describe-instances --region $REGION --instance-ids $ID \

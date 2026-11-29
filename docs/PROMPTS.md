@@ -32,7 +32,7 @@ is 3.5-4.8x faster than generation and never invalid, but near chance accuracy: 
 TRAINED to decide. Base models: SmolLM2 135M/360M (Apache-2.0); inference target llama.cpp GGUF on CPUs
 (Q4_0 on SSE-only, Q8_0 elsewhere), MLX on Macs.
 
-Compute: GPU test box EC2 g5.xlarge (A10G 24 GB) i-05f2b80545ebd7ccd, driven by bin/ojas-box
+Compute: GPU test box EC2 g5.xlarge (A10G 24 GB), driven by bin/ojas-box
 start|stop|status|ssh|push|pull. ~$1.02/h running, ~$6/month stopped. Auto-off: EventBridge nightly
 stop 02:00 Chicago, 30-min idle alarm, 4-hour boot cap. MLX CUDA works there (venv activate sets
 LD_LIBRARY_PATH for NVIDIA libs). Always stop the box when done. Keep this Mac's memory free.

@@ -106,4 +106,4 @@ At 2–3 sentences (~60 tokens), the 135M and 360M tiers respond in roughly 5–
 - nanochat on MLX: https://github.com/scasella/nanochat-mlx · https://huggingface.co/tjdoomer/nanochat-mlx-d4-experiment
 - Datasets: https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu · https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk · https://huggingface.co/datasets/roneneldan/TinyStories
 - CPU and legacy hardware: https://www.mgroeber.de/benchmarking-llamacpp-on-legacy-hardware-2.html · https://github.com/Foadsf/vc4llm
-- Local evidence: mlx_lm 0.31.1 model list (`kokoro-env/lib/python3.12/site-packages/mlx_lm/models`); HF API/config.json pulls on 2026-10-08; MLX benchmark at `/Users/loganschmidt/.claude/jobs/446f84c6/tmp/bench/train_bench.py`
+- Local evidence: mlx_lm 0.31.1 model list (`kokoro-env/lib/python3.12/site-packages/mlx_lm/models`); HF API/config.json pulls on 2026-10-08; MLX benchmark with `scripts/train_bench.py`

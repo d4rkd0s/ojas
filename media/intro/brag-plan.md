@@ -6,9 +6,9 @@ Sound: synthesized, CC0 , struck singing bowl in D on the logo (0.5 s) and call 
 |---|---|---|
 | 0–4 | Logo | sand only for the first beat, then ओजस् inks in left to right; OJAS; "Quick, honest decisions." |
 | 4–8 | What it is | A tiny local decision engine / Yes, no, or a label , with its confidence. / For any program or AI agent. |
-| 8–14 | One | It picks. It never rambles. , `ojas gate "Does this diff change a public API?" < pr.diff` -> yes 0.94 |
-| 14–20 | Two | Unsure? It says so. , `ojas gate "Is this migration reversible?" < 0042.sql` -> Ambiguous Input (0.52 / 0.48) |
-| 20–24.5 | Three | Free forever. CC0 code, data and weights. On your machine. |
+| 8–14 | One | It picks. It never rambles. , `git diff | ojas gate "Does this diff change a public API?"` -> yes 0.90 (real mini v1.1 run) |
+| 14–20 | Two | Unsure? It says so. , `ojas gate "Is this migration safe to run during peak traffic?" < 0042.sql` -> Ambiguous Input (0.45 / 0.55) (real mini v1.1 run) |
+| 20–24.5 | Three | Free forever. CC0 code and data. Open weights. On your machine. |
 | 24.5–29.5 | Try it | Try it today. Tell your agent: `clone d4rkd0s/ojas and read SETUP.md` / github.com/d4rkd0s/ojas |
 
 To swap once v0.1 lands: replace the two terminal outputs with real captured runs, add a measured speed line from docs/EVAL.md if it holds, confirm SETUP.md exists, then render vertical.
