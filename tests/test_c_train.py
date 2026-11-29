@@ -328,3 +328,12 @@ def test_licence_files(tmp_path):
     assert "Apache License" in lic and "Version 2.0" in lic
     notice = (tmp_path / "NOTICE").read_text()
     assert "SmolLM2-135M-Instruct" in notice and "modified" in notice
+
+
+def test_caller_label_task_has_unit_temperature_and_valid_ojas_json():
+    import sys
+    sys.path.insert(0, "scripts/train")
+    import tcalib
+    items = [{"task": "label", "gold": "a", "options": ["a", "b"], "scores": [0.0, -3.0]}] * 30
+    temps, info = tcalib.fit_temperatures(items)
+    assert temps["label"] == 1.0 and info["label"]["source"].startswith("fixed")

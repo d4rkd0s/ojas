@@ -101,7 +101,7 @@ def validate_ojas_json(d: dict) -> list[str]:
             errs.append(f"{k!r} should be {typ.__name__}, got {type(d[k]).__name__}")
     if errs:
         return errs
-    keys = {"gate", *d["packs"]}
+    keys = {"gate", "label", *d["packs"]}  # "label" = caller-supplied labels
     for field in ("threshold", "threshold_calibrated"):
         for k, v in d.get(field, {}).items():
             if k not in keys:

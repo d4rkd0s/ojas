@@ -73,7 +73,11 @@ def fit_temperatures(items: Sequence[dict], min_n: int = 20) -> tuple[dict, dict
     temps, info = {}, {}
     for task in sorted({it["task"] for it in items}):
         tc = [it for it in clear if it["task"] == task]
-        if len(tc) >= min_n:
+        if task == "label":
+            # Caller-supplied label sets vary per call; the engine applies no temperature to them,
+            # so the "label" threshold must be tuned on untempered scores.
+            t, src = 1.0, "fixed (caller labels)"
+        elif len(tc) >= min_n:
             t, src = fit_temperature(tc), "task"
         elif clear:
             t, src = glob, "global"
