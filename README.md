@@ -21,27 +21,27 @@ Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical ques
 
 | Ask | Ojas answers |
 |---|---|
-| `ojas gate "Does this diff change a public API?"` | `yes 0.94` |
-| `ojas label --pack change-type "Fix typo in README"` | `docs 0.88` |
-| `ojas label --labels "bug,feature request,docs" "App crashes on save"` | `bug 0.91` |
-| `ojas gate "Is this migration reversible?"` | `Ambiguous Input (yes 0.52, no 0.48)` |
+| `git diff \| ojas gate "Does this diff change a public API?"` (a diff that adds a parameter) | `yes 0.90` |
+| `ojas gate "Does this migration rename a column?" < 0042.sql` | `yes 0.98` |
+| `ojas gate "Is this migration safe to run during peak traffic?" < 0042.sql` | `Ambiguous Input (yes 0.45, no 0.55)` |
+| `ojas label --pack change-type "Fix typo in the README install section"` | `docs 0.96` |
 
-The number is the confidence, from 0 to 1. (These outputs are examples of the format.)
+The number is the confidence, from 0 to 1. These are real answers from the mini model, v1.1.
 
 ## How fast is it?
 
 <p align="center">
-  <img src="assets/ojas-speed.svg" width="760" alt="Measured time per decision for a typical question: 0.03 seconds on an NVIDIA GPU, 0.2 seconds on an Apple Silicon Mac, 1 second on an everyday 4-core Intel or AMD computer, 4.6 seconds on an old pre-2011 PC without AVX.">
+  <img src="assets/ojas-speed.svg" width="760" alt="Measured time per decision with the mini model for a short question: 0.07 seconds on an NVIDIA GPU, 0.12 seconds on an Apple Silicon Mac, 0.9 seconds on an everyday 4-core Intel or AMD computer, 3.9 seconds on an old pre-2011 PC without AVX.">
 </p>
 
-| Computer | Typical question (~400 tokens) | Short question (~100 tokens) |
+| Computer | Short question (~130 tokens) | Typical question (~400 tokens) |
 |---|---|---|
-| Gaming PC or cloud GPU (NVIDIA) | 0.03 s | 0.03 s |
-| Apple Silicon Mac | 0.2 s | 0.07 s |
-| Everyday Intel or AMD computer, 4 cores | 1 s | 0.12 s |
-| Old PC, pre-2011, no AVX (Celeron-class) | 4.6 s | about 1 s |
+| Gaming PC or cloud GPU (NVIDIA) | 0.07 s | 0.04 to 0.1 s |
+| Apple Silicon Mac | 0.12 s | about 0.3 s |
+| Everyday Intel or AMD computer, 4 cores | 0.9 s | about 2.6 s |
+| Old PC, pre-2011, no AVX (Celeron-class) | 3.9 s | about 14 s |
 
-Measured with the small model on stand-in machines (see [docs/EVAL.md](docs/EVAL.md) and
+Measured with the mini model on stand-in machines (see [docs/EVAL.md](docs/EVAL.md) and
 [docs/INPUT_SIZE.md](docs/INPUT_SIZE.md)). Your speed will vary. Ojas reads up to about 470 tokens of
 your text (roughly 350 words); longer input is trimmed. A speed update for CPUs is planned.
 

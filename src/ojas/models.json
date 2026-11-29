@@ -27,8 +27,8 @@
       "NOTICE",
       "calibration.json"
      ],
-     "size": 1344422582,
-     "sha256": "3c80ecc6fbdb39612a847d3f7909043229190cb6ee006630c5f9aa4692eeb8b9"
+     "size": 1344422622,
+     "sha256": "a6d762adc0c58139ca8559375d6379ab0516d579b1677664c3991be19edbaa4f"
     },
     {
      "name": "ojas-gate-mini-v1.1.0-Q8_0.gguf",
@@ -61,8 +61,8 @@
      "backend": "llamacpp",
      "role": "meta",
      "dest": "ojas-gate-mini/ojas.json",
-     "size": 5499,
-     "sha256": "f34448b697225d588598966dc80d77fed791803cde55f78a7dbf1d6043a9f777"
+     "size": 5551,
+     "sha256": "dcc22f253cd6522e23fe00e9707f529a6b61cacee174ba980b875fe560ddf45e"
     },
     {
      "name": "ojas-gate-mini-v1.1.0-LICENSE.txt",
