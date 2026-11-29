@@ -21,7 +21,7 @@
   .term{width:1240px;border-radius:18px;background:rgba(58,36,19,.92);box-shadow:0 30px 80px rgba(58,36,19,.28);
     padding:44px 54px;font-family:Menlo,"SF Mono",monospace;font-size:34px;color:#F1E4CB;line-height:1.55}
   .term .p{color:#C9A26B}
-  .term .q{color:#F1E4CB}
+  .term .q{color:#F1E4CB;font-size:26px}
   .out{margin-top:18px;display:flex;align-items:center;gap:28px;min-height:52px}
   .ans{font-size:44px;color:#F6E7C8}
   .ans.amb{color:#E2B877}
@@ -83,8 +83,8 @@
   <div class="scene" id="s3">
     <div class="cap"><div class="kicker">One</div><div class="mid" id="s3c">It picks. It never rambles.</div></div>
     <div class="term"><span class="p">$ </span><span class="q" id="s3q"></span><span class="caret" id="s3caret"></span>
-      <div class="out" id="s3o"><span class="ans">yes</span><span class="ans" style="color:#C9A26B">0.94</span></div>
-      <div class="bars" id="s3b"><div class="bar"><span class="lab">yes</span><span class="track"><span class="fill" id="s3f1"></span></span><span class="val">0.94</span></div><div class="bar"><span class="lab">no</span><span class="track"><span class="fill" id="s3f2"></span></span><span class="val">0.06</span></div></div>
+      <div class="out" id="s3o"><span class="ans">yes</span><span class="ans" style="color:#C9A26B">0.90</span></div>
+      <div class="bars" id="s3b"><div class="bar"><span class="lab">yes</span><span class="track"><span class="fill" id="s3f1"></span></span><span class="val">0.90</span></div><div class="bar"><span class="lab">no</span><span class="track"><span class="fill" id="s3f2"></span></span><span class="val">0.10</span></div></div>
     </div>
   </div>
 
@@ -93,7 +93,7 @@
     <div class="cap"><div class="kicker">Two</div><div class="mid" id="s4c">Unsure? It says so.</div></div>
     <div class="term"><span class="p">$ </span><span class="q" id="s4q"></span><span class="caret" id="s4caret"></span>
       <div class="out" id="s4o"><span class="ans amb">Ambiguous Input</span></div>
-      <div class="bars" id="s4b"><div class="bar"><span class="lab">yes</span><span class="track"><span class="fill" id="s4f1"></span></span><span class="val">0.52</span></div><div class="bar"><span class="lab">no</span><span class="track"><span class="fill" id="s4f2"></span></span><span class="val">0.48</span></div></div>
+      <div class="bars" id="s4b"><div class="bar"><span class="lab">yes</span><span class="track"><span class="fill" id="s4f1"></span></span><span class="val">0.45</span></div><div class="bar"><span class="lab">no</span><span class="track"><span class="fill" id="s4f2"></span></span><span class="val">0.55</span></div></div>
     </div>
   </div>
 
@@ -101,7 +101,7 @@
   <div class="scene" id="s5">
     <div class="kicker">Three</div>
     <div class="big" id="s5a" style="margin-top:30px">Free forever.</div>
-    <div class="mid" id="s5b" style="margin-top:26px;color:var(--brown)">CC0 code, data and weights. On your machine.</div>
+    <div class="mid" id="s5b" style="margin-top:26px;color:var(--brown)">CC0 code and data. Open weights. On your machine.</div>
   </div>
 
   <!-- S6 call out -->
@@ -123,8 +123,8 @@ function fadeUp(el,t,a,d=.6,dy=18){const k=out(ramp(t,a,a+d));el.style.opacity=k
 const S={s1:[0,4],s2:[4,8],s3:[8,14],s4:[14,20],s5:[20,24.5],s6:[24.5,29.5]};
 function sceneAlpha(t,[a,b],last){const i=a===0?1:out(ramp(t,a,a+.45));const o=last?1-ramp(t,b-.9,b-.05):1-ease(ramp(t,b-.4,b-.02));return Math.min(i,o)}
 function type(el,caret,text,t,a,cps){const n=Math.floor(clamp((t-a)*cps,0,text.length));el.textContent=text.slice(0,n);caret.style.opacity=(n<text.length||Math.floor(t*2)%2===0)?1:0}
-const Q1='ojas gate "Does this diff change a public API?" < pr.diff';
-const Q2='ojas gate "Is this migration reversible?" < 0042.sql';
+const Q1='git diff | ojas gate "Does this diff change a public API?"';
+const Q2='ojas gate "Is this migration safe to run during peak traffic?" < 0042.sql';
 const P='clone d4rkd0s/ojas and read SETUP.md';
 window.render=function(t){
   $('ground').style.setProperty('--lx',(46+8*Math.sin(t/29.5*Math.PI))+'%');
@@ -139,10 +139,10 @@ window.render=function(t){
   if(t>=4&&t<8){fadeUp($('s2k'),t,4.15);fadeUp($('s2a'),t,4.45,.7,24);fadeUp($('s2b'),t,5.2)}
   if(t>=8&&t<14){fadeUp($('s3c'),t,8.15);type($('s3q'),$('s3caret'),Q1,t,8.6,40);
     const r=ramp(t,10.5,11.1);$('s3o').style.opacity=out(r);$('s3b').style.opacity=out(r);
-    $('s3f1').style.width=(94*out(ramp(t,10.6,11.4)))+'%';$('s3f2').style.width=(6*out(ramp(t,10.6,11.4)))+'%'}
+    $('s3f1').style.width=(90*out(ramp(t,10.6,11.4)))+'%';$('s3f2').style.width=(10*out(ramp(t,10.6,11.4)))+'%'}
   if(t>=14&&t<20){fadeUp($('s4c'),t,14.15);type($('s4q'),$('s4caret'),Q2,t,14.6,40);
     const r=ramp(t,16.5,17.1);$('s4o').style.opacity=out(r);$('s4b').style.opacity=out(r);
-    $('s4f1').style.width=(52*out(ramp(t,16.6,17.4)))+'%';$('s4f2').style.width=(48*out(ramp(t,16.6,17.4)))+'%'}
+    $('s4f1').style.width=(45*out(ramp(t,16.6,17.4)))+'%';$('s4f2').style.width=(55*out(ramp(t,16.6,17.4)))+'%'}
   if(t>=20&&t<24.5){fadeUp($('s5a'),t,20.15,.6,24);fadeUp($('s5b'),t,20.7)}
   if(t>=24.5){fadeUp($('logo2'),t,24.6,.8,10);fadeUp($('s6a'),t,24.9);fadeUp($('s6card'),t,25.4);type($('s6q'),$('s6caret'),P,t,25.7,30);fadeUp($('s6b'),t,27.1)}
 };

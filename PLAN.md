@@ -146,7 +146,7 @@ Design for the decision engine:
 5. **Ship as a tool.** `ojas decide` CLI, Python API, and a tiny MCP server, all running the nano or mini model locally (GGUF via llama.cpp on weak CPUs).
 
 ## Test box (EC2)
-- `bin/ojas-box start|stop|status|ssh|push|pull` drives instance `i-05f2b80545ebd7ccd` (g5.xlarge, us-east-1).
+- `bin/ojas-box start|stop|status|ssh|push|pull` drives the test instance (g5.xlarge, us-east-1; its ID lives in `~/.config/ojas/box.env`, outside the repo).
 - ~$1.02/h running, ~$6/month stopped (75 GB disk). Three auto-offs: EventBridge nightly stop 02:00 Chicago, 30-min idle alarm, 4-hour boot cap.
 - On the box, MLX CUDA needs the venv's NVIDIA libs on `LD_LIBRARY_PATH` (set in `.venv/bin/activate`).
 - Full test run: `scripts/run_tests_ec2.sh`.

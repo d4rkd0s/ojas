@@ -1,7 +1,8 @@
 // node render.mjs stills 0.5,3,... | node render.mjs video out.mp4 [fps] [dur]
 import { createRequire } from 'module';
 import { spawn } from 'child_process';
-const require = createRequire('/Users/loganschmidt/.local/mcp/playwright/node_modules/');
+// playwright-core: from $PLAYWRIGHT_NODE_MODULES if set, else resolved normally (npm i playwright-core)
+const require = createRequire(process.env.PLAYWRIGHT_NODE_MODULES ? process.env.PLAYWRIGHT_NODE_MODULES.replace(/\/?$/, '/') : import.meta.url);
 const { chromium } = require('playwright-core');
 const [mode, arg, fpsA, durA] = process.argv.slice(2);
 const url = 'file://' + new URL('../index.html', import.meta.url).pathname;
