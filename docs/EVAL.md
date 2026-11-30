@@ -7,6 +7,40 @@ Generated 2026-11-25 22:00 UTC by `scripts/eval/run_eval.py --merge data/eval/gp
 - Hosts: Linux x86_64, AMD EPYC 7R32, NVIDIA A10G; Linux x86_64, AMD EPYC 7R32, NVIDIA A10G
 - Thresholds: each model's own (its `ojas.json`, tuned on validation data by workstream C; engine defaults for base models). Never tuned on this gold set.
 
+## v1.2 (2026-11-30, not released)
+
+v1.2 continued from v1.1 on dataset v1.2 (docs/DATASET_V1_2.md): new program-labelled families (test-log
+layouts, files touched, knock-on effects, designed-ambiguous twins) and caller-label issue text, plus a
+v1.1 replay. Trained on an NVIDIA L4 (mini 1 epoch, nano 2 epochs with early stopping). Reports:
+docs/eval/v1.2/.
+
+Gate, right when it answers (coverage in brackets):
+
+| Gold set | mini v1.1 | mini v1.2 | nano v1.2 |
+|---|---|---|---|
+| v1 test (1,695) | **90.8 %** (96 %) | 88.9 % (99 %) | 87.5 % (91 %) |
+| v1.1 test (1,408) | 95.7 % (98 %) | 96.1 % (99.5 %) | 92.8 % (88 %) |
+| v1.1 probe (608, unseen formats) | 90.8 % (93 %) | 90.0 % (98 %) | 83.8 % (78 %) |
+| v1.2 test (1,140, new families) | 73.8 % (90 %) | **93.4 %** (83 %) | 85.8 % (71 %) |
+| v1.2 probe (432, unseen formats) | 76.8 % (86 %) | **88.5 %** (90 %) | 83.4 % (72 %) |
+| hand spot-check (21) | 17 right, 4 confidently wrong | 16 right, 3 confidently wrong | 15 right, 1 confidently wrong |
+
+Caller-supplied labels on unseen label sets (v1.2 probe, 72 clear + 8 ambiguous items), recomputed from the
+per-item probabilities: mini v1.1 is right 65 % when it answers at threshold 0.7; mini v1.2 83 %, nano v1.2
+87 %. The shipped v1.2 runs answered almost none of these because the tuned "label" threshold came out at
+1.00 (a threshold-sweep bug on an easy validation set), so their reported label coverage is near zero.
+
+Reading:
+- Gains: the new families (+20 points for mini), caller labels (+18 points at a sane threshold), and the
+  pytest progress-dots layout that v1.1 missed is now answered correctly.
+- Regressions: mini fell to 88.9 % on the v1 test (below the 90-95 % band) and its v1-test calibration
+  error rose from 0.018 to 0.040; "Does this diff only change test files?" on a tests-only diff turned
+  from yes 0.62 to no 0.72; "Will this break any existing reports?" (reports not shown) is still a
+  confident no.
+- nano kept its update-400 checkpoint: early stopping and best-checkpoint selection use validation loss,
+  which rose while accuracy kept climbing (0.84 at update 400, 0.89 at update 2,400).
+- Verdict: v1.2 is not released. v1.1.0 stays the public model. Fixes are in NEXT.md (v1.2.1).
+
 ## v1.1 (2026-11-26): what changed
 
 v1.1 continues training from the v1 weights on dataset v1.1 (docs/DATASET_V1_1.md): 14,000 yes/no items

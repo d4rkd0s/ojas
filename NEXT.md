@@ -46,6 +46,18 @@ before/after docs/EVAL.md (Logan, 2026-11-18).
    Logan records the voiceover, vertical cut only after he approves the final landscape draft).
 5. Claim the PyPI name, then publish; make the repo public only on Logan's word.
 
+## v1.2.1 plan (2026-11-30)
+v1.2 models are on the stopped box (`~/ws-v12/models`), results in docs/EVAL.md and docs/eval/v1.2/.
+Fix before the next release (training and tuning only; dataset v1.2 stays):
+1. Checkpoint selection and early stopping on validation answered-accuracy at the tuned threshold (or a
+   blend), not validation loss alone; nano lost 5 accuracy points to this.
+2. Threshold sweep for the "label" task: never return 1.00; require a minimum coverage, and build the
+   label validation set from several label sets per intent so it is not trivially easy.
+3. Hold the v1 skills: larger v1 replay share and/or lr 1e-5, and add the v1 test band (>= 90 %) to the
+   chain as a gate before anything is called a release candidate.
+4. Add the regressed hand checks ("only test files", "break existing reports") to the spot set.
+Queue it as one box chain (`bin/ojas-box queue`); estimate about 8 L4 box-hours, about $6.50.
+
 ## State 2026-11-26 (v1.1 done)
 v1.1 models are on Logan's Mac (`models/ojas-gate-{nano,mini}` + GGUFs; v1 kept in `models/v1/`, all
 gitignored) and on the stopped box under `~/ws-v11/models`. Results: docs/EVAL.md (v1.1 section) and

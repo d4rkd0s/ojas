@@ -3,6 +3,12 @@
 Ojas is released slowly, in small versions. Each release lists what changed and its measured before and
 after (docs/EVAL.md).
 
+## v1.2 (2026-11-30, not released)
+
+Trained and measured, held back: big gains on new change-reasoning families and caller labels, but mini fell
+below the accuracy band on the v1 test, the caller-label threshold tuned to 1.00, and nano kept an early
+checkpoint. See docs/EVAL.md (v1.2) and NEXT.md (v1.2.1).
+
 ## v1.1.0 (2026-11-29)
 
 First public release.

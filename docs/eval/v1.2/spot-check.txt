@@ -1,0 +1,66 @@
+mini v1.2 right 16/21, abstained 3, confidently wrong 3
+   OK  config lookup | Is the server port set to 9090? | gold yes | got yes 1.0
+   OK  config lookup | Is the server port set to 8080? | gold no | got no 0.99
+   OK  diff reasoning | Does this diff change the signature of get()? | gold yes | got yes 1.0
+   OK  diff reasoning | Does this diff change the signature of get()? | gold no | got no 1.0
+   OK  SQL migration | Does this migration drop a column? | gold yes | got yes 0.99
+   OK  SQL migration | Does this migration drop a column? | gold no | got no 1.0
+   OK  dependencies | Is requests pinned to an exact version? | gold yes | got yes 0.98
+   OK  dependencies | Is requests pinned to an exact version? | gold no | got no 0.99
+   OK  test log | Did any tests fail in this run? | gold yes | got yes 0.99
+   OK  test log | Did any tests fail in this run? | gold no | got no 0.99
+   BAD diff reasoning | Does this diff only change test files? | gold yes | got no 0.72
+   OK  diff reasoning | Does this diff only change test files? | gold no | got no 0.72
+   OK  stack trace | Is this error a KeyError? | gold yes | got yes 0.99
+   OK  stack trace | Is this error a missing-file error? | gold no | got no 0.9
+   OK  real-world | Is this migration safe to run during peak traffi | gold Ambiguous Input | got Ambiguous Input 0.51
+   BAD real-world | Will this break any existing reports? | gold Ambiguous Input | got no 0.85
+   OK  change-type | Add tests for empty input to the parser. | gold test | got test 1.0
+   BAD change-type | Strip whitespace before splitting. | gold bugfix | got refactor 0.48
+   OK  issue labels | Checkout button does nothing on Safari after the | gold bug report | got bug report 1.0
+   ABS issue labels | Could we export invoices as CSV as well as PDF? | gold feature request | got Ambiguous Input 0.87
+   ABS issue labels | How do I change the default currency for new inv | gold question | got Ambiguous Input 0.96
+nano v1.2 right 15/21, abstained 7, confidently wrong 1
+   OK  config lookup | Is the server port set to 9090? | gold yes | got yes 1.0
+   OK  config lookup | Is the server port set to 8080? | gold no | got no 0.99
+   OK  diff reasoning | Does this diff change the signature of get()? | gold yes | got yes 0.93
+   OK  diff reasoning | Does this diff change the signature of get()? | gold no | got no 0.99
+   OK  SQL migration | Does this migration drop a column? | gold yes | got yes 1.0
+   OK  SQL migration | Does this migration drop a column? | gold no | got no 0.98
+   OK  dependencies | Is requests pinned to an exact version? | gold yes | got yes 0.84
+   OK  dependencies | Is requests pinned to an exact version? | gold no | got no 0.89
+   OK  test log | Did any tests fail in this run? | gold yes | got yes 0.96
+   OK  test log | Did any tests fail in this run? | gold no | got no 0.99
+   ABS diff reasoning | Does this diff only change test files? | gold yes | got Ambiguous Input 0.53
+   ABS diff reasoning | Does this diff only change test files? | gold no | got Ambiguous Input 0.53
+   OK  stack trace | Is this error a KeyError? | gold yes | got yes 1.0
+   OK  stack trace | Is this error a missing-file error? | gold no | got no 0.92
+   OK  real-world | Is this migration safe to run during peak traffi | gold Ambiguous Input | got Ambiguous Input 0.54
+   OK  real-world | Will this break any existing reports? | gold Ambiguous Input | got Ambiguous Input 0.61
+   OK  change-type | Add tests for empty input to the parser. | gold test | got test 1.0
+   BAD change-type | Strip whitespace before splitting. | gold bugfix | got security 0.66
+   ABS issue labels | Checkout button does nothing on Safari after the | gold bug report | got Ambiguous Input 1.0
+   ABS issue labels | Could we export invoices as CSV as well as PDF? | gold feature request | got Ambiguous Input 0.9
+   ABS issue labels | How do I change the default currency for new inv | gold question | got Ambiguous Input 1.0
+mini v1.1 right 17/21, abstained 1, confidently wrong 4
+   OK  config lookup | Is the server port set to 9090? | gold yes | got yes 0.99
+   OK  config lookup | Is the server port set to 8080? | gold no | got no 0.99
+   OK  diff reasoning | Does this diff change the signature of get()? | gold yes | got yes 0.99
+   OK  diff reasoning | Does this diff change the signature of get()? | gold no | got no 1.0
+   OK  SQL migration | Does this migration drop a column? | gold yes | got yes 0.98
+   OK  SQL migration | Does this migration drop a column? | gold no | got no 1.0
+   OK  dependencies | Is requests pinned to an exact version? | gold yes | got yes 0.97
+   OK  dependencies | Is requests pinned to an exact version? | gold no | got no 0.94
+   BAD test log | Did any tests fail in this run? | gold yes | got no 0.83
+   OK  test log | Did any tests fail in this run? | gold no | got no 1.0
+   OK  diff reasoning | Does this diff only change test files? | gold yes | got yes 0.62
+   OK  diff reasoning | Does this diff only change test files? | gold no | got no 0.58
+   OK  stack trace | Is this error a KeyError? | gold yes | got yes 0.98
+   OK  stack trace | Is this error a missing-file error? | gold no | got no 0.95
+   OK  real-world | Is this migration safe to run during peak traffi | gold Ambiguous Input | got Ambiguous Input 0.55
+   BAD real-world | Will this break any existing reports? | gold Ambiguous Input | got no 0.98
+   OK  change-type | Add tests for empty input to the parser. | gold test | got test 1.0
+   OK  change-type | Strip whitespace before splitting. | gold bugfix | got bugfix 0.95
+   BAD issue labels | Checkout button does nothing on Safari after the | gold bug report | got question 0.81
+   BAD issue labels | Could we export invoices as CSV as well as PDF? | gold feature request | got question 1.0
+   OK  issue labels | How do I change the default currency for new inv | gold question | got question 0.96

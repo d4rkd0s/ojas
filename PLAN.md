@@ -172,3 +172,10 @@ answered; v1 test held (90.8 % both). GPU cost for v1.1 about $7.85; total about
 Lessons: the idle guard powered the box off mid-download (file copies look idle), so pull results inside the
 box job's lifetime or pause the guard; the trainer's serving check now compares raw scores (4808d66).
 
+## v1.2 results (2026-11-30)
+Trained on an NVIDIA L4 (g6.xlarge, $0.80/h) as one unattended box chain (ops/box); it resumed nothing,
+finished, and powered itself off; results stayed on the box disk because no GitHub write key was approved.
+Mixed outcome (docs/EVAL.md v1.2): new families +20 points, caller labels +18 points at a sane threshold, but
+v1 test 88.9 %, a 1.00 label threshold, and nano kept an early checkpoint. Held; v1.2.1 plan in NEXT.md.
+GPU cost about $6.80 (L4 8.5 h) plus small collection starts; total about $37 of the $50 cap.
+

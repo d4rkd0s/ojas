@@ -82,3 +82,9 @@ the band. Per the sizes decision, mini is the release candidate for every machin
 nano follows when it passes the probe. Remaining go-public work is release plumbing (model hosting and
 download, PyPI, repo clean-up), listed in NEXT.md.
 
+## Status (2026-11-30, v1.2 held)
+
+v1.1.0 is public (mini). v1.2 improved the new change-reasoning families and caller labels but regressed
+on the v1 test and shipped a broken caller-label threshold, so it is held; v1.2.1 fixes training and
+tuning (NEXT.md).
+
