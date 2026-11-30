@@ -136,8 +136,13 @@ def sweep(preds: Sequence[dict]) -> list[dict]:
     return rows
 
 
+MAX_THRESHOLD = 0.95  # a tuned threshold above this answers almost nothing on unseen inputs
+MIN_COVERAGE = 0.5    # used for caller labels: answer at least half the clear val items
+
+
 def pick_threshold(
-    preds: Sequence[dict], target: float = 0.92, metric: str = "accuracy_answered"
+    preds: Sequence[dict], target: float = 0.92, metric: str = "accuracy_answered",
+    max_threshold: float = MAX_THRESHOLD, min_coverage: float = 0.0,
 ) -> dict:
     """Most-coverage threshold whose `metric` on val reaches `target`.
 
@@ -147,12 +152,14 @@ def pick_threshold(
     table = sweep(preds)
     if not table:
         return {"threshold": None, "met": False, "row": None, "table": []}
-    ok = [r for r in table if r[metric] is not None and r[metric] >= target and r["answered_clear"]]
+    usable = [r for r in table if r["threshold"] <= max_threshold
+              and (r["coverage"] or 0.0) >= min_coverage] or table
+    ok = [r for r in usable if r[metric] is not None and r[metric] >= target and r["answered_clear"]]
     if ok:
         best = max(ok, key=lambda r: (r["coverage"] or 0.0, -r["threshold"]))
         met = True
     else:
-        scored = [r for r in table if r[metric] is not None]
+        scored = [r for r in usable if r[metric] is not None]
         if not scored:
             best, met = table[-1], False
         else:
@@ -163,4 +170,5 @@ def pick_threshold(
     below = [r["threshold"] for r in table if r["threshold"] < best["threshold"]]
     lower = max(below) if below else 1.0 / k
     thr = (best["threshold"] + lower) / 2 if lower < best["threshold"] else best["threshold"]
+    thr = min(thr, max_threshold)
     return {"threshold": thr, "met": met, "row": best, "table": table}

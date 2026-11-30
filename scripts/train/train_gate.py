@@ -66,6 +66,8 @@ def parse_args(argv=None):
     ap.add_argument("--clip", type=float, default=1.0, help="global grad-norm clip (0 = off)")
     ap.add_argument("--eval-every", type=int, default=400, help="updates between val evals")
     ap.add_argument("--patience", type=int, default=5, help="evals without improvement to stop")
+    ap.add_argument("--select-by", choices=["nll", "acc"], default="nll",
+                    help="metric for best checkpoint and early stopping (val loss or val accuracy)")
     ap.add_argument("--min-delta", type=float, default=1e-3)
     ap.add_argument("--ckpt-every", type=int, default=200, help="updates between checkpoints")
     ap.add_argument("--eval-batch", type=int, default=16)
@@ -293,9 +295,14 @@ def train(a) -> dict:
                "val_acc": ev["acc"], "tasks": ev["tasks"], "tag": tag,
                "lr": float(sched(mx.array(state["update"]))), "elapsed_s": round(state["elapsed_s"], 1)}
         state["history"].append({k: rec[k] for k in ("update", "val_nll", "val_acc")})
-        improved = state["best_nll"] is None or ev["nll"] < state["best_nll"] - a.min_delta
+        if getattr(a, "select_by", "nll") == "acc":
+            best_acc = state.get("best_acc")
+            improved = best_acc is None or ev["acc"] > best_acc + a.min_delta
+        else:
+            improved = state["best_nll"] is None or ev["nll"] < state["best_nll"] - a.min_delta
         if improved:
             state["best_nll"], state["best_update"], state["bad_evals"] = ev["nll"], state["update"], 0
+            state["best_acc"] = ev["acc"]
             save_weights(model, a.work / "best" / "weights.safetensors")
         else:
             state["bad_evals"] += 1
@@ -397,8 +404,9 @@ def finalize(a) -> dict:
     for task in sorted({it["task"] for it in items}):
         ti = [it for it in items if it["task"] == task]
         target = a.target_acc if task == "gate" else a.pack_target_acc
-        raw = tcalib.pick_threshold(tcalib.to_preds(ti, None), target, a.select_metric)
-        cal = tcalib.pick_threshold(tcalib.to_preds(ti, temps), target, a.select_metric)
+        cov = tcalib.MIN_COVERAGE if task == "label" else 0.0
+        raw = tcalib.pick_threshold(tcalib.to_preds(ti, None), target, a.select_metric, min_coverage=cov)
+        cal = tcalib.pick_threshold(tcalib.to_preds(ti, temps), target, a.select_metric, min_coverage=cov)
         if raw["threshold"] is not None:
             thr_raw[task] = raw["threshold"]
         if cal["threshold"] is not None:

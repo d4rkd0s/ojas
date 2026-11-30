@@ -337,3 +337,15 @@ def test_caller_label_task_has_unit_temperature_and_valid_ojas_json():
     items = [{"task": "label", "gold": "a", "options": ["a", "b"], "scores": [0.0, -3.0]}] * 30
     temps, info = tcalib.fit_temperatures(items)
     assert temps["label"] == 1.0 and info["label"]["source"].startswith("fixed")
+
+
+def test_pick_threshold_never_returns_near_one_and_keeps_coverage():
+    import sys
+    sys.path.insert(0, "scripts/train")
+    import tcalib
+    # all items right and all extremely confident: an unguarded sweep can land at ~1.0
+    preds = [{"task": "label", "gold": "a", "options": ["a", "b", "c"], "probs": [0.9999, 5e-5, 5e-5],
+              "ambiguous": False} for _ in range(40)]
+    out = tcalib.pick_threshold(preds, 0.92, min_coverage=tcalib.MIN_COVERAGE)
+    assert out["threshold"] is not None and out["threshold"] <= tcalib.MAX_THRESHOLD
+    assert out["row"]["coverage"] >= tcalib.MIN_COVERAGE
