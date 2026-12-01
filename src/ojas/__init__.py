@@ -13,7 +13,7 @@ Importing `ojas` is dependency-free and fast: `gate`, `label` and `Engine` load 
 
 from __future__ import annotations
 
-__version__ = "1.1.0"
+__version__ = "1.2.1"
 
 # Retired 2-3 sentence answer mode (research only; scripts/eval_format.py still reads it).
 SYSTEM_PROMPT = (

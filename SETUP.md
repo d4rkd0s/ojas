@@ -35,8 +35,8 @@ Pick one line:
 
 Not sure? Run `uname -m` (Mac/Linux). `arm64` on a Mac means Apple Silicon.
 
-No clone needed if you only want the tool: `pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"`
-(Apple Silicon) or `pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"` (everything else).
+No clone needed if you only want the tool: `pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"`
+(Apple Silicon) or `pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"` (everything else).
 
 Check: `ojas --version` prints `ojas 1.1.0`, and `ojas --tier` prints the model this machine will use
 (always `ojas-gate-mini`; MLX on Apple Silicon, llama.cpp elsewhere).
@@ -48,7 +48,7 @@ ojas gate "Is water wet?"
 echo "exit code: $?"
 ```
 
-The first run downloads the model once, with progress on the screen, from the v1.1.0 GitHub release:
+The first run downloads the model once, with progress on the screen, from the v1.2.1 GitHub release:
 
 | Machine | Download | Disk |
 |---|---|---|
@@ -61,7 +61,7 @@ before use. An interrupted download resumes where it stopped. To fetch ahead of 
 Then you get one line such as `yes 0.81` or `Ambiguous Input (yes 0.55, no 0.45)`. Exit code 0 means it
 decided, 3 means it abstained.
 
-v1.1 ships one model, `ojas-gate-mini`. The smaller `ojas-gate-nano` is held until v1.2 and does not
+v1.2.1 ships one model, `ojas-gate-mini`. The smaller `ojas-gate-nano` is held until the next trained release (2027) and does not
 download; asking for it says so.
 
 Offline machine: run `ojas download` on a connected one and copy `~/.cache/ojas/models` across, then

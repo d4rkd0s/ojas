@@ -1,14 +1,14 @@
 {
  "format": 1,
- "release": "v1.1.0",
- "base_url": "https://github.com/d4rkd0s/ojas/releases/download/v1.1.0",
+ "release": "v1.2.1",
+ "base_url": "https://github.com/d4rkd0s/ojas/releases/download/v1.2.1",
  "models": {
   "ojas-gate-mini": {
-   "version": "1.1.0",
+   "version": "1.2.1",
    "status": "released",
    "assets": [
     {
-     "name": "ojas-gate-mini-v1.1.0-mlx.tar.gz",
+     "name": "ojas-gate-mini-v1.2.1-mlx.tar.gz",
      "backend": "mlx",
      "role": "archive",
      "dest": "ojas-gate-mini",
@@ -27,29 +27,29 @@
       "NOTICE",
       "calibration.json"
      ],
-     "size": 1344422622,
-     "sha256": "a6d762adc0c58139ca8559375d6379ab0516d579b1677664c3991be19edbaa4f"
+     "size": 1344630973,
+     "sha256": "3bdba7973f5f8876dc9fa2dd9959251dba0fb6682c849c4b2d4300ec14553879"
     },
     {
-     "name": "ojas-gate-mini-v1.1.0-Q8_0.gguf",
+     "name": "ojas-gate-mini-v1.2.1-Q8_0.gguf",
      "backend": "llamacpp",
      "role": "gguf",
      "quant": "Q8_0",
      "dest": "ojas-gate-mini-Q8_0.gguf",
      "size": 386404896,
-     "sha256": "715e3172a4869e3a681fcfce4effac59dd2e86e7ea4bb397981db0717e9f8e97"
+     "sha256": "75dc6db4a533314a612181ba08c6e8cce2771811fa4ff42233222e7ee176fa86"
     },
     {
-     "name": "ojas-gate-mini-v1.1.0-Q4_0.gguf",
+     "name": "ojas-gate-mini-v1.2.1-Q4_0.gguf",
      "backend": "llamacpp",
      "role": "gguf",
      "quant": "Q4_0",
      "dest": "ojas-gate-mini-Q4_0.gguf",
      "size": 229118496,
-     "sha256": "80c2a64d7047ff8c5d5981931094fb63dc076c804a4c9d7f517b68d80b2ff405"
+     "sha256": "fd155249652f20fa45e12d2b7db7ee440a25cf4a1786c1bb8d9a484a974d2fe2"
     },
     {
-     "name": "ojas-gate-mini-v1.1.0-tokenizer.json",
+     "name": "ojas-gate-mini-v1.2.1-tokenizer.json",
      "backend": "llamacpp",
      "role": "tokenizer",
      "dest": "ojas-gate-mini-tokenizer.json",
@@ -57,15 +57,15 @@
      "sha256": "7e0b8f35ca7f836d92d824d9e3db5747c22d9a1e2753ccf2ec9af24a8614e979"
     },
     {
-     "name": "ojas-gate-mini-v1.1.0-ojas.json",
+     "name": "ojas-gate-mini-v1.2.1-ojas.json",
      "backend": "llamacpp",
      "role": "meta",
      "dest": "ojas-gate-mini/ojas.json",
-     "size": 5551,
-     "sha256": "dcc22f253cd6522e23fe00e9707f529a6b61cacee174ba980b875fe560ddf45e"
+     "size": 7001,
+     "sha256": "cf3f66d61bc395a0ee905ec4a9240c15488b99e13abe61a308795e8c237ad6d0"
     },
     {
-     "name": "ojas-gate-mini-v1.1.0-LICENSE.txt",
+     "name": "ojas-gate-mini-v1.2.1-LICENSE.txt",
      "backend": "llamacpp",
      "role": "meta",
      "dest": "ojas-gate-mini/LICENSE",
@@ -73,18 +73,18 @@
      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     {
-     "name": "ojas-gate-mini-v1.1.0-NOTICE.txt",
+     "name": "ojas-gate-mini-v1.2.1-NOTICE.txt",
      "backend": "llamacpp",
      "role": "meta",
      "dest": "ojas-gate-mini/NOTICE",
-     "size": 550,
-     "sha256": "398e38fcadf4840e9e5472019d024eba96a78d53fc02e3f5c20c89017fc46328"
+     "size": 552,
+     "sha256": "ad0c28c17a79488a5015b324aed729eb0495559c411d7ea35903aefd915212c7"
     }
    ]
   },
   "ojas-gate-nano": {
    "status": "held",
-   "until": "v1.2"
+   "until": "the next trained release (2027)"
   }
  }
 }

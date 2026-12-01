@@ -271,7 +271,7 @@ def test_resolve_no_base_fallback_and_hf_id(tmp_path, monkeypatch):
         B.resolve_model(None, backend="llamacpp", quant="Q8_0")
     with pytest.raises(FileNotFoundError):
         B.resolve_model("ojas-gate-mini", allow_fallback=False, backend="llamacpp")
-    with pytest.raises(D.ModelHeld, match="held until v1.2"):
+    with pytest.raises(D.ModelHeld, match="held until the next trained release"):
         B.resolve_model("ojas-gate-nano", backend="llamacpp")
     with pytest.raises(FileNotFoundError):
         B.resolve_model("no-such-model")

@@ -3,12 +3,14 @@
 Ojas is released slowly, in small versions. Each release lists what changed and its measured before and
 after (docs/EVAL.md).
 
-## v1.2.1 (2026-11-30, not released yet)
+## v1.2.1 (2026-12-01)
 
 mini v1.2.1: level with v1.1 on the v1 test at equal coverage, better on every newer set (v1.2 test +18
 points, caller labels +27 points on unseen label sets, 1 confident error in 21 hand checks against 4).
-Release gate failed by 0.2 points at its own threshold; release pending the owner's decision on the gate
-rule. nano held.
+Released after the release gate was changed (Logan, 2026-12-01) to compare models at matched coverage, the
+same share of questions answered: at v1.1's coverage mini v1.2.1 is equal or better on all five gold sets
+(docs/eval/v1.2.1/gate.md). nano held. Installs from v1.1.0 upgrade on first use (install record with
+sha256 per file).
 
 ## v1.2 (2026-11-30, not released)
 

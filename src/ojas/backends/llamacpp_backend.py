@@ -115,7 +115,7 @@ def pick_tier(machine: str | None = None, flags: set[str] | None = None,
               ram: float | None = None, plat: str | None = None) -> tuple[str, str, str]:
     """(model name, backend, quant) this machine should run. Arguments override detection (tests).
 
-    Every machine runs ojas-gate-mini (v1.1; nano is held until v1.2). Apple Silicon: MLX.
+    Every machine runs ojas-gate-mini (v1.2.1; nano is held until the next trained release). Apple Silicon: MLX.
     Everywhere else llama.cpp at Q8_0, except SSE-only x86 (old Celerons), which gets Q4_0, the
     only common quant with a fast SSSE3 kernel in ggml. x86 whose flags could not be detected
     (empty set) is treated as AVX2: Q8_0 still runs on an SSE-only CPU, only slower, while

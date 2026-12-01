@@ -9,8 +9,8 @@ on any other CPU, down to SSE-only x86. CC0.
 Ojas 1.1.0 installs from the GitHub repo (it is not on PyPI yet):
 
 ```
-pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"   # Apple Silicon Macs (MLX)
-pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"   # Linux, Windows, Intel Macs (llama.cpp)
+pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"   # Apple Silicon Macs (MLX)
+pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"   # Linux, Windows, Intel Macs (llama.cpp)
 ```
 
 From a checkout: `pip install -e '.[mlx]'` or `pip install -e '.[cpu]'`. Plain `ojas` (no extra)
@@ -113,7 +113,7 @@ If `ojas` is in a virtualenv, give the full path to its `bin/ojas`. Tool argumen
 ## Models
 
 v1.1 ships one model, `ojas-gate-mini` (trained from SmolLM2-360M-Instruct), the default
-everywhere. `ojas-gate-nano` (SmolLM2-135M) is held until v1.2: it is not downloadable, and asking
+everywhere. `ojas-gate-nano` (SmolLM2-135M) is held until the next trained release (2027): it is not downloadable, and asking
 for it without local files says so. If you have nano files yourself, `--model /path/to/ojas-gate-nano`
 or a copy in `$OJAS_HOME/models/ojas-gate-nano` still works.
 
@@ -125,16 +125,16 @@ A model is a Hugging Face style dir (what `mlx_lm.load` reads) plus `ojas.json`
 Lookup order: `--model` / `model=` (a path), `$OJAS_MODEL`, `$OJAS_HOME/models/<name>`
 (default `~/.cache/ojas/models`), the repo's `models/`, then download.
 
-**Download.** The files are assets of the [v1.1.0 GitHub release](https://github.com/d4rkd0s/ojas/releases/tag/v1.1.0),
+**Download.** The files are assets of the [v1.2.1 GitHub release](https://github.com/d4rkd0s/ojas/releases/tag/v1.2.1),
 listed with their sizes and sha256 in the packaged `ojas/models.json`. On first use Ojas fetches
 only what this machine's backend needs into `$OJAS_HOME/models`:
 
 | Backend | Release asset | Size | Installed as |
 |---|---|---|---|
-| MLX | `ojas-gate-mini-v1.1.0-mlx.tar.gz` | 1.3 GB (1.5 GB unpacked) | `ojas-gate-mini/` |
-| llama.cpp | `ojas-gate-mini-v1.1.0-Q8_0.gguf` | 386 MB | `ojas-gate-mini-Q8_0.gguf` |
-| llama.cpp, SSE-only | `ojas-gate-mini-v1.1.0-Q4_0.gguf` | 229 MB | `ojas-gate-mini-Q4_0.gguf` |
-| llama.cpp | `ojas-gate-mini-v1.1.0-tokenizer.json` | 1.6 MB | `ojas-gate-mini-tokenizer.json` |
+| MLX | `ojas-gate-mini-v1.2.1-mlx.tar.gz` | 1.3 GB (1.5 GB unpacked) | `ojas-gate-mini/` |
+| llama.cpp | `ojas-gate-mini-v1.2.1-Q8_0.gguf` | 386 MB | `ojas-gate-mini-Q8_0.gguf` |
+| llama.cpp, SSE-only | `ojas-gate-mini-v1.2.1-Q4_0.gguf` | 229 MB | `ojas-gate-mini-Q4_0.gguf` |
+| llama.cpp | `ojas-gate-mini-v1.2.1-tokenizer.json` | 1.6 MB | `ojas-gate-mini-tokenizer.json` |
 | llama.cpp | `-ojas.json`, `-LICENSE.txt`, `-NOTICE.txt` | 17 KB | `ojas-gate-mini/` |
 
 Progress goes to stderr. Each file downloads to `<file>.part`, resumes from there if interrupted,

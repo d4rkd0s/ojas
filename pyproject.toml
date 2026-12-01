@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ojas"
-version = "1.1.0"
+version = "1.2.1"
 description = "A local decision engine: a fast, honest yes, no, or label, with its confidence, on any machine."
 readme = "README.md"
 requires-python = ">=3.9"

@@ -105,12 +105,36 @@ def asset_path(asset: dict, root: Path | None = None) -> Path:
     return (root or models_dir()) / asset["dest"]
 
 
-def is_present(asset: dict, root: Path | None = None) -> bool:
-    """An asset is in place when its destination exists (for an archive: every file it holds)."""
+RECORD = ".installed.json"  # {asset dest: sha256 of the release asset installed there}
+
+
+def _record(root: Path) -> dict:
+    try:
+        return json.loads((root / RECORD).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _remember(root: Path, asset: dict) -> None:
+    rec = _record(root)
+    rec[asset["dest"]] = asset["sha256"]
+    tmp = root / (RECORD + ".tmp")
+    tmp.write_text(json.dumps(rec, indent=1, sort_keys=True))
+    os.replace(tmp, root / RECORD)
+
+
+def files_exist(asset: dict, root: Path | None = None) -> bool:
+    """The destination exists (for an archive: every file it holds), whatever release it came from."""
     dest = asset_path(asset, root)
     if asset["role"] == "archive":
         return dest.is_dir() and all((dest / f).is_file() for f in asset["files"])
     return dest.is_file()
+
+
+def is_present(asset: dict, root: Path | None = None) -> bool:
+    """In place AND recorded as this exact release asset, so a newer release replaces older files."""
+    root = Path(root) if root else models_dir()
+    return files_exist(asset, root) and _record(root).get(asset["dest"]) == asset["sha256"]
 
 
 def missing(name: str, backend: str, quant: str = "Q8_0", root: Path | None = None) -> list[dict]:
@@ -220,9 +244,8 @@ def _install_archive(asset: dict, archive: Path, root: Path) -> None:
             src, dst = top / f, dest / f
             if not src.is_file():
                 raise DownloadError(f"{archive.name} is missing {f}")
-            if not dst.exists():
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                os.replace(src, dst)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(src, dst)  # replaces files from an older release
 
 
 def manual_hint(assets: list[dict], manifest: dict, root: Path) -> str:
@@ -242,6 +265,10 @@ def fetch_asset(asset: dict, manifest: dict, root: Path) -> Path:
     """Download, verify and install one asset (no-op when present). Returns its destination."""
     dest = asset_path(asset, root)
     if is_present(asset, root):
+        return dest
+    if asset["role"] != "archive" and dest.is_file() and dest.stat().st_size == int(asset["size"]) \
+            and _sha256(dest) == asset["sha256"]:
+        _remember(root, asset)  # placed by hand from the manual instructions: adopt, no download
         return dest
     root.mkdir(parents=True, exist_ok=True)
     url = f"{base_url(manifest)}/{asset['name']}"
@@ -264,16 +291,14 @@ def fetch_asset(asset: dict, manifest: dict, root: Path) -> Path:
                 f"{asset['name']} failed its checksum (sha256 {got}, expected {asset['sha256']}); "
                 "the partial file was deleted, run the command again to retry.\n"
                 + manual_hint([asset], manifest, root))
-        if final.exists() and asset["role"] != "archive":
-            part.unlink(missing_ok=True)  # never overwrite a file already in place
-            return dest
-        os.replace(part, final)
+        os.replace(part, final)  # verified; replaces a file from an older release
     if asset["role"] == "archive":
         if _sha256(final) != asset["sha256"]:
             final.unlink()
             raise DownloadError(f"{final} failed its checksum; deleted, run again to retry")
         _install_archive(asset, final, root)
         final.unlink()
+    _remember(root, asset)
     return dest
 
 
@@ -287,6 +312,10 @@ def ensure(name: str, backend: str, quant: str = "Q8_0", root: Path | None = Non
     todo = [a for a in assets if not is_present(a, root)]
     if todo:
         total = sum(int(a["size"]) for a in todo)
+        if offline() and all(files_exist(a, root) for a in todo):
+            print(f"ojas: {name} on disk is from an older release; OJAS_OFFLINE is set, so it is "
+                  "used as is (run `ojas download` online to update)", file=sys.stderr)
+            return root / name
         if offline():
             raise DownloadError(
                 f"{name} ({backend}) is not downloaded and OJAS_OFFLINE is set, so Ojas will not "

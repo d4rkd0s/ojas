@@ -39,7 +39,7 @@ MLX_FILES = [
 ]
 META = [("ojas.json", "ojas.json"), ("LICENSE", "LICENSE.txt"), ("NOTICE", "NOTICE.txt")]
 QUANTS = ("Q8_0", "Q4_0")
-HELD = {"ojas-gate-nano": "v1.2"}
+HELD = {"ojas-gate-nano": "the next trained release (2027)"}
 FIXED_MTIME = 1764374400  # 2025-11-29 00:00 UTC; any constant keeps the archive reproducible
 
 

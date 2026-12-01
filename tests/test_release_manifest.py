@@ -22,14 +22,14 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 def test_manifest_schema():
     m = D.load_manifest()
-    assert m["format"] == 1 and m["release"] == f"v{ojas.__version__}" == "v1.1.0"
-    assert m["base_url"] == "https://github.com/d4rkd0s/ojas/releases/download/v1.1.0"
+    assert m["format"] == 1 and m["release"] == f"v{ojas.__version__}"
+    assert m["base_url"] == f"https://github.com/d4rkd0s/ojas/releases/download/v{ojas.__version__}"
     mini = m["models"]["ojas-gate-mini"]
-    assert mini["status"] == "released" and mini["version"] == "1.1.0"
+    assert mini["status"] == "released" and mini["version"] == ojas.__version__
     names, dests = set(), set()
     for a in mini["assets"]:
         assert set(a) >= {"name", "backend", "role", "dest", "size", "sha256"}
-        assert a["name"].startswith("ojas-gate-mini-v1.1.0-") and "/" not in a["name"]
+        assert a["name"].startswith(f"ojas-gate-mini-v{ojas.__version__}-") and "/" not in a["name"]
         assert HEX64.match(a["sha256"]) and isinstance(a["size"], int) and a["size"] > 0
         assert a["backend"] in ("mlx", "llamacpp")
         assert not Path(a["dest"]).is_absolute() and ".." not in Path(a["dest"]).parts
@@ -41,18 +41,19 @@ def test_manifest_schema():
                      ("llamacpp", "gguf", "Q4_0"), ("llamacpp", "tokenizer", None),
                      ("llamacpp", "meta", None)}
     arch = next(a for a in mini["assets"] if a["role"] == "archive")
-    assert arch["name"] == "ojas-gate-mini-v1.1.0-mlx.tar.gz" and arch["dest"] == "ojas-gate-mini"
+    assert arch["name"] == f"ojas-gate-mini-v{ojas.__version__}-mlx.tar.gz" and arch["dest"] == "ojas-gate-mini"
     for f in ("config.json", "tokenizer.json", "model.safetensors", "ojas.json", "LICENSE",
               "NOTICE", "calibration.json"):
         assert f in arch["files"]
     meta = {a["dest"] for a in mini["assets"] if a["role"] == "meta"}
     assert meta == {"ojas-gate-mini/ojas.json", "ojas-gate-mini/LICENSE", "ojas-gate-mini/NOTICE"}
-    assert m["models"]["ojas-gate-nano"] == {"status": "held", "until": "v1.2"}
+    assert m["models"]["ojas-gate-nano"] == {"status": "held", "until": "the next trained release (2027)"}
 
 
 def test_manifest_is_package_data():
     text = (ROOT / "pyproject.toml").read_text()
-    assert '"models.json"' in text and 'version = "1.1.0"' in text
+    import ojas
+    assert '"models.json"' in text and f'version = "{ojas.__version__}"' in text
     assert D.MANIFEST == Path(D.__file__).with_name("models.json") and D.MANIFEST.is_file()
 
 
@@ -62,7 +63,7 @@ def test_select_assets():
     assert "ojas-gate-mini-tokenizer.json" in q8 and "ojas-gate-mini/ojas.json" in q8
     assert [a["role"] for a in D.select_assets("ojas-gate-mini", "mlx")] == ["archive"]
     assert len(D.select_assets("ojas-gate-mini", "all")) == 7
-    with pytest.raises(D.ModelHeld, match="held until v1.2"):
+    with pytest.raises(D.ModelHeld, match="held until the next trained release"):
         D.select_assets("ojas-gate-nano", "mlx")
     with pytest.raises(D.DownloadError):
         D.select_assets("ojas-gate-giant", "mlx")
@@ -97,9 +98,9 @@ def test_nano_held_message(tmp_path, monkeypatch, capsys):
     api.clear_cache()
     code = cli.main(["gate", "--model", "ojas-gate-nano", "--backend", "llamacpp", "Is it?"])
     err = capsys.readouterr().err
-    assert code == 1 and "ojas-gate-nano is held until v1.2" in err and "ojas-gate-mini" in err
+    assert code == 1 and "ojas-gate-nano is held until the next trained release" in err and "ojas-gate-mini" in err
     code = cli.main(["download", "--model", "ojas-gate-nano", "--backend", "llamacpp"])
-    assert code == 1 and "held until v1.2" in capsys.readouterr().err
+    assert code == 1 and "held until the next trained release" in capsys.readouterr().err
 
 
 def test_nano_still_usable_when_local(tmp_path, monkeypatch):

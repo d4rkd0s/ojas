@@ -15,18 +15,19 @@ Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical ques
 **yes** or **no**, or picks a **label**, and tells you how sure it is. When it isn't sure, it says
 **Ambiguous Input** instead of guessing. It runs on your own computer and never writes essays.
 
-> **Status: v1.1 released: mini model, downloads on first use.** See [SETUP.md](SETUP.md).
+> **Status: v1.2.1 released: mini model, downloads on first use.** See [SETUP.md](SETUP.md).
 
 ## What it does
 
 | Ask | Ojas answers |
 |---|---|
 | `git diff \| ojas gate "Does this diff change a public API?"` (a diff that adds a parameter) | `yes 0.90` |
-| `ojas gate "Does this migration rename a column?" < 0042.sql` | `yes 0.98` |
-| `ojas gate "Is this migration safe to run during peak traffic?" < 0042.sql` | `Ambiguous Input (yes 0.45, no 0.55)` |
-| `ojas label --pack change-type "Fix typo in the README install section"` | `docs 0.96` |
+| `ojas gate "Does this migration rename a column?" < 0042.sql` | `yes 1.00` |
+| `ojas gate "Is this migration safe to run during peak traffic?" < 0042.sql` | `Ambiguous Input (yes 0.49, no 0.51)` |
+| `ojas label --labels "bug report,feature request,question" "Checkout button does nothing on Safari after the last update"` | `bug report 1.00` |
+| `ojas label --pack change-type "Fix typo in the README install section"` | `docs 0.99` |
 
-The number is the confidence, from 0 to 1. These are real answers from the mini model, v1.1.
+The number is the confidence, from 0 to 1. These are real answers from the mini model, v1.2.1.
 
 ## How fast is it?
 
@@ -57,8 +58,8 @@ clone d4rkd0s/ojas and read SETUP.md
 
 ```
 python3 -m venv .venv && . .venv/bin/activate
-pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"   # Apple Silicon Mac
-pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.1.0"   # Windows, Linux or Intel Mac
+pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"   # Apple Silicon Mac
+pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"   # Windows, Linux or Intel Mac
 ojas gate "Is the sky blue?"     # the first run downloads the model (390 MB, or 1.3 GB on a Mac)
 ```
 

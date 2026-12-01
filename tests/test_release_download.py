@@ -205,14 +205,45 @@ def test_full_size_part_is_verified_not_refetched(release, server, tmp_path):
     assert (home / f"{NAME}-Q8_0.gguf").read_bytes() == body
 
 
-def test_existing_file_is_never_overwritten(release, server, tmp_path):
+def test_identical_file_placed_by_hand_is_adopted_not_downloaded(release, server, tmp_path):
     home = _home(tmp_path)
     home.mkdir(parents=True)
-    mine = home / f"{NAME}-Q8_0.gguf"
-    mine.write_bytes(b"my own export")
+    (home / f"{NAME}-Q8_0.gguf").write_bytes(release[2][f"{NAME}-v1.1.0-Q8_0.gguf"])
     D.ensure(NAME, "llamacpp", "Q8_0")
-    assert mine.read_bytes() == b"my own export"
     assert not [r for r in server.requests if r["path"].endswith("Q8_0.gguf")]
+    assert json.loads((home / D.RECORD).read_text())[f"{NAME}-Q8_0.gguf"]
+
+
+def test_file_from_an_older_release_is_replaced(release, server, tmp_path):
+    home = _home(tmp_path)
+    home.mkdir(parents=True)
+    old = home / f"{NAME}-Q8_0.gguf"
+    old.write_bytes(b"weights from an older release")
+    D.ensure(NAME, "llamacpp", "Q8_0")
+    assert old.read_bytes() == release[2][f"{NAME}-v1.1.0-Q8_0.gguf"]
+
+
+def test_older_mlx_install_is_upgraded_and_recorded(release, server, tmp_path):
+    home = _home(tmp_path)
+    (home / NAME).mkdir(parents=True)
+    for f in MLX_FILES:
+        (home / NAME / f).write_bytes(b"old")
+    D.ensure(NAME, "mlx")
+    assert (home / NAME / "ojas.json").read_bytes() != b"old"
+    n = len(server.requests)
+    D.ensure(NAME, "mlx")  # recorded now: no second download
+    assert len(server.requests) == n
+
+
+def test_offline_uses_an_older_install_with_a_warning(release, server, tmp_path, monkeypatch, capsys):
+    home = _home(tmp_path)
+    (home / NAME).mkdir(parents=True)
+    for f in MLX_FILES:
+        (home / NAME / f).write_bytes(b"old")
+    monkeypatch.setenv("OJAS_OFFLINE", "1")
+    assert D.ensure(NAME, "mlx") == home / NAME
+    assert "older release" in capsys.readouterr().err
+    assert not server.requests
 
 
 def test_offline_mode_raises_with_manual_urls(release, server, tmp_path, monkeypatch):

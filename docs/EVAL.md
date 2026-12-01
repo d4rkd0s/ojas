@@ -27,7 +27,17 @@ validation). Continued from v1.1. Reports, release gate and spot-check: docs/eva
 | hand spot-check (21): right / confidently wrong | | 17 / 4 | 16 / 3 | **18 / 1** |
 | calibration error, v1 test | | 0.017 | 0.040 | 0.029 |
 
-### Release gate: FAIL for both models (docs/eval/v1.2.1/gate.md)
+### Release gate, matched coverage (rule adopted 2026-12-01): mini PASS, nano FAIL
+
+| Gold set | coverage (v1.1's) | mini v1.1 | mini v1.2.1 |
+|---|---|---|---|
+| v1 test | 96 % | 90.8 % | 90.9 % |
+| v1.1 test | 98 % | 95.7 % | 97.5 % |
+| v1.1 probe | 93 % | 90.8 % | 92.2 % |
+| v1.2 test | 89 % | 73.8 % | 90.1 % |
+| v1.2 probe | 86 % | 77.0 % | 91.9 % |
+
+### First gate run (own-threshold rule): FAIL for both models
 
 The gate compares each model at its own tuned threshold. mini v1.2.1 misses the v1-test floor by 0.2
 points (89.8 % against 90 %) while answering 99 % of questions, against v1.1's 96 %. Compared at the same
