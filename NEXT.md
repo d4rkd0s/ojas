@@ -46,6 +46,13 @@ before/after docs/EVAL.md (Logan, 2026-11-18).
    Logan records the voiceover, vertical cut only after he approves the final landscape draft).
 5. Claim the PyPI name, then publish; make the repo public only on Logan's word.
 
+## After v1.2.1 (2026-11-30 evening)
+Release gate failed narrowly for mini (docs/EVAL.md v1.2.1). Logan decides: (a) keep the own-threshold gate and
+retune mini's validation target (CPU-only re-finalize, no GPU), or (b) adopt matched-coverage comparison and
+release mini v1.2.1 via the v1.1.0 process (GitHub release assets, manifest, CHANGELOG, tag v1.2.1).
+v1.2.1 models are on the stopped box (`~/ws-v121/models`); the Mac copy is incomplete. GPU budget is nearly
+used (about $47 of $50).
+
 ## v1.2.1 plan (2026-11-30)
 v1.2 models are on the stopped box (`~/ws-v12/models`), results in docs/EVAL.md and docs/eval/v1.2/.
 Fix before the next release (training and tuning only; dataset v1.2 stays):

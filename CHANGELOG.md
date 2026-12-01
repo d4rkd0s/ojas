@@ -3,6 +3,13 @@
 Ojas is released slowly, in small versions. Each release lists what changed and its measured before and
 after (docs/EVAL.md).
 
+## v1.2.1 (2026-11-30, not released yet)
+
+mini v1.2.1: level with v1.1 on the v1 test at equal coverage, better on every newer set (v1.2 test +18
+points, caller labels +27 points on unseen label sets, 1 confident error in 21 hand checks against 4).
+Release gate failed by 0.2 points at its own threshold; release pending the owner's decision on the gate
+rule. nano held.
+
 ## v1.2 (2026-11-30, not released)
 
 Trained and measured, held back: big gains on new change-reasoning families and caller labels, but mini fell

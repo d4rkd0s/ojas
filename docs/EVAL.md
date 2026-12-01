@@ -7,6 +7,37 @@ Generated 2026-11-25 22:00 UTC by `scripts/eval/run_eval.py --merge data/eval/gp
 - Hosts: Linux x86_64, AMD EPYC 7R32, NVIDIA A10G; Linux x86_64, AMD EPYC 7R32, NVIDIA A10G
 - Thresholds: each model's own (its `ojas.json`, tuned on validation data by workstream C; engine defaults for base models). Never tuned on this gold set.
 
+## v1.2.1 (2026-11-30)
+
+v1.2.1 = v1.2's data plus more v1 replay (40 % of training rows), checkpoints chosen by validation accuracy
+(`--select-by acc`), and a guarded threshold sweep (cap 0.95; caller labels must answer at least half of
+validation). Continued from v1.1. Reports, release gate and spot-check: docs/eval/v1.2.1/.
+
+### Progress across versions (mini, right when it answers; coverage in brackets)
+
+| Gold set | v1 | v1.1 | v1.2 | **v1.2.1** |
+|---|---|---|---|---|
+| v1 test (1,695) | 91.6 % (91) | 90.8 % (96) | 88.9 % (99) | 89.8 % (99) |
+| v1 test at 96 % coverage (same share answered) | | 90.8 % | | **90.9 %** |
+| v1.1 test (1,408) | | 95.7 % (98) | 96.1 % (99.5) | **97.3 %** (99) |
+| v1.1 probe (608, unseen formats) | 58.5 % (69) | 90.8 % (93) | 90.0 % (98) | 89.9 % (98) |
+| v1.2 test (1,140, new families) | | 73.8 % (90) | 93.4 % (83) | 92.0 % (85) |
+| v1.2 probe (432, unseen formats) | | 76.8 % (86) | 88.5 % (90) | **88.5 %** (93) |
+| caller labels, unseen label sets (v1.2 probe) | | 65.2 % (92) | threshold bug | **91.8 %** (68) |
+| hand spot-check (21): right / confidently wrong | | 17 / 4 | 16 / 3 | **18 / 1** |
+| calibration error, v1 test | | 0.017 | 0.040 | 0.029 |
+
+### Release gate: FAIL for both models (docs/eval/v1.2.1/gate.md)
+
+The gate compares each model at its own tuned threshold. mini v1.2.1 misses the v1-test floor by 0.2
+points (89.8 % against 90 %) while answering 99 % of questions, against v1.1's 96 %. Compared at the same
+coverage, the two are level on the v1 test (within 0.5 points from 70 % to 100 % coverage), and v1.2.1 is
+better on every newer set. nano v1.2.1 fails clearly (86.4 % v1 test, 82.0 % v1.1 probe) and stays held.
+
+Open decision (owner): either keep the gate as written (v1.2.1 not released; next step raises the
+validation target so mini answers a little less), or compare at matched coverage from now on (then mini
+v1.2.1 passes). The second rule was chosen after seeing this result; that is stated here on purpose.
+
 ## v1.2 (2026-11-30, not released)
 
 v1.2 continued from v1.1 on dataset v1.2 (docs/DATASET_V1_2.md): new program-labelled families (test-log

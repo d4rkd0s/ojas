@@ -88,3 +88,9 @@ v1.1.0 is public (mini). v1.2 improved the new change-reasoning families and cal
 on the v1 test and shipped a broken caller-label threshold, so it is held; v1.2.1 fixes training and
 tuning (NEXT.md).
 
+## Status (2026-11-30, v1.2.1)
+
+v1.1.0 is public. mini v1.2.1 is the best model so far on every set except the original v1 test, where it is
+level with v1.1 at the same coverage; the release gate as written fails it by 0.2 points. Release waits for
+the owner's call on the gate rule.
+

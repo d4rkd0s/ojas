@@ -179,3 +179,9 @@ Mixed outcome (docs/EVAL.md v1.2): new families +20 points, caller labels +18 po
 v1 test 88.9 %, a 1.00 label threshold, and nano kept an early checkpoint. Held; v1.2.1 plan in NEXT.md.
 GPU cost about $6.80 (L4 8.5 h) plus small collection starts; total about $37 of the $50 cap.
 
+## v1.2.1 results (2026-11-30)
+Same chain with fixes (accuracy-based checkpoints, guarded thresholds, more v1 replay). The box disk filled
+during nano (crash), was cleaned, and the chain now removes finished checkpoints and checks free space.
+mini v1.2.1 is level with v1.1 on the v1 test at matched coverage and better on every newer set, but fails
+the own-threshold gate by 0.2 points; nano fails. Decision on the gate rule is the owner's (NEXT.md).
+
