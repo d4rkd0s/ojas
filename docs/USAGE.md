@@ -9,8 +9,8 @@ on any other CPU, down to SSE-only x86. CC0.
 Ojas 1.1.0 installs from the GitHub repo (it is not on PyPI yet):
 
 ```
-pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"   # Apple Silicon Macs (MLX)
-pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"   # Linux, Windows, Intel Macs (llama.cpp)
+pip install "ojas[mlx]"   # Apple Silicon Macs (MLX)
+pip install "ojas[cpu]"   # Linux, Windows, Intel Macs (llama.cpp)
 ```
 
 From a checkout: `pip install -e '.[mlx]'` or `pip install -e '.[cpu]'`. Plain `ojas` (no extra)

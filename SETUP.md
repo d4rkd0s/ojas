@@ -35,8 +35,8 @@ Pick one line:
 
 Not sure? Run `uname -m` (Mac/Linux). `arm64` on a Mac means Apple Silicon.
 
-No clone needed if you only want the tool: `pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"`
-(Apple Silicon) or `pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"` (everything else).
+No clone needed if you only want the tool: `pip install "ojas[mlx]"`
+(Apple Silicon) or `pip install "ojas[cpu]"` (everything else).
 
 Check: `ojas --version` prints `ojas 1.1.0`, and `ojas --tier` prints the model this machine will use
 (always `ojas-gate-mini`; MLX on Apple Silicon, llama.cpp elsewhere).

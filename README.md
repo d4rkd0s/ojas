@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/ojas-logo.svg" width="440" alt="ओजस्, Ojas, in gold Devanagari">
+  <img src="https://raw.githubusercontent.com/d4rkd0s/ojas/main/assets/ojas-logo.svg" width="440" alt="ओजस्, Ojas, in gold Devanagari">
 </p>
 
 <h1 align="center">Ojas</h1>
@@ -7,15 +7,15 @@
 <p align="center"><b>A fast, honest yes, no, or label, with its confidence, on any machine, free forever.</b></p>
 
 <p align="center">
-  <a href="assets/ojas-intro.mp4"><img src="assets/ojas-intro.webp" width="720" alt="Ojas intro clip: the Sanskrit logo, what Ojas does, its three features, and how to try it"></a>
-  <br><sub>Click the clip to watch it full size with sound (<a href="assets/ojas-intro.mp4">ojas-intro.mp4</a>).</sub>
+  <a href="https://github.com/d4rkd0s/ojas/blob/main/assets/ojas-intro.mp4"><img src="https://raw.githubusercontent.com/d4rkd0s/ojas/main/assets/ojas-intro.webp" width="720" alt="Ojas intro clip: the Sanskrit logo, what Ojas does, its three features, and how to try it"></a>
+  <br><sub>Click the clip to watch it full size with sound (<a href="https://github.com/d4rkd0s/ojas/blob/main/assets/ojas-intro.mp4">ojas-intro.mp4</a>).</sub>
 </p>
 
 Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical question, and it answers
 **yes** or **no**, or picks a **label**, and tells you how sure it is. When it isn't sure, it says
 **Ambiguous Input** instead of guessing. It runs on your own computer and never writes essays.
 
-> **Status: v1.2.1 released: mini model, downloads on first use.** See [SETUP.md](SETUP.md).
+> **Status: v1.2.1 released, on PyPI (`pip install "ojas[mlx]"` or `"ojas[cpu]"`). The mini model downloads on first use.** See [SETUP.md](https://github.com/d4rkd0s/ojas/blob/main/SETUP.md).
 
 ## What it does
 
@@ -32,7 +32,7 @@ The number is the confidence, from 0 to 1. These are real answers from the mini 
 ## How fast is it?
 
 <p align="center">
-  <img src="assets/ojas-speed.svg" width="760" alt="Measured time per decision with the mini model for a short question: 0.07 seconds on an NVIDIA GPU, 0.12 seconds on an Apple Silicon Mac, 0.9 seconds on an everyday 4-core Intel or AMD computer, 3.9 seconds on an old pre-2011 PC without AVX.">
+  <img src="https://raw.githubusercontent.com/d4rkd0s/ojas/main/assets/ojas-speed.svg" width="760" alt="Measured time per decision with the mini model for a short question: 0.07 seconds on an NVIDIA GPU, 0.12 seconds on an Apple Silicon Mac, 0.9 seconds on an everyday 4-core Intel or AMD computer, 3.9 seconds on an old pre-2011 PC without AVX.">
 </p>
 
 | Computer | Short question (~130 tokens) | Typical question (~400 tokens) |
@@ -42,8 +42,8 @@ The number is the confidence, from 0 to 1. These are real answers from the mini 
 | Everyday Intel or AMD computer, 4 cores | 0.9 s | about 2.6 s |
 | Old PC, pre-2011, no AVX (Celeron-class) | 3.9 s | about 14 s |
 
-Measured with the mini model on stand-in machines (see [docs/EVAL.md](docs/EVAL.md) and
-[docs/INPUT_SIZE.md](docs/INPUT_SIZE.md)). Your speed will vary. Ojas reads up to about 470 tokens of
+Measured with the mini model on stand-in machines (see [docs/EVAL.md](https://github.com/d4rkd0s/ojas/blob/main/docs/EVAL.md) and
+[docs/INPUT_SIZE.md](https://github.com/d4rkd0s/ojas/blob/main/docs/INPUT_SIZE.md)). Your speed will vary. Ojas reads up to about 470 tokens of
 your text (roughly 350 words); longer input is trimmed. A speed update for CPUs is planned.
 
 ## Quick start
@@ -58,8 +58,8 @@ clone d4rkd0s/ojas and read SETUP.md
 
 ```
 python3 -m venv .venv && . .venv/bin/activate
-pip install "ojas[mlx] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"   # Apple Silicon Mac
-pip install "ojas[cpu] @ git+https://github.com/d4rkd0s/ojas@v1.2.1"   # Windows, Linux or Intel Mac
+pip install "ojas[mlx]"   # Apple Silicon Mac
+pip install "ojas[cpu]"   # Windows, Linux or Intel Mac
 ojas gate "Is the sky blue?"     # the first run downloads the model (390 MB, or 1.3 GB on a Mac)
 ```
 
@@ -111,15 +111,15 @@ their energy goes to what matters.
 
 ## Learn more
 
-- [SETUP.md](SETUP.md): step-by-step setup (written so an AI agent can follow it)
-- [docs/USAGE.md](docs/USAGE.md): every option, models, tiers, old-PC builds
-- [docs/MISSION.md](docs/MISSION.md): what Ojas is for, and what it will never do
-- [docs/EVAL.md](docs/EVAL.md): how well it decides, measured
-- [docs/INPUT_SIZE.md](docs/INPUT_SIZE.md): how input length affects speed and accuracy
+- [SETUP.md](https://github.com/d4rkd0s/ojas/blob/main/SETUP.md): step-by-step setup (written so an AI agent can follow it)
+- [docs/USAGE.md](https://github.com/d4rkd0s/ojas/blob/main/docs/USAGE.md): every option, models, tiers, old-PC builds
+- [docs/MISSION.md](https://github.com/d4rkd0s/ojas/blob/main/docs/MISSION.md): what Ojas is for, and what it will never do
+- [docs/EVAL.md](https://github.com/d4rkd0s/ojas/blob/main/docs/EVAL.md): how well it decides, measured
+- [docs/INPUT_SIZE.md](https://github.com/d4rkd0s/ojas/blob/main/docs/INPUT_SIZE.md): how input length affects speed and accuracy
 
 ## License
 
-Everything here is public domain under [CC0-1.0](LICENSE): code, data and model weights. No permission
+Everything here is public domain under [CC0-1.0](https://github.com/d4rkd0s/ojas/blob/main/LICENSE): code, data and model weights. No permission
 needed, no attribution required. Use it for anything.
 
 Models fine-tuned from a third-party base model also carry that base model's license (SmolLM2 is
