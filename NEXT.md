@@ -2,6 +2,11 @@
 
 Everything here runs on local compute. See PLAN.md for the why.
 
+
+> **Training from v1.3 uses Soup only** (Logan, 2026-12-01): `soup train` with layer streaming for
+> the bigger models (SmolLM2-1.7B, Qwen2.5-7B). Pipeline, configs and what is verified so far:
+> [scripts/soup/README.md](scripts/soup/README.md). No training before January 2027.
+
 ## Overnight data run (phase 1)
 Generates terse answers for every OASST2 prompt with Qwen3-4B on this Mac. Resumable,
 16-hour hard limit, log in `data/logs/datagen.log`, output `data/sft.oasst2.jsonl`.
