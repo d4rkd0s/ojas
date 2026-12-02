@@ -17,3 +17,7 @@ data/v1.1/
 data/pilot-v1/
 data/v1.2/
 data/v1.2.1/
+.venv-soup/
+data/current
+data/*/soup/
+data/soup-smoke

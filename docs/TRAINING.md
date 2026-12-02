@@ -1,5 +1,12 @@
 # Training the Ojas gate
 
+> **From v1.3, every Ojas model is trained with [Soup](https://github.com/MakazhanAlpamys/Soup)
+> (`soup train`), and nothing else** (Logan, 2026-12-01). The pipeline is in
+> [scripts/soup/README.md](../scripts/soup/README.md). `scripts/train/train_gate.py`, described below,
+> trained v1 to v1.2.1. It refuses to run unless `OJAS_LEGACY_TRAINER=1` is set, and is kept only to
+> reproduce those releases. Its calibration and model-writing code still runs: `scripts/soup/finalize.py`
+> calls `train_gate.finalize` on the model Soup trained.
+
 Workstream C of v0.1 (docs/V01_CONTRACT.md). Code: `scripts/train/`. Tests: `tests/test_c_train.py`,
 `tests/test_c_mlx_smoke.py`.
 

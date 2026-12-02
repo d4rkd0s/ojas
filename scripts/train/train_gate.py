@@ -498,6 +498,11 @@ def finalize(a) -> dict:
 
 
 def main(argv=None):
+    if os.environ.get("OJAS_LEGACY_TRAINER") != "1":
+        raise SystemExit(
+            "train_gate.py trained v1 to v1.2.1 and is kept only to reproduce them. From v1.3 every "
+            "Ojas model is trained with Soup: see scripts/soup/README.md. To reproduce an old release, "
+            "set OJAS_LEGACY_TRAINER=1.")
     a = resolve_paths(parse_args(argv))
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     if a.stage in ("all", "train"):

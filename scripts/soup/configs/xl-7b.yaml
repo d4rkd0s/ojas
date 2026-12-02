@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: CC0-1.0
+# ojas-gate-xl: Qwen2.5-7B-Instruct (qwen2 architecture, Apache-2.0, ChatML template).
+# This is the size layer streaming exists for: about 15 GB of bf16 weights stay in host RAM or on
+# NVMe and never sit in VRAM all at once, so a 16-24 GB card trains it with LoRA. Each step reads
+# every layer twice, so steps are slower than a resident run; budget the hours before starting.
+# Check the template first: make_data.py --check-tokenizer Qwen/Qwen2.5-7B-Instruct
+base: Qwen/Qwen2.5-7B-Instruct
+task: orpo
+data:
+  train: data/current/soup/train.jsonl
+  format: dpo
+  max_length: 640
+  val_split: 0.02
+training:
+  epochs: 1
+  lr: 5e-5
+  orpo_beta: 0.1
+  batch_size: 1
+  gradient_accumulation_steps: 16
+  warmup_ratio: 0.03
+  scheduler: cosine
+  logging_steps: 20
+  save_steps: 500
+  seed: 0
+  quantization: none
+  stream_layers: true
+  stream_source: auto
+  stream_buffers: 2
+  lora:
+    r: 32
+    alpha: 64
+    dropout: 0.0
+    target_modules: auto
+output: models/.soup/xl-7b

@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: CC0-1.0
+"""Turn an Ojas dataset (train.jsonl / val.jsonl rows) into Soup preference pairs.
+
+    python scripts/soup/make_data.py --data data/v1.2.1 --out data/v1.2.1/soup
+
+Ojas trains with cross-entropy over the answer options. In Soup that objective is closest to a
+preference loss (ORPO by default: likelihood of the right option plus a push away from each wrong
+one, no reference model, and it works with layer streaming). Each row becomes:
+  - a clear row: one pair per wrong option, chosen = the answer, rejected = that option;
+  - an Ambiguous Input row: every ordered pair of options, so the contrasts cancel and the model
+    learns to stay unsure, as the uniform soft target does in train_gate.py.
+The prompt is the exact system and user turn the engine serves (ojas.prompt), as a message list,
+so Soup's chat template renders the same text the engine scores. check_template() proves it.
+Writes <out>/train.jsonl, <out>/val.jsonl and <out>/manifest.json (row counts, source sha256).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from itertools import permutations
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts" / "train")]
+
+import tdata  # noqa: E402
+from ojas.prompt import build_prompt, continuation, system_text  # noqa: E402
+
+AMBIGUOUS = "Ambiguous Input"
+
+
+def pairs(row: dict) -> list[dict]:
+    task = row["task"]
+    opts = tdata.task_options(task, row)
+    prompt = [{"role": "system", "content": system_text(opts, tdata.pack_of(task))},
+              {"role": "user", "content": row["text"].strip()}]
+    if row["answer"] == AMBIGUOUS:
+        combos = list(permutations(opts, 2))
+    else:
+        combos = [(row["answer"], o) for o in opts if o != row["answer"]]
+    return [{"prompt": prompt, "chosen": [{"role": "assistant", "content": c}],
+             "rejected": [{"role": "assistant", "content": r}], "ids": row["id"]}
+            for c, r in combos]
+
+
+def check_template(tokenizer_dir: str, rows: list[dict]) -> None:
+    """The chat template must render the engine's prompt exactly, then the option."""
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(tokenizer_dir)
+    for row in rows:
+        p = pairs(row)[0]
+        got = tok.apply_chat_template(p["prompt"] + p["chosen"], tokenize=False)
+        task = row["task"]
+        want = build_prompt(row["text"], tdata.task_options(task, row), tdata.pack_of(task)) \
+            + continuation(p["chosen"][0]["content"])
+        if not got.startswith(want):
+            raise SystemExit(f"chat template differs from the engine prompt on {row['id']}:\n"
+                             f"engine: {want[-200:]!r}\ntemplate: {got[-200:]!r}")
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data", type=Path, required=True, help="dir with train.jsonl and val.jsonl")
+    ap.add_argument("--out", type=Path, help="default <data>/soup")
+    ap.add_argument("--limit", type=int, default=0, help="first N rows of each split (smoke tests)")
+    ap.add_argument("--check-tokenizer", help="HF id or dir: prove the chat template matches the engine")
+    a = ap.parse_args(argv)
+    out = a.out or a.data / "soup"
+    out.mkdir(parents=True, exist_ok=True)
+    manifest = {"objective": "preference pairs (chosen = answer); see scripts/soup/make_data.py"}
+    for split in ("train", "val"):
+        src = a.data / f"{split}.jsonl"
+        rows = tdata.read_jsonl(src)
+        rows = rows[: a.limit] if a.limit else rows
+        if a.check_tokenizer and split == "train":
+            by_task = {}
+            for r in rows:
+                by_task.setdefault((r["task"], r["answer"] == AMBIGUOUS), r)
+            check_template(a.check_tokenizer, list(by_task.values()))
+        n = 0
+        with (out / f"{split}.jsonl").open("w") as f:
+            for r in rows:
+                for p in pairs(r):
+                    f.write(json.dumps(p, ensure_ascii=False) + "\n")
+                    n += 1
+        manifest[split] = {"source": str(src), "source_sha256": sha256(src), "rows": len(rows), "pairs": n}
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    print(json.dumps(manifest, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

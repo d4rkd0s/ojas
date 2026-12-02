@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+# Free pipeline check on an Apple Silicon Mac: nano's base, a few hundred rows, MLX backend.
+# Proves make_data -> soup train -> merge -> finalize -> engine end to end. Not a release model.
+#   python scripts/soup/make_data.py --data data/v1.2.1 --out data/soup-smoke --limit 400
+#   soup train --config scripts/soup/configs/smoke-mac.yaml
+base: HuggingFaceTB/SmolLM2-135M-Instruct
+task: orpo
+backend: mlx
+data:
+  train: data/soup-smoke/train.jsonl
+  format: dpo
+  max_length: 640
+  val_split: 0.05
+training:
+  epochs: 1
+  lr: 2e-4
+  orpo_beta: 0.1
+  batch_size: 4
+  gradient_accumulation_steps: 1
+  warmup_ratio: 0.05
+  scheduler: cosine
+  logging_steps: 10
+  save_steps: 50
+  seed: 0
+  quantization: none   # Ojas trains and serves an unquantized base; Soup defaults to 4bit
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.0
+    target_modules: auto
+output: models/.soup/smoke-mac
