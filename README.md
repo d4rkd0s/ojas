@@ -15,6 +15,10 @@ Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical ques
 **yes** or **no**, or picks a **label**, and tells you how sure it is. When it isn't sure, it says
 **Ambiguous Input** instead of guessing. It runs on your own computer and never writes essays.
 
+**Size: 362 million parameters** (fine-tuned from SmolLM2-360M). Download: **386 MB** on Windows, Linux and
+Intel Macs (8-bit; a 229 MB 4-bit version is used on very old PCs), or **1.3 GB** on Apple Silicon (full
+precision, 1.45 GB on disk).
+
 > **Status: v1.2.1 released, on PyPI (`pip install "ojas[mlx]"` or `"ojas[cpu]"`). The mini model downloads on first use.** See [SETUP.md](https://github.com/d4rkd0s/ojas/blob/main/SETUP.md).
 
 ## What it does
