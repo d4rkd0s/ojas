@@ -99,5 +99,16 @@ Each round tests one hypothesis, written down in `docs/rounds/<version>.md` befo
 | 3. Xl 7B, or a data round instead | $30 to $40 | $45 |
 | **All three** | **$55 to $70** | **$85** |
 
-Recommended: fund rounds 1 and 2 now ($40 cap), and decide round 3 from round 2's numbers. Each round records
-its actual cost next to the estimate in its sheet.
+**Approved (Logan, 2026-12-31):** rounds 1 and 2, with caps of **$20 for round 1** and **$30 for round 2**
+("to be safe"). Round 3 is decided from round 2's numbers. Each round records its actual cost next to the
+estimate in its sheet.
+
+## Tracking
+
+| Round | Sheet | Status | Spent / cap |
+|---|---|---|---|
+| 1. v1.3 | [rounds/v1.3.md](rounds/v1.3.md) | approved, in progress | $0.10 / $20 |
+| 2. v1.4 | [rounds/v1.4.md](rounds/v1.4.md) | approved, starts after round 1 | $0 / $30 |
+| 3. v1.5 | not written | decided after round 2 | not funded |
+
+Every session that works a round updates its sheet's log and this table in the same commit.
