@@ -7,6 +7,9 @@ Everything here runs on local compute. See PLAN.md for the why.
 > the bigger models (SmolLM2-1.7B, Qwen2.5-7B). Pipeline, configs and what is verified so far:
 > [scripts/soup/README.md](scripts/soup/README.md). No training before January 2027.
 
+> **2027 improvement rounds:** [docs/ROUNDS.md](docs/ROUNDS.md) (structure, three rounds, funding).
+> Round 1 (v1.3) is prepared in [docs/rounds/v1.3.md](docs/rounds/v1.3.md) and waits for Logan's go.
+
 ## Overnight data run (phase 1)
 Generates terse answers for every OASST2 prompt with Qwen3-4B on this Mac. Resumable,
 16-hour hard limit, log in `data/logs/datagen.log`, output `data/sft.oasst2.jsonl`.
