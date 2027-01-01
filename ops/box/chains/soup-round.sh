@@ -138,8 +138,11 @@ for g in v1test:$OD/v1/test.jsonl v11test:$OD/v1.1/test.jsonl v11probe:$OD/v1.1/
   step "eval-$n" && continue
   mkdir -p "data/eval/preds-$n"
   b="$BASELINE_EVAL/preds-$n/$(echo "$BASELINE_LABEL" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9]\{1,\}/_/g;s/^_//;s/_$//').jsonl"
-  [ -f "$b" ] && cp "$b" "data/eval/preds-$n/"
-  $PY scripts/eval/run_eval.py --gold "$f" --no-haiku \
+  # The baseline's saved predictions are reused; on a set it was never run on, score it here too.
+  base_run=()
+  if [ -f "$b" ]; then cp "$b" "data/eval/preds-$n/"
+  else base_run=(--run "label=$BASELINE_LABEL,model=$BASELINE_MODEL,backend=mlx,role=base,size=$SIZE"); fi
+  $PY scripts/eval/run_eval.py --gold "$f" --no-haiku "${base_run[@]}" \
     --run "label=$LABEL,model=$W/models/ojas-gate-$SIZE,backend=mlx,role=trained,size=$SIZE" \
     --out-json "data/eval/$n.json" --out-md "data/eval/EVAL.$n.md" --preds-dir "data/eval/preds-$n" \
     > "data/eval/eval-$n.log" 2>&1

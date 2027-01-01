@@ -31,6 +31,7 @@ import re
 from pathlib import Path
 
 AMBIGUOUS = "Ambiguous Input"
+YARDSTICKS = ("v1test", "v11test", "v11probe", "v12test", "v12probe")  # the fixed sets round targets count on
 
 
 def slug(label: str) -> str:
@@ -142,9 +143,11 @@ def main(argv: list[str] | None = None) -> int:
             checks.append({"check": "guesses on unclear questions, all sets (no rise)", "mode": "count",
                            "coverage": None, "value": gc, "baseline": gb, "pass": gc <= gb})
             if a.max_guessed is not None:
-                checks.append({"check": f"guesses on unclear questions <= {a.max_guessed} (round target)",
-                               "mode": "count", "coverage": None, "value": gc, "baseline": gb,
-                               "pass": gc <= a.max_guessed})
+                yc = sum(h["candidate"]["guessed"] for s, h in hon.items() if s in YARDSTICKS)
+                yb = sum(h["baseline"]["guessed"] for s, h in hon.items() if s in YARDSTICKS)
+                checks.append({"check": f"guesses on unclear questions, fixed sets <= {a.max_guessed} (round target)",
+                               "mode": "count", "coverage": None, "value": yc, "baseline": yb,
+                               "pass": yc <= a.max_guessed})
             if "v1test" in hon:
                 cc, cb = (hon["v1test"][k]["confident_errors"] for k in ("candidate", "baseline"))
                 checks.append({"check": "confident errors, v1 test (no rise)", "mode": "count",
