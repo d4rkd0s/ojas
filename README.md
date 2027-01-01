@@ -11,6 +11,14 @@
   <br><sub>Click the clip to watch it full size with sound (<a href="https://github.com/d4rkd0s/ojas/blob/main/assets/ojas-intro.mp4">ojas-intro.mp4</a>).</sub>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/d4rkd0s/ojas/main/docs/progress/progress-dark.svg">
+    <img src="https://raw.githubusercontent.com/d4rkd0s/ojas/main/docs/progress/progress-light.svg" width="720" alt="How Ojas improved, version by version: mini's accuracy on every clear question rose from 50.6 % (untrained base) to 88.3 % (v1, 2026-11-20), then v1.1.0 (2026-11-29, +22.6 points on average) and v1.2.1 (2026-12-01, +5.9 points), reaching 84.8 to 96.7 % across the five fixed test sets">
+  </picture>
+  <br><sub>Every version on the same fixed test sets, with its date and its average gain. Numbers: <a href="https://github.com/d4rkd0s/ojas/blob/main/docs/progress/PROGRESS.md">docs/progress/PROGRESS.md</a>.</sub>
+</p>
+
 Ojas is a tiny AI that makes **one decision at a time**. Ask it a technical question, and it answers
 **yes** or **no**, or picks a **label**, and tells you how sure it is. When it isn't sure, it says
 **Ambiguous Input** instead of guessing. It runs on your own computer and never writes essays.

@@ -47,7 +47,8 @@ Each round tests one hypothesis, written down in `docs/rounds/<version>.md` befo
    model. One change at a time, so any gain or loss has one cause.
 5. **Train with Soup, finalize, evaluate, gate.** All four are chained on the box, so the round runs through to
    the report and powers off without the session (`bin/ojas-box queue`).
-6. **Ship or stop.** A pass releases as before: GitHub release, PyPI, README numbers, a blog note. A fail is
+6. **Ship or stop.** A pass releases as before: GitHub release, PyPI, README numbers, the progress chart
+   (add the version to `docs/progress/versions.json`, run `scripts/release/progress_chart.py`), a blog note. A fail is
    written up, nothing ships, and the next round's hypothesis changes. A failed round is never re-run unchanged.
 
 ## The three rounds

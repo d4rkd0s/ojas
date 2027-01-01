@@ -1,0 +1,10 @@
+{
+ "note": "One entry per version, oldest first. `model` is the label in docs/eval/*/EVAL.*.md; its 'acc (no abstain)' gate numbers are read from there. `values` gives numbers by hand (only for the untrained base, measured in the v1 results, commit 6b06c71). Add a new release here, then run scripts/release/progress_chart.py (see CLAUDE.md).",
+ "versions": [
+  {"version": "start", "label": "SmolLM2-360M", "sub": "untrained base", "date": "2026-11-20",
+   "values": {"v1test": 50.6}},
+  {"version": "v1", "model": "mini v1", "date": "2026-11-20", "released": false},
+  {"version": "v1.1.0", "model": "mini v1.1", "date": "2026-11-29", "released": true},
+  {"version": "v1.2.1", "model": "mini v1.2.1", "date": "2026-12-01", "released": true}
+ ]
+}
