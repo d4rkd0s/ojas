@@ -18,8 +18,8 @@ training:
   epochs: 1                         # bigger models learn faster; finalize.py keeps the best checkpoint
   lr: 1e-4
   orpo_beta: 0.1
-  batch_size: 4
-  gradient_accumulation_steps: 4    # 16 pairs per update, as mini
+  batch_size: 2                     # all-linear LoRA on 1.7B: batch 4 would sit at the 24 GB VRAM gate (scaled from mini)
+  gradient_accumulation_steps: 8    # 16 pairs per update, as mini
   warmup_ratio: 0.03
   scheduler: cosine
   logging_steps: 50
