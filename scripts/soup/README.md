@@ -38,6 +38,11 @@ v1.2.1 data) and at twice the longest prompt, in case a trainer applies `max_pro
 temperature, thresholds, `ojas.json` and the engine self-check are the same code that shipped v1.2.1
 (`train_gate.finalize`). The release gate compares at matched coverage, as before.
 
+**Two Soup defaults to override** (found in round 1's first parity run, `docs/rounds/v1.3.md`):
+`lora.target_modules: auto` means `q_proj` and `v_proj` only, which left mini badly underfit, so every
+config names all seven linear layers. And Soup keeps only the last 3 checkpoints (`save_total_limit=3`,
+hardcoded), so `save_steps` is set for 3 checkpoints plus the final to span the run.
+
 ## Configs
 
 | Config | Base | Where | Streaming |

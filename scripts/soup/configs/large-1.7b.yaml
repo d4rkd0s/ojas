@@ -23,12 +23,12 @@ training:
   warmup_ratio: 0.03
   scheduler: cosine
   logging_steps: 50
-  save_steps: 500
+  save_steps: 1250                    # Soup keeps only 3 checkpoints (save_total_limit=3, hardcoded); 3 plus the final cover the run
   seed: 0
   quantization: none
   lora:
     r: 64
     alpha: 128
     dropout: 0.0
-    target_modules: auto
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]   # every linear layer; Soup's "auto" meant q_proj and v_proj only (round 1 parity run: 6.5M trainable, underfit)
 output: models/.soup/large-1.7b
