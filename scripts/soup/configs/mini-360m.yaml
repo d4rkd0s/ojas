@@ -18,8 +18,8 @@ training:
   epochs: 2
   lr: 2e-4
   orpo_beta: 0.1
-  batch_size: 8
-  gradient_accumulation_steps: 2      # 16 pairs per update
+  batch_size: 4                       # 8 trips Soup's VRAM gate on a 24 GB L4 once LoRA covers the MLP
+  gradient_accumulation_steps: 4      # 16 pairs per update
   warmup_ratio: 0.03
   scheduler: cosine
   logging_steps: 50
