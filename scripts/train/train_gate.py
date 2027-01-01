@@ -90,6 +90,8 @@ def parse_args(argv=None):
     ap.add_argument("--resume", action="store_true", help="continue from <work>/ckpt")
     ap.add_argument("--stage", choices=["all", "train", "finalize"], default="all")
     ap.add_argument("--verify-n", type=int, default=16, help="val rows re-scored via the Engine")
+    ap.add_argument("--engine-tol", type=float, default=1e-2,
+                    help="max |engine - training| score difference (Mac MLX: ~4e-5; the CUDA box: ~2e-2)")
     return ap.parse_args(argv)
 
 
@@ -487,7 +489,7 @@ def finalize(a) -> dict:
     cfg["metrics"]["engine_score_maxdiff"] = maxdiff
     (out / "ojas.json").write_text(json.dumps(cfg, indent=1))
     log(f"engine check on {len(rows)} val rows: max |engine - training| score diff {maxdiff:.2e}")
-    if maxdiff > 1e-2:
+    if maxdiff > a.engine_tol:
         raise SystemExit(f"engine scores differ from training scores by {maxdiff}")
     for task, s in summary.items():
         r = s["at_threshold_raw"] or {}

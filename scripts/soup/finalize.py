@@ -90,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base", help="default: base_model from the run's soup_run.json")
     ap.add_argument("--merge-backend", default="mlx")
     ap.add_argument("--max-input-tokens", type=int, default=512)
+    ap.add_argument("--engine-tol", type=float, default=1e-2,
+                    help="engine self-check tolerance; the CUDA chain passes 0.05 (see train_gate.py)")
     ap.add_argument("--limit-val", type=int, default=0, help="score only N val rows (smoke tests)")
     a = ap.parse_args(argv)
     soup = os.environ.get("SOUP", str(ROOT / ".venv-soup" / "bin" / "soup"))
@@ -103,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
 
     gargs = ["--data", str(a.data), "--base", base, "--name", a.name, "--out", str(a.out),
              "--work", str(work), "--stage", "finalize", "--select-by", "acc",
-             "--max-input-tokens", str(a.max_input_tokens)]
+             "--max-input-tokens", str(a.max_input_tokens), "--engine-tol", str(a.engine_tol)]
     g = G.resolve_paths(G.parse_args(gargs))
     import mlx.core as mx
 

@@ -9,6 +9,8 @@
 #   pairs      scripts/soup/make_data.py: Ojas rows -> preference pairs, inputs cut as the engine cuts them
 #   train      soup train (resumes from its last checkpoint after a power-off)
 #   finalize   scripts/soup/finalize.py: fuse checkpoints, keep the best on Ojas val, calibrate, self-check
+#              (tolerance 0.05: CUDA MLX batch scoring differs from single-item scoring by ~2e-2; v1.2.1
+#              shipped at 1.92e-2. The evals score through the real engine, so the gate sees what ships.)
 #   eval-*     scripts/eval/run_eval.py on the five fixed gold sets (candidate only; the baseline's saved
 #              predictions are copied in)
 #   gate       scripts/eval/release_gate.py, matched coverage plus the honesty rules
@@ -97,7 +99,7 @@ if ! step preflight; then
   if [ -d "$PROBE_RUN" ]; then
     rm -rf models/.preflight "$PROBE_RUN/finalize"
     $PY scripts/soup/finalize.py --run "$PROBE_RUN" --data "$DATA" --config "$CONFIG" --name ojas-gate-preflight \
-      --out "$W/models/.preflight" --merge-backend transformers --limit-val 16 --max-input-tokens 470 \
+      --out "$W/models/.preflight" --merge-backend transformers --engine-tol 0.05 --limit-val 16 --max-input-tokens 470 \
       > data/eval/preflight.log 2>&1 || finish "preflight: finalize.py failed on the probe run (see preflight.log)"
     rm -rf models/.preflight "$PROBE_RUN/finalize"
   fi
@@ -121,7 +123,7 @@ fi
 
 if ! step finalize; then
   $PY scripts/soup/finalize.py --run "$RUN" --data "$DATA" --config "$CONFIG" --name "ojas-gate-$SIZE" \
-    --out "$W/models/ojas-gate-$SIZE" --merge-backend transformers --max-input-tokens 470 \
+    --out "$W/models/ojas-gate-$SIZE" --merge-backend transformers --engine-tol 0.05 --max-input-tokens 470 \
     > data/eval/finalize.log 2>&1
   e=$?; log "finalize exit $e"
   [ -s "models/ojas-gate-$SIZE/ojas.json" ] || finish "finalize failed (exit $e, see finalize.log)"
