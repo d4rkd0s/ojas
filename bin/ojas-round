@@ -1,0 +1,52 @@
+#!/bin/bash
+# SPDX-License-Identifier: CC0-1.0
+# ojas-round: start one Soup training round on the GPU box and walk away (docs/ROUNDS.md).
+#
+#   bin/ojas-round start <ops/box/rounds/NAME.env> [instance type, default g6.xlarge]
+#   bin/ojas-round status <NAME>      # chain log, money used, gate result
+#   bin/ojas-round pull <NAME>        # copy the round's results into data/eval/<NAME>/
+#
+# start: sets the instance type (box must be stopped to change it), starts the box, copies this checkout
+# to ~/ws-<NAME> on it, queues ops/box/chains/soup-round.sh, and gives the box back to its own
+# power-off rules. The chain runs through to the report and powers the box off.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CONF="${OJAS_BOX_CONF:-$HOME/.config/ojas/box.env}"; [ -f "$CONF" ] && . "$CONF"
+ID="${OJAS_BOX_ID:?}"; REGION="${OJAS_BOX_REGION:-us-east-1}"; KEY="${OJAS_BOX_KEY:-$HOME/.ssh/ojas-ec2}"
+BOX="$ROOT/bin/ojas-box"
+ip(){ "$BOX" ip; }
+sshx(){ ssh -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 "ubuntu@$(ip)" "$@"; }
+
+case "${1:-}" in
+  start)
+    envf="${2:?usage: ojas-round start ops/box/rounds/NAME.env [type]}"; type="${3:-g6.xlarge}"
+    name="$(sed -n 's/^NAME=//p' "$envf")"; [ -n "$name" ] || { echo "no NAME= in $envf" >&2; exit 2; }
+    state="$("$BOX" status | cut -d' ' -f1)"
+    cur="$(aws ec2 describe-instances --region "$REGION" --instance-ids "$ID" \
+      --query 'Reservations[0].Instances[0].InstanceType' --output text)"
+    if [ "$cur" != "$type" ]; then
+      [ "$state" = stopped ] || { echo "box is $state as $cur; stop it first to switch to $type" >&2; exit 2; }
+      aws ec2 modify-instance-attribute --region "$REGION" --instance-id "$ID" --instance-type "{\"Value\":\"$type\"}"
+    fi
+    "$BOX" start
+    W="/home/ubuntu/ws-$name"
+    rsync -az -e "ssh -i $KEY" --exclude .venv --exclude '.venv-*' --exclude .git --exclude data \
+      --exclude models --exclude __pycache__ --exclude .claude "$ROOT/" "ubuntu@$(ip):$W/"
+    sshx "cp $W/$envf $W/round.env && mkdir -p ~/chains && printf '#!/bin/bash\nexec $W/ops/box/chains/soup-round.sh $W/round.env\n' > ~/chains/$name.sh && chmod +x ~/chains/$name.sh && rm -f ~/.ojas-stay && sudo systemctl start ojas-idle-guard.timer"
+    "$BOX" queue "/home/ubuntu/chains/$name.sh"
+    echo "round $name queued on $type; it powers the box off when done. Check: bin/ojas-round status $name" ;;
+  status)
+    name="${2:?usage: ojas-round status NAME}"
+    echo "box: $("$BOX" status)"
+    [ "$("$BOX" status | cut -d' ' -f1)" = running ] || { echo "(box off: 'bin/ojas-box start' then status, or pull)"; exit 0; }
+    sshx "W=~/ws-$name; tail -n 15 \$W/data/eval/chain.log 2>/dev/null; ls \$W/.done 2>/dev/null | tr '\n' ' '; echo; \
+      grep -E 'loss|it/s|s/it' \$W/data/eval/train.log 2>/dev/null | tail -n 2; cat \$W/data/eval/cost.json 2>/dev/null | head -n 5; \
+      grep -E '^## ' \$W/data/eval/gate.md 2>/dev/null" ;;
+  pull)
+    name="${2:?usage: ojas-round pull NAME}"
+    mkdir -p "$ROOT/data/eval/$name"
+    rsync -az -e "ssh -i $KEY" "ubuntu@$(ip):ws-$name/data/eval/" "$ROOT/data/eval/$name/"
+    rsync -az -e "ssh -i $KEY" "ubuntu@$(ip):ws-$name/models/ojas-gate-*" "$ROOT/models/$name/" 2>/dev/null || true
+    echo "pulled into data/eval/$name (and models/$name)" ;;
+  *) echo "usage: ojas-round start <env> [type] | status <name> | pull <name>" >&2; exit 2 ;;
+esac

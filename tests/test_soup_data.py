@@ -44,3 +44,45 @@ def test_legacy_trainer_refuses_without_opt_in():
     r = subprocess.run([sys.executable, str(ROOT / "scripts/train/train_gate.py"), "--data", "x"],
                        capture_output=True, text=True, env=env)
     assert r.returncode != 0 and "Soup" in r.stderr
+
+
+def _finalize():
+    spec = importlib.util.spec_from_file_location("soup_finalize", ROOT / "scripts/soup/finalize.py")
+    F = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(F)
+    return F
+
+
+def test_finalize_finds_mlx_and_transformers_checkpoints(tmp_path):
+    F = _finalize()
+    mlx = tmp_path / "mlx"
+    mlx.mkdir()
+    for step, b in ((50, b"a"), (100, b"b")):
+        (mlx / f"{step:07d}_adapters.safetensors").write_bytes(b)
+    (mlx / "adapters.safetensors").write_bytes(b"b")           # same as the last: not counted again
+    assert [s for s, _ in F.checkpoints(mlx)] == [50, 100]
+    hf = tmp_path / "hf"
+    for step, b in ((10, b"a"), (5, b"c"), (17, b"d")):
+        (hf / f"checkpoint-{step}").mkdir(parents=True)
+        (hf / f"checkpoint-{step}" / "adapter_model.safetensors").write_bytes(b)
+    (hf / "adapter_model.safetensors").write_bytes(b"e")       # differs: counted as one more step
+    assert [s for s, _ in F.checkpoints(hf)] == [5, 10, 17, 18]
+
+
+def test_finalize_stage_has_tokenizer_and_provenance(tmp_path):
+    F = _finalize()
+    run = tmp_path / "run"
+    ck = run / "checkpoint-10"
+    ck.mkdir(parents=True)
+    for f in ("adapter_config.json", "adapter_model.safetensors", "tokenizer.json", "tokenizer_config.json"):
+        (ck / f).write_text("x")
+    (run / "soup_run.json").write_text("{}")
+    st = tmp_path / "stage"
+    F.stage_adapter(run, ck / "adapter_model.safetensors", st)
+    assert sorted(p.name for p in st.iterdir()) == ["adapter_config.json", "adapter_model.safetensors",
+                                                    "soup_run.json", "tokenizer.json", "tokenizer_config.json"]
+
+
+def test_pairs_use_the_engine_cut_text():
+    (p,) = M.pairs(_row("no"), text="Is it?\n\n[cut]")
+    assert p["prompt"][1]["content"] == "Is it?\n\n[cut]"

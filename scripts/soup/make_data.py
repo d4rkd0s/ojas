@@ -27,16 +27,18 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts" / "train")]
 
 import tdata  # noqa: E402
+from ojas.engine import fit_input  # noqa: E402
 from ojas.prompt import build_prompt, continuation, system_text  # noqa: E402
 
 AMBIGUOUS = "Ambiguous Input"
 
 
-def pairs(row: dict) -> list[dict]:
+def pairs(row: dict, text: str | None = None) -> list[dict]:
+    """`text`: the row text already cut by the engine's input guard (default: the raw text)."""
     task = row["task"]
     opts = tdata.task_options(task, row)
     prompt = [{"role": "system", "content": system_text(opts, tdata.pack_of(task))},
-              {"role": "user", "content": row["text"].strip()}]
+              {"role": "user", "content": (row["text"] if text is None else text).strip()}]
     if row["answer"] == AMBIGUOUS:
         combos = list(permutations(opts, 2))
     else:
@@ -76,7 +78,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, help="default <data>/soup")
     ap.add_argument("--limit", type=int, default=0, help="first N rows of each split (smoke tests)")
     ap.add_argument("--check-tokenizer", help="HF id or dir: prove the chat template matches the engine")
+    ap.add_argument("--tokenizer", help="HF id or dir that counts tokens for --max-input-tokens "
+                    "(default: --check-tokenizer)")
+    ap.add_argument("--max-input-tokens", type=int, default=470,
+                    help="cut each input as the engine's input guard does (470 = v1.2.1); 0 = no cut")
     a = ap.parse_args(argv)
+    fit = None
+    if a.max_input_tokens:
+        tok_id = a.tokenizer or a.check_tokenizer
+        if not tok_id:
+            raise SystemExit("--max-input-tokens needs --tokenizer or --check-tokenizer (or pass 0)")
+        from transformers import AutoTokenizer
+
+        _tok = AutoTokenizer.from_pretrained(tok_id)
+        count = lambda t: len(_tok.encode(t, add_special_tokens=False))  # noqa: E731
+        fit = lambda t: fit_input(t, count, a.max_input_tokens)  # noqa: E731
     out = a.out or a.data / "soup"
     out.mkdir(parents=True, exist_ok=True)
     manifest = {"objective": "preference pairs (chosen = answer); see scripts/soup/make_data.py"}
@@ -89,13 +105,18 @@ def main(argv: list[str] | None = None) -> int:
             for r in rows:
                 by_task.setdefault((r["task"], r["answer"] == AMBIGUOUS), r)
             check_template(a.check_tokenizer, list(by_task.values()))
-        n = 0
+        n = cut = 0
         with (out / f"{split}.jsonl").open("w") as f:
             for r in rows:
-                for p in pairs(r):
+                text = None
+                if fit:
+                    text, meta = fit(r["text"])
+                    cut += bool(meta.get("truncated"))
+                for p in pairs(r, text):
                     f.write(json.dumps(p, ensure_ascii=False) + "\n")
                     n += 1
-        manifest[split] = {"source": str(src), "source_sha256": sha256(src), "rows": len(rows), "pairs": n}
+        manifest[split] = {"source": str(src), "source_sha256": sha256(src), "rows": len(rows), "pairs": n,
+                           "max_input_tokens": a.max_input_tokens, "truncated_rows": cut}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     print(json.dumps(manifest, indent=1))
     return 0

@@ -30,28 +30,54 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts" / "train")]
 import train_gate as G  # noqa: E402
 
 
+TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "chat_template.jinja",
+                   "special_tokens_map.json", "vocab.json", "merges.txt")
+
+
 def checkpoints(run: Path) -> list[tuple[int, Path]]:
-    """[(step, adapter file)] in step order; the final adapters.safetensors counts as the last."""
+    """[(step, adapter file)] in step order, for both Soup output layouts.
+
+    MLX backend: <run>/<step>_adapters.safetensors, final <run>/adapters.safetensors.
+    Transformers backend (CUDA box): <run>/checkpoint-<step>/adapter_model.safetensors, final
+    <run>/adapter_model.safetensors. The final adapter counts as one more step unless it is the same
+    bytes as the last checkpoint.
+    """
     out = sorted((int(p.name.split("_")[0]), p) for p in run.glob("[0-9]*_adapters.safetensors"))
-    final = run / "adapters.safetensors"
-    if final.is_file() and (not out or final.read_bytes()[-64:] != out[-1][1].read_bytes()[-64:]):
-        out.append(((out[-1][0] + 1) if out else 1, final))
+    out += sorted((int(d.name.split("-")[1]), d / "adapter_model.safetensors")
+                  for d in run.glob("checkpoint-[0-9]*") if (d / "adapter_model.safetensors").is_file())
+    out.sort()
+    for final in (run / "adapters.safetensors", run / "adapter_model.safetensors"):
+        if final.is_file() and (not out or final.read_bytes() != out[-1][1].read_bytes()):
+            out.append(((out[-1][0] + 1) if out else 1, final))
     return out
+
+
+def stage_adapter(run: Path, adapter: Path, stage: Path) -> None:
+    """A folder `soup merge` accepts: the adapter under its layout's name, its adapter_config.json,
+    the tokenizer files (the transformers merge loads the tokenizer from the adapter folder) and the
+    run's soup_run.json (the merge reuses the recorded base revision)."""
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir(parents=True)
+    src = adapter.parent
+    cfg = src / "adapter_config.json"
+    shutil.copy2(cfg if cfg.is_file() else run / "adapter_config.json", stage / "adapter_config.json")
+    for name in TOKENIZER_FILES + ("soup_run.json",):
+        f = src / name if (src / name).is_file() else run / name
+        if f.is_file():
+            shutil.copy2(f, stage / name)
+    os.symlink(adapter.resolve(), stage / adapter.name)
 
 
 def fuse(soup: str, run: Path, adapter: Path, dest: Path, backend: str) -> None:
     stage = dest.with_name(dest.name + ".adapter")
-    shutil.rmtree(stage, ignore_errors=True)
-    stage.mkdir(parents=True)
-    shutil.copy2(run / "adapter_config.json", stage / "adapter_config.json")
-    os.symlink(adapter.resolve(), stage / "adapters.safetensors")
+    stage_adapter(run, adapter, stage)
     shutil.rmtree(dest, ignore_errors=True)
     cmd = [soup, "merge", "--backend", backend, "--adapter", str(stage), "--output", str(dest),
            "--dtype", "float32"]
     r = subprocess.run(cmd, cwd=dest.parent, capture_output=True, text=True)
     shutil.rmtree(stage, ignore_errors=True)
     if r.returncode != 0 or not (dest / "config.json").is_file():
-        raise SystemExit(f"soup merge failed for {adapter.name}:\n{(r.stdout + r.stderr)[-2000:]}")
+        raise SystemExit(f"soup merge failed for {adapter}:\n{(r.stdout + r.stderr)[-2000:]}")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -4,9 +4,11 @@
 # Pinned: a Soup upgrade is a new dependency to re-vet (scripts/soup/README.md, "Upgrading Soup").
 set -eu
 SOUP_VERSION="${SOUP_VERSION:-0.78.1}"
-python3 -m venv "$HOME/ojas-soup"
-"$HOME/ojas-soup/bin/pip" install -q --upgrade pip
-"$HOME/ojas-soup/bin/pip" install -q "soup-cli[train]==${SOUP_VERSION}"
+# Soup needs Python 3.11+; the box has 3.10, so uv fetches a standalone 3.12 for this venv only.
+"$HOME/ojas/.venv/bin/pip" install -q uv
+UV="$HOME/ojas/.venv/bin/uv"
+"$UV" venv -q --python 3.12 "$HOME/ojas-soup"
+VIRTUAL_ENV="$HOME/ojas-soup" "$UV" pip install -q "soup-cli[train]==${SOUP_VERSION}"
 "$HOME/ojas-soup/bin/soup" version
 "$HOME/ojas-soup/bin/python" - <<'PY'
 import torch

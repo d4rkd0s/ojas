@@ -26,6 +26,16 @@ Goal: once a job is queued, it finishes and the box shuts down even if the Mac s
 Chains must be safe to run again from the start: a power-off at any moment loses at most the step in
 progress.
 
+## Training rounds (from v1.3)
+
+`bin/ojas-round start ops/box/rounds/<round>.env [type]` does the queueing above for a Soup round: it
+switches the instance type (box stopped), copies the checkout to `~/ws-<name>`, writes
+`~/chains/<name>.sh` and queues `ops/box/chains/soup-round.sh`. The env file names the data, the Soup
+config, the baseline and `CAP_HOURS`, the round's money cap in box hours. See `scripts/soup/README.md`.
+
+Proven 2027-01-01 on a CPU box: the chain failed its GPU preflight on purpose, wrote `cost.json`, and
+`ojas-chain-done` powered the box off.
+
 ## Proven (2026-11-29)
 
 A 3-step self-test chain was queued, the box was rebooted in the middle of step 2, `ojas-resume` restarted

@@ -29,6 +29,11 @@ so the contrasts cancel and the model learns to stay unsure, as the uniform targ
 the engine scores, and stops if it does not. The engine's prompt is ChatML, so a base model must use
 a ChatML template. These pass: SmolLM2 (135M, 360M, 1.7B), Qwen2.5-7B-Instruct.
 
+**Input cut.** `make_data.py --max-input-tokens 470` (the default) cuts each input with the engine's own
+input guard (`ojas.engine.fit_input`: the question whole, plus the head and tail of the context), as the
+legacy trainer did. Soup then never truncates: `max_length` is set above the longest pair (536 tokens on the
+v1.2.1 data) and at twice the longest prompt, in case a trainer applies `max_prompt_length = max_length // 2`.
+
 **What Ojas still decides.** Picking the checkpoint (best clear-item accuracy on Ojas val), per-task
 temperature, thresholds, `ojas.json` and the engine self-check are the same code that shipped v1.2.1
 (`train_gate.finalize`). The release gate compares at matched coverage, as before.
@@ -38,6 +43,7 @@ temperature, thresholds, `ojas.json` and the engine self-check are the same code
 | Config | Base | Where | Streaming |
 |---|---|---|---|
 | `smoke-mac.yaml` | SmolLM2-135M-Instruct | Apple Silicon, MLX backend | no (CUDA only) |
+| `mini-360m.yaml` | SmolLM2-360M-Instruct | CUDA box, the default model | no (resident) |
 | `large-1.7b.yaml` | SmolLM2-1.7B-Instruct | CUDA box | yes |
 | `xl-7b.yaml` | Qwen2.5-7B-Instruct (Apache-2.0) | CUDA box | yes |
 
@@ -58,14 +64,23 @@ On the Mac (free; proves the pipeline, not a release model):
     --config scripts/soup/configs/smoke-mac.yaml --name ojas-gate-smoke --out models/.soup/smoke-mac-model
 ```
 
-On the GPU box: `ops/box/install-soup.sh` once (venv `~/ojas-soup`, checks CUDA). Then:
+On the GPU box: `ops/box/install-soup.sh` once (venv `~/ojas-soup`, Python 3.12 via uv). A round is then
+one command on the Mac:
 
-1. Point `data/current` at the dataset.
-2. Run `soup train --config scripts/soup/configs/large-1.7b.yaml --yes`.
-3. Run `finalize.py --merge-backend transformers`.
+```sh
+bin/ojas-round start ops/box/rounds/<round>.env [g6.xlarge]   # copy, queue, walk away
+bin/ojas-round status <name>                                  # chain log, money used, gate
+bin/ojas-round pull <name>                                    # results into data/eval/<name>/
+```
 
-Run the whole chain through `bin/ojas-box queue`, so it goes on to the eval and report without the
-session and powers off when done.
+The chain (`ops/box/chains/soup-round.sh`) runs preflight, pairs, `soup train`, `finalize.py
+--merge-backend transformers`, the five evals, the release gate and the spot check. It is resumable (`soup
+train --resume auto` after a power-off) and capped in box hours (`CAP_HOURS`: at the cap it clears the queue,
+so the nightly resume cannot restart it, and powers off). It writes `cost.json` and powers the box off.
+
+On the CUDA box Soup's transformers backend saves `checkpoint-<step>/adapter_model.safetensors` (PEFT),
+not MLX's `<step>_adapters.safetensors`; `finalize.py` reads both, and stages each adapter with its
+tokenizer files and `soup_run.json`, which the transformers merge needs.
 
 ## Verified (2026-12-01, Mac)
 
