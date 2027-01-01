@@ -75,3 +75,28 @@ def test_unclear13_twins_keep_context_and_hold_out_groups():
 def test_unclear13_probe_templates_never_trained():
     trained = set(unclear13.GENERIC) | {q for qs in unclear13.BY_KIND.values() for q in qs}
     assert not trained & set(unclear13.PROBE)
+
+
+# ---------------------------------------------------------------- round 2 (v1.4): para14
+from progen import para14  # noqa: E402
+
+
+def test_para14_phrasings_clear_of_the_v11_probe():
+    assert para14.check_no_probe_overlap() == []
+
+
+@pytest.mark.parametrize("split", ["train", "test"])
+def test_para14_labels_match_the_independent_checker(split):
+    rows = para14.generate(split, 30)
+    flip = {"yes": "no", "no": "yes"}
+    for r in rows:
+        fam = r["family"][:-2]
+        fmt = r["variant"].split(":")[1]
+        qid = r["variant"].split(":")[2]
+        artifact = r["text"].split("\n\n", 1)[1]
+        want = C.check(fam, fmt, qid, {}, artifact)
+        assert r["answer"] == (flip[want] if r["inverted"] else want), r["id"]
+    assert sum(r["answer"] == "yes" for r in rows) == len(rows) // 2
+    if split == "test":
+        held = {q for p in para14.PARA.values() for q in p["test"]}
+        assert all(r["text"].split("\n\n", 1)[0] in held for r in rows)
