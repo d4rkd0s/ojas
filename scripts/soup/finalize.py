@@ -5,7 +5,8 @@
         --config scripts/soup/configs/<config>.yaml --name ojas-gate-<size> --out models/v1.3/ojas-gate-<size>
 
 Soup does the training (scripts/soup/README.md). This script does what Soup does not know about:
-  1. fuse every saved adapter checkpoint into a float32 model (`soup merge`);
+  1. fuse every saved adapter checkpoint into a float32 model (`soup merge`); a full fine-tune
+     (`lora.r: 0`) saves whole models, which are used as they are;
   2. score each on the Ojas validation set with the engine's own option scoring, and keep the one
      with the best clear-item accuracy (the rule since v1.2.1, train_gate.py --select-by acc);
   3. hand that model to train_gate.finalize, unchanged: per-task temperature, thresholds,
@@ -17,6 +18,7 @@ Fusing uses `--backend mlx` on a Mac; on a CUDA box pass --merge-backend transfo
 from __future__ import annotations
 
 import argparse
+import filecmp
 import json
 import os
 import shutil
@@ -39,15 +41,16 @@ def checkpoints(run: Path) -> list[tuple[int, Path]]:
 
     MLX backend: <run>/<step>_adapters.safetensors, final <run>/adapters.safetensors.
     Transformers backend (CUDA box): <run>/checkpoint-<step>/adapter_model.safetensors, final
-    <run>/adapter_model.safetensors. The final adapter counts as one more step unless it is the same
-    bytes as the last checkpoint.
+    <run>/adapter_model.safetensors. A full fine-tune: model.safetensors in the same places.
+    The final file counts as one more step unless it is the same bytes as the last checkpoint.
     """
     out = sorted((int(p.name.split("_")[0]), p) for p in run.glob("[0-9]*_adapters.safetensors"))
-    out += sorted((int(d.name.split("-")[1]), d / "adapter_model.safetensors")
-                  for d in run.glob("checkpoint-[0-9]*") if (d / "adapter_model.safetensors").is_file())
+    for name in ("adapter_model.safetensors", "model.safetensors"):
+        out += [(int(d.name.split("-")[1]), d / name)
+                for d in run.glob("checkpoint-[0-9]*") if (d / name).is_file()]
     out.sort()
-    for final in (run / "adapters.safetensors", run / "adapter_model.safetensors"):
-        if final.is_file() and (not out or final.read_bytes() != out[-1][1].read_bytes()):
+    for final in (run / "adapters.safetensors", run / "adapter_model.safetensors", run / "model.safetensors"):
+        if final.is_file() and (not out or not filecmp.cmp(final, out[-1][1], shallow=False)):
             out.append(((out[-1][0] + 1) if out else 1, final))
     return out
 
@@ -68,7 +71,29 @@ def stage_adapter(run: Path, adapter: Path, stage: Path) -> None:
     os.symlink(adapter.resolve(), stage / adapter.name)
 
 
+TRAINER_STATE = ("optimizer.pt", "scheduler.pt", "rng_state.pth", "trainer_state.json", "training_args.bin")
+
+
+def stage_full(run: Path, weights: Path, dest: Path) -> None:
+    """A loadable model folder for a full fine-tune checkpoint: its files (not the trainer state),
+    plus config and tokenizer files from the run root when the checkpoint lacks them."""
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    src = weights.parent
+    for f in src.iterdir():
+        if f.is_file() and f.name not in TRAINER_STATE:
+            os.symlink(f.resolve(), dest / f.name)
+    for name in ("config.json", "generation_config.json") + TOKENIZER_FILES:
+        if not (dest / name).exists() and (run / name).is_file():
+            shutil.copy2(run / name, dest / name)
+    if not (dest / "config.json").is_file():
+        raise SystemExit(f"no config.json for the full model at {src}")
+
+
 def fuse(soup: str, run: Path, adapter: Path, dest: Path, backend: str) -> None:
+    if adapter.name == "model.safetensors":
+        stage_full(run, adapter, dest)
+        return
     stage = dest.with_name(dest.name + ".adapter")
     stage_adapter(run, adapter, stage)
     shutil.rmtree(dest, ignore_errors=True)

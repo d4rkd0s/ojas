@@ -86,3 +86,31 @@ def test_finalize_stage_has_tokenizer_and_provenance(tmp_path):
 def test_pairs_use_the_engine_cut_text():
     (p,) = M.pairs(_row("no"), text="Is it?\n\n[cut]")
     assert p["prompt"][1]["content"] == "Is it?\n\n[cut]"
+
+
+def test_sft_rows_answer_once_and_spread_ambiguous():
+    (r,) = M.sft_rows(_row("no"))
+    assert r["messages"][-1] == {"role": "assistant", "content": "no"}
+    assert r["messages"][:2] == M.pairs(_row("no"))[0]["prompt"]
+    amb = M.sft_rows(_row(M.AMBIGUOUS, task="label", options=("bug report", "feature request", "question")))
+    assert [x["messages"][-1]["content"] for x in amb] == ["bug report", "feature request", "question"]
+
+
+def test_finalize_full_finetune_layout(tmp_path):
+    F = _finalize()
+    run = tmp_path / "run"
+    for step, data in ((600, b"a"), (1200, b"b")):
+        d = run / f"checkpoint-{step}"
+        d.mkdir(parents=True)
+        (d / "model.safetensors").write_bytes(data)
+        (d / "optimizer.pt").write_bytes(b"opt")
+    (run / "model.safetensors").write_bytes(b"b")              # final == last checkpoint: not counted twice
+    (run / "config.json").write_text("{}")
+    (run / "tokenizer.json").write_text("{}")
+    got = F.checkpoints(run)
+    assert [s for s, _ in got] == [600, 1200]
+    dest = tmp_path / "fused"
+    F.fuse("soup-not-called", run, got[-1][1], dest, "transformers")
+    names = sorted(p.name for p in dest.iterdir())
+    assert names == ["config.json", "model.safetensors", "tokenizer.json"]      # no optimizer state
+    assert (dest / "model.safetensors").read_bytes() == b"b"

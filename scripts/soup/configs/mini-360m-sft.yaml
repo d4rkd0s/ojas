@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+# ojas-gate-mini, full fine-tune (round 1's third parity run, docs/rounds/v1.3.md).
+# v1.2.1's recipe in Soup: every weight trains (lora.r: 0, which Soup allows only with task: sft), loss on
+# the answer tokens only, lr 1.5e-5, 1 epoch, 16 rows per update, cosine decay, weight decay 0.01.
+#   python scripts/soup/make_data.py --data data/<ver> --out data/current/soup --objective sft \
+#       --check-tokenizer HuggingFaceTB/SmolLM2-360M-Instruct
+#   soup train --config scripts/soup/configs/mini-360m-sft.yaml --yes
+base: HuggingFaceTB/SmolLM2-360M-Instruct
+task: sft
+data:
+  train: data/current/soup/train.jsonl
+  format: chatml
+  max_length: 1100                    # longer than any row after the engine's 470-token input cut
+  val_split: 0.01
+  train_on_responses_only: true       # the answer tokens only, as train_gate.py's loss
+training:
+  epochs: 1
+  lr: 1.5e-5
+  batch_size: 4
+  gradient_accumulation_steps: 4      # 16 rows per update, as v1.2.1
+  warmup_ratio: 0.02                  # v1.2.1: 50 of ~2,400 updates
+  scheduler: cosine
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  logging_steps: 50
+  save_steps: 600                     # Soup keeps only 3 checkpoints; 3 plus the final span the run
+  seed: 0
+  quantization: none
+  lora:
+    r: 0                              # full fine-tune, as v1.2.1
+output: models/.soup/mini-360m-sft

@@ -1,7 +1,15 @@
 # SPDX-License-Identifier: CC0-1.0
-"""Turn an Ojas dataset (train.jsonl / val.jsonl rows) into Soup preference pairs.
+"""Turn an Ojas dataset (train.jsonl / val.jsonl rows) into Soup training rows.
 
-    python scripts/soup/make_data.py --data data/v1.2.1 --out data/v1.2.1/soup
+    python scripts/soup/make_data.py --data data/v1.2.1 --out data/v1.2.1/soup [--objective sft]
+
+--objective sft (round 1's third parity run): one chat row per item, the answer as the assistant turn,
+for Soup's `task: sft` (the only task Soup fine-tunes in full, `lora.r: 0`). Soup trains the answer
+tokens only (`data.train_on_responses_only`, on by default), which is train_gate.py's cross-entropy over
+the whole vocabulary instead of over the options. An Ambiguous Input item becomes one row per option,
+so the loss is lowest when the options are equally likely: the uniform soft target, in SFT form.
+
+--objective pairs (default; the first two parity runs):
 
 Ojas trains with cross-entropy over the answer options. In Soup that objective is closest to a
 preference loss (ORPO by default: likelihood of the right option plus a push away from each wrong
@@ -48,6 +56,16 @@ def pairs(row: dict, text: str | None = None) -> list[dict]:
             for c, r in combos]
 
 
+def sft_rows(row: dict, text: str | None = None) -> list[dict]:
+    """Chat rows for Soup SFT (chatml format): one per answer, one per option for Ambiguous Input."""
+    task = row["task"]
+    opts = tdata.task_options(task, row)
+    prompt = [{"role": "system", "content": system_text(opts, tdata.pack_of(task))},
+              {"role": "user", "content": (row["text"] if text is None else text).strip()}]
+    answers = list(opts) if row["answer"] == AMBIGUOUS else [row["answer"]]
+    return [{"messages": prompt + [{"role": "assistant", "content": a}], "ids": row["id"]} for a in answers]
+
+
 def check_template(tokenizer_dir: str, rows: list[dict]) -> None:
     """The chat template must render the engine's prompt exactly, then the option."""
     from transformers import AutoTokenizer
@@ -77,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data", type=Path, required=True, help="dir with train.jsonl and val.jsonl")
     ap.add_argument("--out", type=Path, help="default <data>/soup")
     ap.add_argument("--limit", type=int, default=0, help="first N rows of each split (smoke tests)")
+    ap.add_argument("--objective", choices=("pairs", "sft"), default="pairs",
+                    help="pairs: preference pairs for orpo/simpo (format dpo); sft: chat rows (format chatml)")
     ap.add_argument("--check-tokenizer", help="HF id or dir: prove the chat template matches the engine")
     ap.add_argument("--tokenizer", help="HF id or dir that counts tokens for --max-input-tokens "
                     "(default: --check-tokenizer)")
@@ -95,7 +115,10 @@ def main(argv: list[str] | None = None) -> int:
         fit = lambda t: fit_input(t, count, a.max_input_tokens)  # noqa: E731
     out = a.out or a.data / "soup"
     out.mkdir(parents=True, exist_ok=True)
-    manifest = {"objective": "preference pairs (chosen = answer); see scripts/soup/make_data.py"}
+    manifest = {"objective": {"pairs": "preference pairs (chosen = answer)",
+                              "sft": "sft chat rows (assistant = answer; one per option if ambiguous)"}[a.objective]
+                + "; see scripts/soup/make_data.py"}
+    make = sft_rows if a.objective == "sft" else pairs
     for split in ("train", "val"):
         src = a.data / f"{split}.jsonl"
         rows = tdata.read_jsonl(src)
@@ -112,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
                 if fit:
                     text, meta = fit(r["text"])
                     cut += bool(meta.get("truncated"))
-                for p in pairs(r, text):
+                for p in make(r, text):
                     f.write(json.dumps(p, ensure_ascii=False) + "\n")
                     n += 1
         manifest[split] = {"source": str(src), "source_sha256": sha256(src), "rows": len(rows), "pairs": n,

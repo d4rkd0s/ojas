@@ -23,6 +23,7 @@ ENV="${1:?usage: soup-round.sh <workspace>/round.env}"
 . "$ENV"
 : "${NAME:?}" "${DATA:?}" "${CONFIG:?}" "${SIZE:?}" "${BASELINE_LABEL:?}" "${BASELINE_EVAL:?}" "${BASELINE_MODEL:?}"
 GATE_ARGS="${GATE_ARGS:-}"
+OBJECTIVE="${OBJECTIVE:-pairs}"   # make_data.py --objective: pairs (orpo/simpo) or sft (full fine-tune)
 PROBE_RUN="${PROBE_RUN:-/home/ubuntu/ojas/models/.soup/cpu-probe}"
 H=/home/ubuntu; OD=$H/ojas-data
 W="$(cd "$(dirname "$ENV")" && pwd)"; cd "$W" || exit 1
@@ -108,9 +109,9 @@ fi
 
 if ! step pairs; then
   $PY scripts/soup/make_data.py --data "$DATA" --out data/current/soup --check-tokenizer "$BASE" \
-    --max-input-tokens 470 > data/eval/pairs.log 2>&1 || finish "pairs: make_data.py failed (see pairs.log)"
+    --objective "$OBJECTIVE" --max-input-tokens 470 > data/eval/pairs.log 2>&1 || finish "pairs: make_data.py failed (see pairs.log)"
   cp data/current/soup/manifest.json data/eval/pairs-manifest.json
-  log "pairs ok: $(grep -c . data/current/soup/train.jsonl) train pairs"; mark pairs
+  log "pairs ok: $(grep -c . data/current/soup/train.jsonl) train rows ($OBJECTIVE)"; mark pairs
 fi
 
 if ! step train; then

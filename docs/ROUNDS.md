@@ -108,7 +108,7 @@ estimate in its sheet.
 
 | Round | Sheet | Status | Spent / cap |
 |---|---|---|---|
-| 1. v1.3 | [rounds/v1.3.md](rounds/v1.3.md) | approved, in progress | $0.10 / $20 |
+| 1. v1.3 | [rounds/v1.3.md](rounds/v1.3.md) | approved, in progress: parity runs 1 and 2 failed, run 3 (full fine-tune) running | about $7.40 / $20 |
 | 2. v1.4 | [rounds/v1.4.md](rounds/v1.4.md) | approved, starts after round 1 | $0 / $30 |
 | 3. v1.5 | not written | decided after round 2 | not funded |
 
